@@ -3,12 +3,124 @@ using UnityEngine;
 public class Tile : MonoBehaviour
 {
   public Vector2Int GridPosition { get; private set; }
-  
+  public Vector2 WorldPosition;
   public ResourceContainer Resources = new ResourceContainer();
+  public bool isTarget = false;
 
-  public void Initialize(Vector2Int position)
+  public bool isConsidered = false;
+  private SpriteRenderer squareRenderer;
+  private GameObject homeTargetFlagGO;
+
+  private Building currentBuilding;
+
+  [SerializeField] private bool isConstructible = true;
+  [SerializeField] private bool hasTree = false;
+
+
+  public void Initialize(Vector2Int position, Vector2 worldposition)
   {
     GridPosition = position;
+    WorldPosition = worldposition;
     name = $"Tile_{position.x}_{position.y}";
+
+    Transform square = transform.Find("Square");
+    Transform homeTargetFlag = transform.Find("HomeTargetFlag");
+
+    if (square != null)
+    {
+      squareRenderer = square.GetComponent<SpriteRenderer>();
+      UpdateSquareColor(); // Apply color based on wood level
+    }
+    else
+    {
+      Debug.LogWarning($"Square not found in {name}");
+    }
+
+    if (homeTargetFlag != null)
+    {
+      homeTargetFlagGO = homeTargetFlag.gameObject;
+      homeTargetFlag.gameObject.SetActive(false); // Hide by default
+    }
+    else
+    {
+      Debug.LogWarning($"HomeTargetFlag not found in {name}");
+    }
+  }
+
+  public void Update()
+  {
+    // Update square color based on wood level
+    UpdateSquareColor();
+
+    // If the tile is a target, set HomeTargetFlag as visible
+    if (isTarget && squareRenderer != null)
+    {
+      homeTargetFlagGO.SetActive(true);
+    }
+  }
+
+
+  public void UpdateSquareColor()
+  {
+    if (squareRenderer == null) return;
+
+    int woodAmount = Resources.GetAmount("Wood");
+    float t = Mathf.Clamp01(woodAmount / 100f);
+
+    // Marron (wood=0): RGB(0.4, 0.26, 0.13) → Vert (wood=100): RGB(0.13, 0.5, 0.13)
+    Color brown = new Color(0.4f, 0.26f, 0.13f);
+    Color green = new Color(0.13f, 0.5f, 0.13f);
+
+    if (isConsidered)
+    {
+      // If the tile is considered, use a lighter color
+      brown = new Color(0.6f, 0.4f, 0.2f);
+      green = new Color(0.2f, 0.7f, 0.2f);
+    }
+
+    squareRenderer.color = Color.Lerp(green, brown, t);
+  }
+
+  public Building GetBuilding()
+  {
+    return currentBuilding;
+  }
+
+  public void SetBuilding(Building building)
+  {
+    if (currentBuilding != null)
+    {
+      Debug.LogWarning("Tile already has a building. Use ReplaceBuilding instead.");
+      return;
+    }
+
+    currentBuilding = building;
+    currentBuilding.Initialize(this);
+  }
+
+  public void ReplaceBuilding(Building newBuilding)
+  {
+    if (currentBuilding != null)
+    {
+      Destroy(currentBuilding.gameObject);
+    }
+
+    currentBuilding = newBuilding;
+    currentBuilding.Initialize(this);
+  }
+
+  public bool HasBuilding()
+  {
+    return currentBuilding != null;
+  }
+
+  public bool IsConstructible()
+  {
+    return isConstructible;
+  }
+
+  public bool HasTree()
+  {
+    return hasTree;
   }
 }

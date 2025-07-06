@@ -4,8 +4,6 @@ using System.Collections.Generic;
 public class ResourceContainer
 {
   private Dictionary<string, int> resources = new Dictionary<string, int>();
-        resources["Wood"] = 10;
-        resources["Stone"] = 5;
 
   public int GetAmount(string resource)
   {

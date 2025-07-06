@@ -32,14 +32,16 @@ public class CameraController : MonoBehaviour
   void HandleMouseDrag()
   {
     if (Input.GetMouseButtonDown(0))
-        lastMousePosition = Input.mousePosition;
+    {
+      lastMousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+    }
 
     if (Input.GetMouseButton(0))
     {
-        Vector3 delta = Input.mousePosition - lastMousePosition;
-        Vector3 move = new Vector3(-delta.x, -delta.y, 0f) * dragSpeed * Time.deltaTime;
-        transform.Translate(move * Camera.main.orthographicSize / 5f, Space.World);
-        lastMousePosition = Input.mousePosition;
+      Vector3 currentMouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+      Vector3 delta = lastMousePosition - currentMouseWorld;
+
+      transform.position += delta;
     }
   }
 
@@ -48,10 +50,10 @@ public class CameraController : MonoBehaviour
     float scroll = Input.GetAxis("Mouse ScrollWheel");
 
     if (Mathf.Abs(scroll) > 0.01f)
-      {
-          float newSize = Camera.main.orthographicSize - scroll * zoomSpeed;
-          newSize = Mathf.Clamp(newSize, minZoom, maxZoom);
-          Camera.main.orthographicSize = newSize;
-      }
+    {
+      float newSize = Camera.main.orthographicSize - scroll * zoomSpeed;
+      newSize = Mathf.Clamp(newSize, minZoom, maxZoom);
+      Camera.main.orthographicSize = newSize;
+    }
   }
 }
