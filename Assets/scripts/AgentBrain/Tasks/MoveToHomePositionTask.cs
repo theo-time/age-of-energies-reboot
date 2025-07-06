@@ -2,7 +2,11 @@
 using UnityEngine;
 public class MoveToHomePositionTask : Task
 {
-  public MoveToHomePositionTask(Agent agent) : base(agent) { }
+  public MoveToHomePositionTask(Agent agent, TaskContext context = null) : base(agent, context)
+  {
+    // Optionnel : initialisation ou log
+    // Debug.Log("[INFO] MoveToHomePositionTask initialized.");
+  }
 
   protected override void Perform()
   {

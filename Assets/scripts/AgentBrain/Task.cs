@@ -2,10 +2,12 @@ public abstract class Task
 {
   protected Agent agent;
   private bool isComplete = false;
+  protected TaskContext context;
 
-  public Task(Agent agent)
+  public Task(Agent agent, TaskContext context = null)
   {
     this.agent = agent;
+    this.context = context ?? new TaskContext();
   }
 
   // NE PAS overrider : appelle Perform si la tâche n'est pas finie

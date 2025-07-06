@@ -5,9 +5,10 @@ using UnityEngine;
 public class ChopWoodTask : Task
 {
 
-  public ChopWoodTask(Agent agent) : base(agent)
+  public ChopWoodTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
-
+    // Optionally, you can initialize or log something here
+    // Debug.Log("[INFO] ChopWoodTask initialized.");
   }
 
   protected override void Perform()

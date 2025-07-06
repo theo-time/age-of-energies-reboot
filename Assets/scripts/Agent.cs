@@ -46,7 +46,7 @@ public class Agent : MonoBehaviour
     {
       if (currentTask.IsComplete())
       {
-        // currentTask = currentStrategy.GetRootTask(this); // recommencer
+        currentTask = currentStrategy.GetRootTask(this); // recommencer
       }
       else
       {
@@ -73,6 +73,7 @@ public class Agent : MonoBehaviour
 
   public void ChooseHomePosition()
   {
+    Debug.LogWarning("ACTION : agent chooses Home position ");
     List<Tile> availableTiles = GridEnvironment.Instance.GetAvailableTilesForHome(this);
 
     if (availableTiles == null || availableTiles.Count == 0)

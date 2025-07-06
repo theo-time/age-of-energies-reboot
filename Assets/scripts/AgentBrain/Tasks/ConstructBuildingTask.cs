@@ -5,17 +5,17 @@ public class ConstructBuildingTask : Task
 
   private float workAmountPerTick;
 
-  private Tile targetTile;
+  private BuildingData targetBuildingData;
 
-  public ConstructBuildingTask(Agent agent, Tile targetTile) : base(agent)
+  public ConstructBuildingTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
-    this.targetTile = targetTile;
     this.workAmountPerTick = agent.GetBuildingSpeed();
   }
 
   protected override void Perform()
   {
-    this.site = targetTile?.GetBuilding() as ConstructionSite;
+    this.site = context.Get<Tile>("TargetTile").GetBuilding() as ConstructionSite;
+    this.targetBuildingData = context.Get<BuildingData>("buildingData");
 
     if (site == null || site.Tile == null) return;
 
@@ -36,6 +36,6 @@ public class ConstructBuildingTask : Task
 
   protected override bool CheckIfComplete()
   {
-    return site == null || site.Progress >= 1f;
+    return site && site.name == targetBuildingData.name;
   }
 }

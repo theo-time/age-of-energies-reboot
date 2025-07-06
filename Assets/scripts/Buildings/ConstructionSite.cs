@@ -25,8 +25,8 @@ public class ConstructionSite : Building
   {
     GameObject newBuildingGO = Instantiate(targetBuildingData.prefab, Tile.transform.position, Quaternion.identity);
     Building newBuilding = newBuildingGO.GetComponent<Building>();
-    newBuilding.Initialize(Tile);
-    Tile.ReplaceBuilding(newBuilding);
+    // newBuilding.Initialize(Tile);
+    // Tile.ReplaceBuilding(newBuilding);
     Destroy(gameObject); // Destroy ConstructionSite
   }
 }

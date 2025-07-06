@@ -3,21 +3,24 @@ using UnityEngine;
 
 public class SetConstructionSiteTask : Task
 {
-  private Tile targetTile;
   private BuildingData buildingData;
   private bool attempted = false;
+  private Tile targetTile => context.Get<Tile>("TargetTile");
 
-  public SetConstructionSiteTask(Agent agent, Tile tile, BuildingData data) : base(agent)
+  public SetConstructionSiteTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
-    targetTile = tile;
-    buildingData = data;
+    // Charger les données du bâtiment depuis le contexte ou les ressources
+    buildingData = context.Get<BuildingData>("buildingData") ?? Resources.Load<BuildingData>("Buildings/House");
   }
 
   protected override void Perform()
   {
     if (CheckIfComplete() || attempted) return;
 
-    var action = new SetConstructionSiteAction(targetTile, buildingData);
+    var action = new SetConstructionSiteAction(
+      tile: context.Get<Tile>("TargetTile"),
+      data: buildingData
+    );
     if (action.CanExecute(agent))
     {
       action.Execute(agent);

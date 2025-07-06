@@ -6,15 +6,18 @@ public class BuildHouseTask : Task
 {
   private Queue<Task> subTasks = new Queue<Task>();
 
-  private BuildingData buildingData = Resources.Load<BuildingData>("Buildings/House");
+  private BuildingData buildingData = Resources.Load<BuildingData>("Buildings/WoodenHouse");
 
   public BuildHouseTask(Agent agent) : base(agent)
   {
-    subTasks.Enqueue(new ChooseHomePositionTask(agent));
-    subTasks.Enqueue(new MoveToHomePositionTask(agent));
-    subTasks.Enqueue(new ChopWoodTask(agent));
-    subTasks.Enqueue(new SetConstructionSiteTask(agent, agent.targetHomeTile, buildingData));
-    subTasks.Enqueue(new ConstructBuildingTask(agent, agent.targetHomeTile));
+    Debug.Log(buildingData);
+    context.Set("buildingData", buildingData);
+
+    subTasks.Enqueue(new ChooseHomePositionTask(agent, context));
+    subTasks.Enqueue(new MoveToHomePositionTask(agent, context));
+    subTasks.Enqueue(new ChopWoodTask(agent, context));
+    subTasks.Enqueue(new SetConstructionSiteTask(agent, context));
+    subTasks.Enqueue(new ConstructBuildingTask(agent, context));
   }
 
   protected override void Perform()
