@@ -38,7 +38,6 @@ public class ChopWoodTask : Task
     if (agent.resources.GetAmount("Wood") >= 20)
     {
       Debug.Log("[SUCCESS] Agent has chopped enough wood.");
-      return false; // L'agent n'a pas encore choisi de foyer
     }
     return agent.resources.GetAmount("Wood") >= 20; // Check if the agent has enough wood
   }

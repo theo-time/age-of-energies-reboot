@@ -102,7 +102,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b1d593f714cf254091c699ecabcff8e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  WorldPosition: {x: 0, y: 0}
   isTarget: 0
+  isConsidered: 0
+  isConstructible: 1
+  hasTree: 0
 --- !u!1 &5719623688299868809
 GameObject:
   m_ObjectHideFlags: 0
@@ -180,7 +184,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.92941177}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -267,7 +271,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_Sprite: {fileID: -9095717837082945937, guid: 207ee8102dd4143d288186ef0be518ee, type: 3}
-  m_Color: {r: 0.8962264, g: 0.24096651, b: 0.24096651, a: 1}
+  m_Color: {r: 0.8962264, g: 0.24096651, b: 0.24096651, a: 0.8}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

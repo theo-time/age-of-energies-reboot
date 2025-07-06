@@ -6,12 +6,15 @@ public class BuildHouseTask : Task
 {
   private Queue<Task> subTasks = new Queue<Task>();
 
+  private BuildingData buildingData = Resources.Load<BuildingData>("Buildings/House");
+
   public BuildHouseTask(Agent agent) : base(agent)
   {
     subTasks.Enqueue(new ChooseHomePositionTask(agent));
     subTasks.Enqueue(new MoveToHomePositionTask(agent));
     subTasks.Enqueue(new ChopWoodTask(agent));
-    // subTasks.Enqueue(new ConstructHomeTask(agent));
+    subTasks.Enqueue(new SetConstructionSiteTask(agent, agent.targetHomeTile, buildingData));
+    subTasks.Enqueue(new ConstructBuildingTask(agent, agent.targetHomeTile));
   }
 
   protected override void Perform()
