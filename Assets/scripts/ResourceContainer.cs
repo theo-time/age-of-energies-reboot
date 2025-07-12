@@ -5,6 +5,18 @@ public class ResourceContainer
 {
   private Dictionary<string, int> resources = new Dictionary<string, int>();
 
+  // Constructor to initialize with a dictionary of resources
+  public ResourceContainer(Dictionary<string, int> initialResources = null)
+  {
+    if (initialResources != null)
+    {
+      foreach (var kvp in initialResources)
+      {
+        resources[kvp.Key] = kvp.Value;
+      }
+    }
+  }
+
   public int GetAmount(string resource)
   {
     return resources.ContainsKey(resource) ? resources[resource] : 0;

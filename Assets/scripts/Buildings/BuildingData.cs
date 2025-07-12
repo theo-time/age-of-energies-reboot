@@ -8,7 +8,7 @@ public class BuildingData : ScriptableObject
   public GameObject prefab;                // Bâtiment terminé
   public GameObject constructionSitePrefab; // Variante chantier
   public List<ResourceAmount> constructionCost;
-  public int housingCapacity;
+  public int HousingCapacity;
 
   public Dictionary<string, int> GetCostDictionary()
   {

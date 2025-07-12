@@ -12,6 +12,13 @@ public abstract class Building : MonoBehaviour
     ConstructionMaterials = new ResourceContainer();
   }
 
+  public virtual void Initialize(Tile tile, BuildingData buildingData)
+  {
+    HousingCapacity = buildingData.HousingCapacity;
+    Tile = tile;
+    ConstructionMaterials = new ResourceContainer(buildingData.GetCostDictionary());
+  }
+
   public virtual bool IsOperational()
   {
     return true;

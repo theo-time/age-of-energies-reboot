@@ -14,5 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: WoodenHouse
   prefab: {fileID: 1715040596204921734, guid: ad9ea7ff9f843d24f8a3a01ca0d29860, type: 3}
-  constructionSitePrefab: {fileID: 1715040596204921734, guid: ad9ea7ff9f843d24f8a3a01ca0d29860, type: 3}
+  constructionSitePrefab: {fileID: 1715040596204921734, guid: d3256c2977b9276419504273f9aebbd6, type: 3}
+  constructionCost:
+  - resourceName: Wood
+    amount: 20
   housingCapacity: 5
