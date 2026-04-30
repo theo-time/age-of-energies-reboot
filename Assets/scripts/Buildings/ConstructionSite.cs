@@ -9,6 +9,7 @@ public class ConstructionSite : Building
   {
     targetBuildingData = targetData;
     base.Initialize(tile);
+    name = "ConstructionSite";
   }
 
   public void WorkOn(float amount)
@@ -25,7 +26,7 @@ public class ConstructionSite : Building
   {
     GameObject newBuildingGO = Instantiate(targetBuildingData.prefab, Tile.transform.position, Quaternion.identity);
     Building newBuilding = newBuildingGO.GetComponent<Building>();
-    newBuilding.Initialize(Tile);
+    newBuilding.Initialize(Tile, targetBuildingData);
     Tile.ReplaceBuilding(newBuilding);
     Destroy(gameObject); // Destroy ConstructionSite
   }

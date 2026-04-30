@@ -4,9 +4,9 @@ using System.Collections.Generic; // Needed for List
 public class Agent : MonoBehaviour
 {
   public int age = 0;
-  public float starvation = 0f;
+  public float hunger = 0f;
 
-  public float buildingSpeed = 0.1f;
+  public float buildingSpeed = 0.0005f;
 
   public Tile homeTile;
   public Tile targetHomeTile;
@@ -23,9 +23,10 @@ public class Agent : MonoBehaviour
   public Strategy currentStrategy;
   private Task currentTask;
 
-  public void Initialize(Population manager)
+  public void Initialize(Population manager, int id)
   {
     populationManager = manager;
+    gameObject.name = "Agent_" + id;
   }
 
   void Start()
@@ -39,14 +40,22 @@ public class Agent : MonoBehaviour
   {
     // Life logic 
     age += 1;
-    starvation += 0;
+    hunger += 0;
+
+    // Reproduce each 1000 ticks
+    if (age % 1000 == 0)
+    {
+      Reproduce();
+    }
 
     // Brain logic
     if (currentTask != null)
     {
       if (currentTask.IsComplete())
       {
-        currentTask = currentStrategy.GetRootTask(this); // recommencer
+        // currentTask = currentStrategy.GetRootTask(this); // recommencer
+        // Agent Stop Moving
+        direction = new Vector2(0, 0);
       }
       else
       {
@@ -73,7 +82,7 @@ public class Agent : MonoBehaviour
 
   public void ChooseHomePosition()
   {
-    Debug.LogWarning("ACTION : agent chooses Home position ");
+    Debug.LogWarning("<" + gameObject.name + ">: choosing a home position.");
     List<Tile> availableTiles = GridEnvironment.Instance.GetAvailableTilesForHome(this);
 
     if (availableTiles == null || availableTiles.Count == 0)
@@ -100,7 +109,7 @@ public class Agent : MonoBehaviour
     targetHomeTile = chosenTile;
     chosenTile.isTarget = true;
 
-    Debug.Log($"Agent {gameObject.name} a choisi la tile {chosenTile.name} comme objectif.");
+    Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
   }
 
   public void moveTowardsTile(Tile target)
@@ -136,16 +145,15 @@ public class Agent : MonoBehaviour
     // Choisir une tile aléatoire avec la ressource
     Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
     targetTile = chosenTile;
-    chosenTile.isTarget = true;
+    // chosenTile.isTarget = true;
 
     Debug.Log($"Agent {gameObject.name} a trouvé la ressource {resourceName} sur la tile {chosenTile.name}.");
     return chosenTile;
   }
 
-
   void CheckDeath()
   {
-    if (age >= 1000000 || starvation >= 100f)
+    if (age >= 1000000 || hunger >= 100f)
     {
       Die();
     }

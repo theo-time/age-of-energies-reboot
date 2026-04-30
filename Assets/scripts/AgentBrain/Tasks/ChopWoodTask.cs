@@ -15,7 +15,6 @@ public class ChopWoodTask : Task
   {
     if (agent.currentTile.Resources.GetAmount("Wood") > 0)
     {
-      Debug.Log("Agent is chopping wood...");
       agent.resources.Add("Wood", 1); // Simulate chopping wood
       agent.currentTile.Resources.Remove("Wood", 1); // Remove wood from the tile
       agent.stopMoving(); // Stop moving after chopping wood
@@ -36,10 +35,6 @@ public class ChopWoodTask : Task
 
   protected override bool CheckIfComplete()
   {
-    if (agent.resources.GetAmount("Wood") >= 20)
-    {
-      Debug.Log("[SUCCESS] Agent has chopped enough wood.");
-    }
-    return agent.resources.GetAmount("Wood") >= 20; // Check if the agent has enough wood
+    return agent.resources.GetAmount("Wood") >= 100; // Check if the agent has enough wood
   }
 }

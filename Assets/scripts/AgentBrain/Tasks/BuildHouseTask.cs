@@ -6,11 +6,10 @@ public class BuildHouseTask : Task
 {
   private Queue<Task> subTasks = new Queue<Task>();
 
-  private BuildingData buildingData = Resources.Load<BuildingData>("Buildings/WoodenHouse");
+  private BuildingData buildingData = Resources.Load<BuildingData>("Buildings/FarmHouse");
 
   public BuildHouseTask(Agent agent) : base(agent)
   {
-    Debug.Log(buildingData);
     context.Set("buildingData", buildingData);
 
     subTasks.Enqueue(new ChooseHomePositionTask(agent, context));
@@ -29,9 +28,9 @@ public class BuildHouseTask : Task
 
       if (current.IsComplete())
       {
-        Debug.Log($"[SUCCESS] Sub-task completed: {current.GetType().Name}");
+        // Debug.Log($"[SUCCESS] Sub-task completed: {current.GetType().Name}");
         subTasks.Dequeue();
-        Debug.Log($"Switching to next sub-task:  {subTasks.Peek().GetType().Name}");
+        // Debug.Log($"Switching to next sub-task:  {subTasks.Peek().GetType().Name}");
       }
     }
   }

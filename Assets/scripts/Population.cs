@@ -3,10 +3,20 @@ using UnityEngine;
 
 public class Population : MonoBehaviour
 {
+
+  public static Population Instance { get; private set; }
   public GameObject agentPrefab;
   public int populationSize = 0;
 
   private List<Agent> agents = new List<Agent>();
+
+  private static int agentId = 0;
+
+  void Awake()
+  {
+    if (Instance != null) Destroy(gameObject);
+    else Instance = this;
+  }
 
   void Start()
   {
@@ -21,9 +31,10 @@ public class Population : MonoBehaviour
   {
     GameObject newAgentObj = Instantiate(agentPrefab, position, Quaternion.identity);
     Agent newAgent = newAgentObj.GetComponent<Agent>();
-    newAgent.Initialize(this);
+    newAgent.Initialize(this, agentId);
     agents.Add(newAgent);
     populationSize = agents.Count;
+    agentId++;
   }
 
   public void RemoveAgent(Agent agent)
@@ -36,4 +47,6 @@ public class Population : MonoBehaviour
   {
     return agents;
   }
+
+
 }

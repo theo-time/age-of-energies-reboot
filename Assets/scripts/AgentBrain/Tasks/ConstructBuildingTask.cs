@@ -1,11 +1,16 @@
+// using System.Diagnostics;
+using UnityEngine;
+
 public class ConstructBuildingTask : Task
 {
-  private ConstructionSite site;
+  private Tile targetTile;
   private bool isMoving = false;
 
   private float workAmountPerTick;
 
   private BuildingData targetBuildingData;
+
+  private ConstructionSite constructionSite;
 
   public ConstructBuildingTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
@@ -14,28 +19,37 @@ public class ConstructBuildingTask : Task
 
   protected override void Perform()
   {
-    this.site = context.Get<Tile>("TargetTile").GetBuilding() as ConstructionSite;
+    this.targetTile = context.Get<Tile>("TargetTile");
     this.targetBuildingData = context.Get<BuildingData>("buildingData");
+    this.constructionSite = context.Get<Tile>("TargetTile").GetBuilding() as ConstructionSite;
 
-    if (site == null || site.Tile == null) return;
+    if (targetTile == null) return;
 
     // Vérifie si l'agent est déjà sur la bonne tile
-    if (!agent.IsOnTile(site.Tile))
+    if (!agent.IsOnTile(targetTile))
     {
       if (!isMoving)
       {
-        agent.moveTowardsTile(site.Tile);
+        agent.moveTowardsTile(targetTile);
         isMoving = true;
       }
       return;
     }
 
+    if (this.constructionSite == null)
+      return;
+
     // Si déjà sur place, travailler
-    site.WorkOn(workAmountPerTick);
+    Debug.Log($"[ConstructBuildingTask] Agent {agent.name} travaille sur le chantier de construction {constructionSite?.name} sur la tile {targetTile.name} pour construire {targetBuildingData.name}.");
+    constructionSite.WorkOn(workAmountPerTick);
   }
 
   protected override bool CheckIfComplete()
   {
-    return site && site.name == targetBuildingData.name;
+
+    Debug.Log($"[ConstructBuildingTask] Vérification de l'achèvement sur la tile {targetTile?.name} pour {targetBuildingData?.name} : {targetTile?.GetBuilding().GetName()}");
+    return targetTile &&
+           targetTile.HasBuilding() &&
+           targetTile.GetBuilding().GetName() == targetBuildingData.name;
   }
 }
