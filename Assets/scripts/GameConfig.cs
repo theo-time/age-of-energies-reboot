@@ -76,7 +76,25 @@ public class GameConfig : ScriptableObject
     [Tooltip("Perlin noise scale for resource distribution")]
     public float perlinScale = 0.1f;
 
+    [Tooltip("Range for random Perlin noise offset (creates variation between worlds)")]
+    public float perlinNoiseOffsetRange = 100f;
+
+    [Header("Wood Generation")]
     [Tooltip("Threshold for tree placement (0-1)")]
     public float woodThreshold = 0.5f;
+
+    [Tooltip("Amount of wood per tree")]
+    public int woodAmount = 100;
+
+    [Header("Berries Generation")]
+    [Tooltip("Threshold for berry bush placement (0-1)")]
+    public float berriesThreshold = 0.5f;
+
+    [Tooltip("Amount of berries per bush")]
+    public int berriesAmount = 50;
+
+    [Header("Resource Visualization")]
+    [Tooltip("Minimum resource amount to display visual asset")]
+    public int resourceVisualThreshold = 1;
   }
 }

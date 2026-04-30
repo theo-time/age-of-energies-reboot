@@ -30,9 +30,6 @@ public class GridEnvironment : MonoBehaviour
   {
     tileMap = new Tile[x, y];
 
-    float offsetX = Random.Range(0f, 100f); // Random offset so maps differ each run
-    float offsetY = Random.Range(0f, 100f);
-
     for (int i = 0; i < x; i++)
     {
       for (int j = 0; j < y; j++)
@@ -43,15 +40,64 @@ public class GridEnvironment : MonoBehaviour
         Tile tile = tileObj.GetComponent<Tile>();
         tile.Initialize(new Vector2Int(i, j), new Vector2(position.x, position.y));
 
-        // === Perlin Noise to determine if this tile has wood ===
-        float noise = Mathf.PerlinNoise(i * config.environment.perlinScale + offsetX, j * config.environment.perlinScale + offsetY);
-        if (noise > config.environment.woodThreshold)
-        {
-          tile.Resources.Add("Wood", 100); // Add wood
-        }
-
         tileMap[i, j] = tile;
       }
+    }
+
+    // Generate resources using Perlin noise - each resource type gets distinct noise pattern
+    PopulateResourceAcrossGrid(ResourceType.Wood, config.environment.woodThreshold, config.environment.woodAmount);
+    PopulateResourceAcrossGrid(ResourceType.Berries, config.environment.berriesThreshold, config.environment.berriesAmount);
+  }
+
+  /// <summary>
+  /// Populates a specific resource across the entire grid using Perlin noise.
+  /// Generates random offsets internally to create distinct patterns for each resource type.
+  /// </summary>
+  private void PopulateResourceAcrossGrid(string resourceType, float threshold, int amount)
+  {
+    if (tileMap == null)
+    {
+      Debug.LogError("Cannot populate resources: tileMap is null");
+      return;
+    }
+
+    // Generate random offsets for this resource type (consistent across all tiles)
+    float offsetX = Random.Range(0f, config.environment.perlinNoiseOffsetRange);
+    float offsetY = Random.Range(0f, config.environment.perlinNoiseOffsetRange);
+
+    int width = tileMap.GetLength(0);
+    int height = tileMap.GetLength(1);
+
+    for (int i = 0; i < width; i++)
+    {
+      for (int j = 0; j < height; j++)
+      {
+        Tile tile = tileMap[i, j];
+        if (tile != null)
+        {
+          PopulateResourceWithPerlin(tile, i, j, resourceType, offsetX, offsetY, threshold, amount);
+        }
+      }
+    }
+  }
+
+  /// <summary>
+  /// Populates a tile with a resource based on Perlin noise evaluation.
+  /// </summary>
+  private void PopulateResourceWithPerlin(Tile tile, int x, int y, string resourceType,
+                                          float offsetX, float offsetY, float threshold, int amount)
+  {
+    if (tile == null)
+    {
+      Debug.LogWarning($"Attempted to populate null tile at ({x}, {y})");
+      return;
+    }
+
+    float noise = Mathf.PerlinNoise(x * config.environment.perlinScale + offsetX,
+                                     y * config.environment.perlinScale + offsetY);
+    if (noise > threshold)
+    {
+      tile.Resources.Add(resourceType, amount);
     }
   }
 

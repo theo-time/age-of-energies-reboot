@@ -14,21 +14,21 @@ public class ChopWoodTask : Task
 
   protected override void Perform()
   {
-    if (agent.currentTile.Resources.GetAmount("Wood") > 0)
+    if (agent.currentTile.Resources.GetAmount(ResourceType.Wood) > 0)
     {
-      agent.resources.Add("Wood", 1); // Simulate chopping wood
-      agent.currentTile.Resources.Remove("Wood", 1); // Remove wood from the tile
+      agent.resources.Add(ResourceType.Wood, 1); // Simulate chopping wood
+      agent.currentTile.Resources.Remove(ResourceType.Wood, 1); // Remove wood from the tile
       agent.stopMoving(); // Stop moving after chopping wood
     }
     else
     {
-      if (agent.targetTile?.Resources.GetAmount("Wood") > 0)
+      if (agent.targetTile?.Resources.GetAmount(ResourceType.Wood) > 0)
         agent.moveTowardsTile(agent.targetTile);
       else
       {
         // Debug.LogWarning("[WARNING] No wood available to chop.");
         // Optionally, you could add logic to find another tile with wood
-        agent.findResource("Wood");
+        agent.findResource(ResourceType.Wood);
         agent.stopMoving(); // Stop moving after chopping wood
       }
     }
@@ -36,6 +36,6 @@ public class ChopWoodTask : Task
 
   protected override bool CheckIfComplete()
   {
-    return agent.resources.GetAmount("Wood") >= 100; // Check if the agent has enough wood
+    return agent.resources.GetAmount(ResourceType.Wood) >= 100; // Check if the agent has enough wood
   }
 }

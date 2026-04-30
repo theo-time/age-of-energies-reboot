@@ -16,6 +16,14 @@ public class Tile : MonoBehaviour
   [SerializeField] private bool isConstructible = true;
   [SerializeField] private bool hasTree = false;
 
+  [Header("Resource Visuals")]
+  [SerializeField] private GameObject woodAsset;
+  [SerializeField] private GameObject berriesAsset;
+  [SerializeField] private GameConfig config;
+
+  private SpriteRenderer woodAssetRenderer;
+  private SpriteRenderer berriesAssetRenderer;
+
 
   public void Initialize(Vector2Int position, Vector2 worldposition)
   {
@@ -45,6 +53,25 @@ public class Tile : MonoBehaviour
     {
       Debug.LogWarning($"HomeTargetFlag not found in {name}");
     }
+
+    // Initialize resource visuals as hidden
+    if (woodAsset != null)
+    {
+      woodAssetRenderer = woodAsset.GetComponent<SpriteRenderer>();
+      if (woodAssetRenderer != null)
+      {
+        SetSpriteAlpha(woodAssetRenderer, 0f);
+      }
+    }
+
+    if (berriesAsset != null)
+    {
+      berriesAssetRenderer = berriesAsset.GetComponent<SpriteRenderer>();
+      if (berriesAssetRenderer != null)
+      {
+        SetSpriteAlpha(berriesAssetRenderer, 0f);
+      }
+    }
   }
 
   public void Update()
@@ -57,6 +84,53 @@ public class Tile : MonoBehaviour
     {
       homeTargetFlagGO.SetActive(true);
     }
+
+    // Update resource visuals
+    UpdateResourceVisuals();
+  }
+
+  private void UpdateResourceVisuals()
+  {
+    if (config == null) return;
+
+    int threshold = config.environment.resourceVisualThreshold;
+
+    // Update wood asset transparency
+    if (woodAssetRenderer != null)
+    {
+      int woodAmount = Resources.GetAmount(ResourceType.Wood);
+      if (woodAmount >= threshold)
+      {
+        float alpha = Mathf.Clamp01((float)woodAmount / config.environment.woodAmount);
+        SetSpriteAlpha(woodAssetRenderer, alpha);
+      }
+      else
+      {
+        SetSpriteAlpha(woodAssetRenderer, 0f);
+      }
+    }
+
+    // Update berries asset transparency
+    if (berriesAssetRenderer != null)
+    {
+      int berriesAmount = Resources.GetAmount(ResourceType.Berries);
+      if (berriesAmount >= threshold)
+      {
+        float alpha = Mathf.Clamp01((float)berriesAmount / config.environment.berriesAmount);
+        SetSpriteAlpha(berriesAssetRenderer, alpha);
+      }
+      else
+      {
+        SetSpriteAlpha(berriesAssetRenderer, 0f);
+      }
+    }
+  }
+
+  private void SetSpriteAlpha(SpriteRenderer renderer, float alpha)
+  {
+    Color color = renderer.color;
+    color.a = alpha;
+    renderer.color = color;
   }
 
 
@@ -64,7 +138,7 @@ public class Tile : MonoBehaviour
   {
     if (squareRenderer == null) return;
 
-    int woodAmount = Resources.GetAmount("Wood");
+    int woodAmount = Resources.GetAmount(ResourceType.Wood);
     float t = Mathf.Clamp01(woodAmount / 100f);
 
     // Marron (wood=0): RGB(0.4, 0.26, 0.13) → Vert (wood=100): RGB(0.13, 0.5, 0.13)
