@@ -86,6 +86,7 @@
     <Compile Include="Assets\scripts\AgentBrain\AgentBrain.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Needs\HungerNeed.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Task.cs" />
+    <Compile Include="Assets\scripts\GameConfig.cs" />
     <Compile Include="Assets\scripts\Actions\AgentAction.cs" />
     <Compile Include="Assets\scripts\ResourceAmount.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\MoveToHomePositionTask.cs" />

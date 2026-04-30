@@ -5,6 +5,8 @@ public class Population : MonoBehaviour
 {
 
   public static Population Instance { get; private set; }
+
+  [SerializeField] private GameConfig config;
   public GameObject agentPrefab;
   public int populationSize = 0;
 
@@ -20,9 +22,13 @@ public class Population : MonoBehaviour
 
   void Start()
   {
-    for (int i = 0; i < 1; i++)
+    for (int i = 0; i < config.population.startingSize; i++)
     {
-      Vector3 randomPosition = new Vector3(Random.Range(0, 30), Random.Range(0, 30), -3);
+      Vector3 randomPosition = new Vector3(
+        Random.Range(config.population.spawnAreaMin.x, config.population.spawnAreaMax.x),
+        Random.Range(config.population.spawnAreaMin.y, config.population.spawnAreaMax.y),
+        -3
+      );
       SpawnAgent(randomPosition);
     }
   }
@@ -31,7 +37,7 @@ public class Population : MonoBehaviour
   {
     GameObject newAgentObj = Instantiate(agentPrefab, position, Quaternion.identity);
     Agent newAgent = newAgentObj.GetComponent<Agent>();
-    newAgent.Initialize(this, agentId);
+    newAgent.Initialize(this, agentId, config);
     agents.Add(newAgent);
     populationSize = agents.Count;
     agentId++;

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class CameraController : MonoBehaviour
 {
+  [SerializeField] private GameConfig config;
+
   [Header("Keyboard Settings")]
   public float moveSpeed = 5f;
 
@@ -13,6 +15,26 @@ public class CameraController : MonoBehaviour
   public float zoomSpeed = 5f;
   public float minZoom = 2f;
   public float maxZoom = 20f;
+
+  void Start()
+  {
+    CenterCameraOnGrid();
+  }
+
+  void CenterCameraOnGrid()
+  {
+    if (config != null)
+    {
+      float centerX = (config.environment.gridWidth * config.environment.tileSize) / 2f;
+      float centerY = (config.environment.gridHeight * config.environment.tileSize) / 2f;
+
+      transform.position = new Vector3(centerX, centerY, transform.position.z);
+    }
+    else
+    {
+      Debug.LogWarning("CameraController: GameConfig not assigned. Cannot center camera.");
+    }
+  }
 
   void Update()
   {

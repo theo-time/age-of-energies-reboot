@@ -4,9 +4,7 @@ using System.Collections.Generic; // Needed for List
 public class Agent : MonoBehaviour
 {
   public int age = 0;
-  public float hunger = 80f;
-
-  public float buildingSpeed = 0.0005f;
+  public float hunger = 0f; // Initialized from config
 
   public Tile homeTile;
   public Tile targetHomeTile;
@@ -16,31 +14,37 @@ public class Agent : MonoBehaviour
   public ResourceContainer resources = new ResourceContainer();
   public GridEnvironment GridEnvironment;
   private Vector2 direction = new Vector2(0, 0);
-  public float moveSpeed = 0.03f; // Adjust speed as needed
   private Population populationManager;
 
   // Brain
   private AgentBrain brain;
 
-  public void Initialize(Population manager, int id)
+  // Config reference
+  private GameConfig config;
+
+  public void Initialize(Population manager, int id, GameConfig gameConfig)
   {
     populationManager = manager;
     gameObject.name = "Agent_" + id;
+    config = gameConfig;
+
+    // Initialize from config
+    hunger = 0f;
   }
 
   void Start()
   {
-    brain = new AgentBrain(this);
+    brain = new AgentBrain(this, config);
   }
 
   void Update()
   {
     // Life logic 
     age += 1;
-    hunger += 0.01f; // Increase hunger over time
+    hunger += config.agent.starvationRate;
 
-    // Reproduce each 1000 ticks
-    if (age % 1000 == 0)
+    // Reproduce each reproduction rate ticks
+    if (age % config.agent.reproductionRate == 0)
     {
       // Reproduce();
     }
@@ -49,15 +53,15 @@ public class Agent : MonoBehaviour
     brain.Update();
 
     // Movement logic
-    transform.position += new Vector3(direction.x, direction.y, 0) * moveSpeed;
+    transform.position += new Vector3(direction.x, direction.y, 0) * config.agent.moveSpeed;
     currentTile = GridEnvironment.Instance.GetTileAtPixelPos(new Vector2Int(Mathf.RoundToInt(transform.position.x), Mathf.RoundToInt(transform.position.y)));
 
     // Debug.Log($"Agent is at position {transform.position} on tile {currentTile?.name ?? "null"} and target tile {targetHomeTile?.name ?? "null"}");
 
     // Ensure the agent stays within a certain range
     transform.position = new Vector3(
-          Mathf.Clamp(transform.position.x, 0, 100),
-          Mathf.Clamp(transform.position.y, 0, 100),
+          Mathf.Clamp(transform.position.x, 0, config.environment.gridWidth),
+          Mathf.Clamp(transform.position.y, 0, config.environment.gridHeight),
           transform.position.z
       );
 
@@ -138,7 +142,7 @@ public class Agent : MonoBehaviour
 
   void CheckDeath()
   {
-    if (age >= 1000000 || hunger >= 100f)
+    if (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger)
     {
       Die();
     }
@@ -175,7 +179,7 @@ public class Agent : MonoBehaviour
 
   public float GetBuildingSpeed()
   {
-    return buildingSpeed;
+    return config.agent.buildingSpeed;
   }
 
 }

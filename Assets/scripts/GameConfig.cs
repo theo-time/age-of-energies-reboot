@@ -1,0 +1,82 @@
+using UnityEngine;
+
+/// <summary>
+/// Centralized game configuration using ScriptableObject.
+/// Create an asset via: Assets > Create > Game Config
+/// Reference this single asset in all managers to ensure consistent values.
+/// </summary>
+[CreateAssetMenu(fileName = "GameConfig", menuName = "Game Config", order = 0)]
+public class GameConfig : ScriptableObject
+{
+  [Header("Agent Configuration")]
+  public AgentConfig agent = new AgentConfig();
+
+  [Header("Population Configuration")]
+  public PopulationConfig population = new PopulationConfig();
+
+  [Header("Environment Configuration")]
+  public EnvironmentConfig environment = new EnvironmentConfig();
+
+  [System.Serializable]
+  public class AgentConfig
+  {
+    [Header("Movement")]
+    [Tooltip("Agent movement speed in units per frame")]
+    public float moveSpeed = 0.03f;
+
+    [Header("Building")]
+    [Tooltip("Construction progress per tick")]
+    public float buildingSpeed = 0.0005f;
+
+    [Header("Life Cycle")]
+    [Tooltip("Hunger increase per frame")]
+    public float starvationRate = 0.01f;
+
+    [Tooltip("Frames between reproduction attempts")]
+    public int reproductionRate = 1000;
+
+    [Tooltip("Age at which agent dies naturally")]
+    public int naturalDeathAge = 1000000;
+
+    [Header("Needs Thresholds")]
+    [Tooltip("Hunger level that triggers urgent need")]
+    public float hungerThreshold = 70f;
+
+    [Tooltip("Maximum hunger before death")]
+    public float maxHunger = 100f;
+  }
+
+  [System.Serializable]
+  public class PopulationConfig
+  {
+    [Tooltip("Number of agents to spawn at game start")]
+    public int startingSize = 1;
+
+    [Tooltip("Spawn area bounds (min X, min Y)")]
+    public Vector2 spawnAreaMin = new Vector2(0, 0);
+
+    [Tooltip("Spawn area bounds (max X, max Y)")]
+    public Vector2 spawnAreaMax = new Vector2(10, 10);
+  }
+
+  [System.Serializable]
+  public class EnvironmentConfig
+  {
+    [Header("Grid Settings")]
+    [Tooltip("Grid width in tiles")]
+    public int gridWidth = 10;
+
+    [Tooltip("Grid height in tiles")]
+    public int gridHeight = 10;
+
+    [Tooltip("Size of each tile in world units")]
+    public float tileSize = 1f;
+
+    [Header("Procedural Generation")]
+    [Tooltip("Perlin noise scale for resource distribution")]
+    public float perlinScale = 0.1f;
+
+    [Tooltip("Threshold for tree placement (0-1)")]
+    public float woodThreshold = 0.5f;
+  }
+}

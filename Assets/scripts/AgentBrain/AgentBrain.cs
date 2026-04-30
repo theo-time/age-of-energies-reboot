@@ -18,13 +18,13 @@ public class AgentBrain
   private string lastLoggedNeedName; // Track to avoid duplicate logs
   private bool hasLoggedNoNeedsMessage; // Track to avoid duplicate logs when no needs are present
 
-  public AgentBrain(Agent agent)
+  public AgentBrain(Agent agent, GameConfig config)
   {
     this.agent = agent;
 
     needs = new Need[]
     {
-            new HungerNeed(),   // highest priority
+            new HungerNeed(config),   // highest priority
             new ShelterNeed()
     };
 

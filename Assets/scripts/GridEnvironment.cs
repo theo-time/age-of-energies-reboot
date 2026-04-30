@@ -3,12 +3,8 @@ using System.Collections.Generic; // ← Needed for Dictionary
 
 public class GridEnvironment : MonoBehaviour
 {
+  [SerializeField] private GameConfig config;
   [SerializeField] private GameObject tilePrefab;
-  [SerializeField] private int width = 10;
-  [SerializeField] private int height = 10;
-  [SerializeField] private float tileSize = 1f;
-  [SerializeField] private float perlinScale = 0.1f; // Controls patch size
-  [SerializeField] private float woodThreshold = 0.5f; // Controls forest density
 
   private Tile[,] tileMap;
 
@@ -27,7 +23,7 @@ public class GridEnvironment : MonoBehaviour
 
   void Start()
   {
-    GenerateEnvironment(width, height);
+    GenerateEnvironment(config.environment.gridWidth, config.environment.gridHeight);
   }
 
   public void GenerateEnvironment(int x, int y)
@@ -41,15 +37,15 @@ public class GridEnvironment : MonoBehaviour
     {
       for (int j = 0; j < y; j++)
       {
-        Vector2 position = new Vector2(i * tileSize, j * tileSize);
+        Vector2 position = new Vector2(i * config.environment.tileSize, j * config.environment.tileSize);
         GameObject tileObj = Instantiate(tilePrefab, position, Quaternion.identity, transform);
 
         Tile tile = tileObj.GetComponent<Tile>();
         tile.Initialize(new Vector2Int(i, j), new Vector2(position.x, position.y));
 
         // === Perlin Noise to determine if this tile has wood ===
-        float noise = Mathf.PerlinNoise(i * perlinScale + offsetX, j * perlinScale + offsetY);
-        if (noise > woodThreshold)
+        float noise = Mathf.PerlinNoise(i * config.environment.perlinScale + offsetX, j * config.environment.perlinScale + offsetY);
+        if (noise > config.environment.woodThreshold)
         {
           tile.Resources.Add("Wood", 100); // Add wood
         }
