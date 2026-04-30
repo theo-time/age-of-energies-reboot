@@ -13,20 +13,25 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: 
   agent:
-    moveSpeed: 0.03
-    buildingSpeed: 0.0005
-    starvationRate: 0.01
+    moveSpeed: 0.01
+    buildingSpeed: 0.005
+    starvationRate: 0.05
     reproductionRate: 1000
     naturalDeathAge: 1000000
-    hungerThreshold: 70
+    hungerThreshold: 30
     maxHunger: 100
   population:
-    startingSize: 1
+    startingSize: 10
     spawnAreaMin: {x: 0, y: 0}
     spawnAreaMax: {x: 10, y: 10}
   environment:
-    gridWidth: 10
-    gridHeight: 10
+    gridWidth: 20
+    gridHeight: 20
     tileSize: 1
     perlinScale: 0.1
+    perlinNoiseOffsetRange: 100
     woodThreshold: 0.5
+    woodAmount: 100
+    berriesThreshold: 0.5
+    berriesAmount: 50
+    resourceVisualThreshold: 1

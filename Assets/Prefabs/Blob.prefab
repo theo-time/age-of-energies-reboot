@@ -114,11 +114,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   age: 0
-  hunger: 80
-  buildingSpeed: 0.0005
+  hunger: 0
   homeTile: {fileID: 0}
   targetHomeTile: {fileID: 0}
   targetTile: {fileID: 0}
   currentTile: {fileID: 0}
   GridEnvironment: {fileID: 0}
-  moveSpeed: 0.03

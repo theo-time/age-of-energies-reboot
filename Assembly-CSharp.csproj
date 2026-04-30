@@ -84,6 +84,7 @@
     <Compile Include="Assets\scripts\Agent.cs" />
     <Compile Include="Assets\scripts\CameraController.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\BuildHouseTask.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Tasks\MoveToTileTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\AgentBrain.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Needs\HungerNeed.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Task.cs" />
@@ -94,6 +95,7 @@
     <Compile Include="Assets\scripts\Tile.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ForageTask.cs" />
     <Compile Include="Assets\scripts\Population.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Tasks\ForageBerriesTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\SetConstructionSiteTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\TaskContext.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Strategy.cs" />

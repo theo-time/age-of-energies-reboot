@@ -96,7 +96,6 @@ public class Agent : MonoBehaviour
 
     // Assigner et marquer
     targetHomeTile = chosenTile;
-    chosenTile.isTarget = true;
 
     Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
   }
@@ -119,7 +118,6 @@ public class Agent : MonoBehaviour
     // Debug.Log($"neighboringTiles count: {neighboringTiles.Count}");
     foreach (Tile tile in neighboringTiles)
     {
-      tile.isConsidered = true; // Marquer la tile comme considérée
       if (tile.Resources.GetAmount(resourceName) > 0)
       {
         // Debug.Log($"Tile {tile.name} has resource {resourceName} with amount: {tile.Resources.GetAmount(resourceName)}");
@@ -133,8 +131,7 @@ public class Agent : MonoBehaviour
 
     // Choisir une tile aléatoire avec la ressource
     Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
-    targetTile = chosenTile;
-    // chosenTile.isTarget = true;
+    setTargetTile(chosenTile);
 
     Debug.Log($"Agent {gameObject.name} a trouvé la ressource {resourceName} sur la tile {chosenTile.name}.");
     return chosenTile;
@@ -155,12 +152,37 @@ public class Agent : MonoBehaviour
       populationManager.RemoveAgent(this);
     }
     AgentDebug.Log($"<{gameObject.name}> has died. Age: {age}, Hunger: {hunger}");
+    clearTargetTile();
     Destroy(gameObject);
   }
 
   public void stopMoving()
   {
+    Debug.Log($"<{gameObject.name}>: stopping movement.");
+    clearTargetTile();
     direction = Vector2.zero; // Stop movement
+  }
+
+  public void setTargetTile(Tile tile)
+  {
+    if (tile == null)
+    {
+      Debug.LogError("Attempted to set target tile to null for agent " + gameObject.name);
+      return;
+    }
+    Debug.Log("Agent " + gameObject.name + " is setting target tile to " + tile.name);
+    clearTargetTile();
+    targetTile = tile;
+    targetTile.SetTarget();
+  }
+
+  public void clearTargetTile()
+  {
+    if (targetTile != null)
+    {
+      targetTile.ClearTarget();
+      targetTile = null;
+    }
   }
 
   public bool IsOnTile(Tile tile)

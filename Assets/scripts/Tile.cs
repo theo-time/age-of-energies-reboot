@@ -7,9 +7,7 @@ public class Tile : MonoBehaviour
   public ResourceContainer Resources = new ResourceContainer();
   public bool isTarget = false;
 
-  public bool isConsidered = false;
   private SpriteRenderer squareRenderer;
-  private GameObject homeTargetFlagGO;
 
   private Building currentBuilding;
 
@@ -18,11 +16,15 @@ public class Tile : MonoBehaviour
 
   [Header("Resource Visuals")]
   [SerializeField] private GameObject woodAsset;
+  [SerializeField] private GameObject targetFlagAsset;
   [SerializeField] private GameObject berriesAsset;
   [SerializeField] private GameConfig config;
 
+
   private SpriteRenderer woodAssetRenderer;
   private SpriteRenderer berriesAssetRenderer;
+
+  private SpriteRenderer targetFlagRenderer;
 
 
   public void Initialize(Vector2Int position, Vector2 worldposition)
@@ -32,7 +34,6 @@ public class Tile : MonoBehaviour
     name = $"Tile_{position.x}_{position.y}";
 
     Transform square = transform.Find("Square");
-    Transform homeTargetFlag = transform.Find("HomeTargetFlag");
 
     if (square != null)
     {
@@ -42,16 +43,6 @@ public class Tile : MonoBehaviour
     else
     {
       Debug.LogWarning($"Square not found in {name}");
-    }
-
-    if (homeTargetFlag != null)
-    {
-      homeTargetFlagGO = homeTargetFlag.gameObject;
-      homeTargetFlag.gameObject.SetActive(false); // Hide by default
-    }
-    else
-    {
-      Debug.LogWarning($"HomeTargetFlag not found in {name}");
     }
 
     // Initialize resource visuals as hidden
@@ -72,6 +63,15 @@ public class Tile : MonoBehaviour
         SetSpriteAlpha(berriesAssetRenderer, 0f);
       }
     }
+
+    if (targetFlagAsset != null)
+    {
+      targetFlagRenderer = targetFlagAsset.GetComponent<SpriteRenderer>();
+      if (targetFlagRenderer != null)
+      {
+        SetSpriteAlpha(targetFlagRenderer, 0f); // Hide by default
+      }
+    }
   }
 
   public void Update()
@@ -79,18 +79,18 @@ public class Tile : MonoBehaviour
     // Update square color based on wood level
     UpdateSquareColor();
 
-    // If the tile is a target, set HomeTargetFlag as visible
-    if (isTarget && squareRenderer != null)
-    {
-      homeTargetFlagGO.SetActive(true);
-    }
-
-    // Update resource visuals
+    // Update resource visuals and target flag
     UpdateResourceVisuals();
   }
 
   private void UpdateResourceVisuals()
   {
+    // Update target flag visibility
+    if (targetFlagRenderer != null)
+    {
+      SetSpriteAlpha(targetFlagRenderer, isTarget ? 1f : 0f);
+    }
+
     if (config == null) return;
 
     int threshold = config.environment.resourceVisualThreshold;
@@ -138,21 +138,21 @@ public class Tile : MonoBehaviour
   {
     if (squareRenderer == null) return;
 
-    int woodAmount = Resources.GetAmount(ResourceType.Wood);
-    float t = Mathf.Clamp01(woodAmount / 100f);
+    // int woodAmount = Resources.GetAmount(ResourceType.Wood);
+    // float t = Mathf.Clamp01(woodAmount / 100f);
 
-    // Marron (wood=0): RGB(0.4, 0.26, 0.13) → Vert (wood=100): RGB(0.13, 0.5, 0.13)
-    Color brown = new Color(0.4f, 0.26f, 0.13f);
-    Color green = new Color(0.13f, 0.5f, 0.13f);
+    // // Marron (wood=0): RGB(0.4, 0.26, 0.13) → Vert (wood=100): RGB(0.13, 0.5, 0.13)
+    // Color brown = new Color(0.4f, 0.26f, 0.13f);
+    // Color green = new Color(0.13f, 0.5f, 0.13f);
 
-    if (isConsidered)
-    {
-      // If the tile is considered, use a lighter color
-      brown = new Color(0.6f, 0.4f, 0.2f);
-      green = new Color(0.2f, 0.7f, 0.2f);
-    }
+    // if (isTarget)
+    // {
+    //   // If the tile is considered, use a lighter color
+    //   brown = new Color(0.6f, 0.4f, 0.2f);
+    //   green = new Color(0.2f, 0.7f, 0.2f);
+    // }
 
-    squareRenderer.color = Color.Lerp(green, brown, t);
+    // squareRenderer.color = Color.Lerp(green, brown, t);
   }
 
   public Building GetBuilding()
@@ -196,5 +196,21 @@ public class Tile : MonoBehaviour
   public bool HasTree()
   {
     return hasTree;
+  }
+
+  /// <summary>
+  /// Marks this tile as a target (shows target flag visual).
+  /// </summary>
+  public void SetTarget()
+  {
+    isTarget = true;
+  }
+
+  /// <summary>
+  /// Clears this tile as a target (hides target flag visual).
+  /// </summary>
+  public void ClearTarget()
+  {
+    isTarget = false;
   }
 }

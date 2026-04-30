@@ -19,6 +19,13 @@ public class ChopWoodTask : Task
       agent.resources.Add(ResourceType.Wood, 1); // Simulate chopping wood
       agent.currentTile.Resources.Remove(ResourceType.Wood, 1); // Remove wood from the tile
       agent.stopMoving(); // Stop moving after chopping wood
+
+      // Clear target flag when we finish collecting from this tile
+      if (agent.currentTile.Resources.GetAmount(ResourceType.Wood) == 0 && agent.targetTile == agent.currentTile)
+      {
+        agent.targetTile.ClearTarget();
+        agent.targetTile = null;
+      }
     }
     else
     {
@@ -29,7 +36,6 @@ public class ChopWoodTask : Task
         // Debug.LogWarning("[WARNING] No wood available to chop.");
         // Optionally, you could add logic to find another tile with wood
         agent.findResource(ResourceType.Wood);
-        agent.stopMoving(); // Stop moving after chopping wood
       }
     }
   }

@@ -4,6 +4,6 @@ public class ForageStrategy : Strategy
 
   public override Task GetRootTask(Agent agent)
   {
-    return new ForageTask(agent);
+    return new ForageBerriesTask(agent);
   }
 }
