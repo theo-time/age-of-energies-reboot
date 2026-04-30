@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class ConstructBuildingTask : Task
 {
+  public override string Name => "ConstructBuilding";
+
   private Tile targetTile;
   private bool isMoving = false;
 
@@ -36,18 +38,23 @@ public class ConstructBuildingTask : Task
       return;
     }
 
+    // Agent is on the target tile - stop moving and work
+    if (isMoving)
+    {
+      agent.stopMoving();
+      isMoving = false;
+    }
+
     if (this.constructionSite == null)
       return;
 
     // Si déjà sur place, travailler
-    Debug.Log($"[ConstructBuildingTask] Agent {agent.name} travaille sur le chantier de construction {constructionSite?.name} sur la tile {targetTile.name} pour construire {targetBuildingData.name}.");
     constructionSite.WorkOn(workAmountPerTick);
   }
 
   protected override bool CheckIfComplete()
   {
 
-    Debug.Log($"[ConstructBuildingTask] Vérification de l'achèvement sur la tile {targetTile?.name} pour {targetBuildingData?.name} : {targetTile?.GetBuilding().GetName()}");
     return targetTile &&
            targetTile.HasBuilding() &&
            targetTile.GetBuilding().GetName() == targetBuildingData.name;

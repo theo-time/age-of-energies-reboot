@@ -2,6 +2,8 @@
 using UnityEngine;
 public class ChooseHomePositionTask : Task
 {
+  public override string Name => "ChooseHomePosition";
+
   public ChooseHomePositionTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
     // Optionnel : initialisation ou log
@@ -23,11 +25,8 @@ public class ChooseHomePositionTask : Task
   {
     if (agent.targetHomeTile == null)
     {
-      Debug.LogWarning("[WARNING] Agent n'a pas trouvé de foyer.");
       return false; // L'agent n'a pas encore choisi de foyer
     }
-    else
-      Debug.Log("[SUCCESS] Agent a choisi un foyer.");
-    return agent.targetHomeTile; // agent.resources.GetAmount("wood") > 20;
+    return agent.targetHomeTile != null;
   }
 }

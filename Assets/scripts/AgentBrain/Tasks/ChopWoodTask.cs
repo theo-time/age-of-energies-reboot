@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class ChopWoodTask : Task
 {
+  public override string Name => "ChopWood";
 
   public ChopWoodTask(Agent agent, TaskContext context = null) : base(agent, context)
   {

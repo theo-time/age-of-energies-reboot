@@ -4,7 +4,7 @@ using System.Collections.Generic; // Needed for List
 public class Agent : MonoBehaviour
 {
   public int age = 0;
-  public float hunger = 0f;
+  public float hunger = 80f;
 
   public float buildingSpeed = 0.0005f;
 
@@ -20,8 +20,7 @@ public class Agent : MonoBehaviour
   private Population populationManager;
 
   // Brain
-  public Strategy currentStrategy;
-  private Task currentTask;
+  private AgentBrain brain;
 
   public void Initialize(Population manager, int id)
   {
@@ -31,37 +30,23 @@ public class Agent : MonoBehaviour
 
   void Start()
   {
-    // Choisir une stratégie initiale
-    currentStrategy = new SedentaryStrategy();
-    currentTask = currentStrategy.GetRootTask(this);
+    brain = new AgentBrain(this);
   }
 
   void Update()
   {
     // Life logic 
     age += 1;
-    hunger += 0;
+    hunger += 0.01f; // Increase hunger over time
 
     // Reproduce each 1000 ticks
     if (age % 1000 == 0)
     {
-      Reproduce();
+      // Reproduce();
     }
 
     // Brain logic
-    if (currentTask != null)
-    {
-      if (currentTask.IsComplete())
-      {
-        // currentTask = currentStrategy.GetRootTask(this); // recommencer
-        // Agent Stop Moving
-        direction = new Vector2(0, 0);
-      }
-      else
-      {
-        currentTask.Execute(); // avance dans les sous-tâches
-      }
-    }
+    brain.Update();
 
     // Movement logic
     transform.position += new Vector3(direction.x, direction.y, 0) * moveSpeed;
@@ -165,7 +150,7 @@ public class Agent : MonoBehaviour
     {
       populationManager.RemoveAgent(this);
     }
-
+    AgentDebug.Log($"<{gameObject.name}> has died. Age: {age}, Hunger: {hunger}");
     Destroy(gameObject);
   }
 

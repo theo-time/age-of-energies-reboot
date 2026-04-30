@@ -2,7 +2,10 @@ public abstract class Task
 {
   protected Agent agent;
   private bool isComplete = false;
+  private bool completionLogged = false;
   protected TaskContext context;
+
+  public abstract string Name { get; }
 
   public Task(Agent agent, TaskContext context = null)
   {
@@ -20,6 +23,13 @@ public abstract class Task
       {
         Perform();
         isComplete = CheckIfComplete(); // Re-vérifie après action
+      }
+
+      // Log completion once
+      if (isComplete && !completionLogged)
+      {
+        AgentDebug.Log($"<{agent.name}>: task [{Name}] is complete.");
+        completionLogged = true;
       }
     }
   }

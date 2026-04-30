@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class SetConstructionSiteTask : Task
 {
+  public override string Name => "SetConstructionSite";
+
   private BuildingData buildingData;
   private bool attempted = false;
   private Tile targetTile => context.Get<Tile>("TargetTile");
@@ -31,12 +33,6 @@ public class SetConstructionSiteTask : Task
 
   protected override bool CheckIfComplete()
   {
-    // Log en cas de succès
-    if (targetTile.HasBuilding() && targetTile.GetBuilding() is ConstructionSite)
-    {
-      Debug.Log($"[SUCCESS] Construction site set for building {buildingData.name}");
-      return true;
-    }
     return targetTile.HasBuilding() && targetTile.GetBuilding() is ConstructionSite;
   }
 }

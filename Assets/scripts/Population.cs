@@ -20,7 +20,7 @@ public class Population : MonoBehaviour
 
   void Start()
   {
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < 1; i++)
     {
       Vector3 randomPosition = new Vector3(Random.Range(0, 30), Random.Range(0, 30), -3);
       SpawnAgent(randomPosition);
