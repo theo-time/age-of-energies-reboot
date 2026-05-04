@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Centralized game configuration using ScriptableObject.
@@ -21,7 +22,7 @@ public class GameConfig : ScriptableObject
   public class AgentConfig
   {
     [Header("Movement")]
-    [Tooltip("Agent movement speed in units per frame")]
+    [Tooltip("Agent movement speed in units per tick")]
     public float moveSpeed = 0.03f;
 
     [Header("Building")]
@@ -29,11 +30,18 @@ public class GameConfig : ScriptableObject
     public float buildingSpeed = 0.0005f;
 
     [Header("Life Cycle")]
-    [Tooltip("Hunger increase per frame")]
-    public float starvationRate = 0.01f;
+    [FormerlySerializedAs("starvationRate")]
+    [Tooltip("Hunger increase per tick")]
+    public float hungerIncreasePerTick = 0.01f;
 
-    [Tooltip("Frames between reproduction attempts")]
-    public int reproductionRate = 1000;
+    [FormerlySerializedAs("reproductionRate")]
+    [Tooltip("Ticks between reproduction attempts")]
+    public int ticksBetweenReproduction = 1000;
+
+    [Header("Performance")]
+    [Min(1)]
+    [Tooltip("Agent brain updates every N simulation ticks (higher = better performance, lower responsiveness)")]
+    public int brainTickRate = 1;
 
     [Tooltip("Age at which agent dies naturally")]
     public int naturalDeathAge = 1000000;

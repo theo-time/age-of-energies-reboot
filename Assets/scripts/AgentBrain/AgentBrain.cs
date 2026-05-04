@@ -40,7 +40,7 @@ public class AgentBrain
       strategies[strategy.FulfilledNeedName] = strategy;
   }
 
-  public void Update()
+  public void Tick()
   {
     // If there is an active task that is still running, keep executing it
     if (currentNeed != null &&

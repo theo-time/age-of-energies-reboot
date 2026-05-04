@@ -12,9 +12,10 @@ public class CameraController : MonoBehaviour
   private Vector3 lastMousePosition;
 
   [Header("Scroll Zoom Settings")]
-  public float zoomSpeed = 5f;
-  public float minZoom = 2f;
-  public float maxZoom = 20f;
+  [Tooltip("Zoom multiplier per scroll notch (e.g. 1.2 means 20% size change per scroll)")]
+  public float zoomMultiplier = 1.1f;
+  public float minZoom = 1f;
+  private float maxZoom = 1000000f;
 
   void Start()
   {
@@ -53,6 +54,10 @@ public class CameraController : MonoBehaviour
 
   void HandleMouseDrag()
   {
+    // Don't drag camera if mouse is over UI
+    if (TimeManager.Instance != null && TimeManager.IsMouseOverUI)
+      return;
+
     if (Input.GetMouseButtonDown(0))
     {
       lastMousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
@@ -69,11 +74,21 @@ public class CameraController : MonoBehaviour
 
   void HandleMouseScroll()
   {
+    // Don't zoom camera if mouse is over UI
+    if (TimeManager.Instance != null && TimeManager.IsMouseOverUI)
+      return;
+
     float scroll = Input.GetAxis("Mouse ScrollWheel");
 
     if (Mathf.Abs(scroll) > 0.01f)
     {
-      float newSize = Camera.main.orthographicSize - scroll * zoomSpeed;
+      // Exponential zoom: same scroll amount always multiplies/divides by same factor
+      // Positive scroll (zoom in) = decrease size = divide by multiplier
+      // Negative scroll (zoom out) = increase size = multiply by multiplier
+      // Formula: newSize = currentSize * zoomMultiplier^(-scroll * sensitivity)
+      float scrollSensitivity = 10f; // Adjust how much one scroll notch affects zoom
+      float zoomFactor = Mathf.Pow(zoomMultiplier, -scroll * scrollSensitivity);
+      float newSize = Camera.main.orthographicSize * zoomFactor;
       newSize = Mathf.Clamp(newSize, minZoom, maxZoom);
       Camera.main.orthographicSize = newSize;
     }

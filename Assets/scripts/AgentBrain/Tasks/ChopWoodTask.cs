@@ -14,7 +14,7 @@ public class ChopWoodTask : Task
 
   protected override void Perform()
   {
-    if (agent.currentTile.Resources.GetAmount(ResourceType.Wood) > 0)
+    if (agent.currentTile != null && agent.currentTile.Resources.GetAmount(ResourceType.Wood) > 0)
     {
       agent.resources.Add(ResourceType.Wood, 1); // Simulate chopping wood
       agent.currentTile.Resources.Remove(ResourceType.Wood, 1); // Remove wood from the tile

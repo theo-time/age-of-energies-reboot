@@ -9,6 +9,7 @@ public class Population : MonoBehaviour
   [SerializeField] private GameConfig config;
   public GameObject agentPrefab;
   public int populationSize = 0;
+  public int deadAgents = 0;
 
   private List<Agent> agents = new List<Agent>();
 
@@ -47,6 +48,7 @@ public class Population : MonoBehaviour
   {
     agents.Remove(agent);
     populationSize = agents.Count;
+    deadAgents++;
   }
 
   public List<Agent> GetAgents()

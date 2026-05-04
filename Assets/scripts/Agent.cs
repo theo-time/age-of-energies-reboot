@@ -18,6 +18,7 @@ public class Agent : MonoBehaviour
 
   // Brain
   private AgentBrain brain;
+  private int brainTickOffset; // Random offset to distribute brain computation across ticks
 
   // Config reference
   private GameConfig config;
@@ -30,6 +31,9 @@ public class Agent : MonoBehaviour
 
     // Initialize from config
     hunger = 0f;
+
+    // Random offset to distribute brain ticks across simulation ticks
+    brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
   }
 
   void Start()
@@ -39,18 +43,33 @@ public class Agent : MonoBehaviour
 
   void Update()
   {
+    // Fallback mode: if no time manager is active, tick once per rendered frame.
+    if (TimeManager.Instance == null)
+    {
+      SimTick();
+    }
+  }
+
+  public void SimTick()
+  {
+    if (config == null || brain == null)
+      return;
+
     // Life logic 
     age += 1;
-    hunger += config.agent.starvationRate;
+    hunger += config.agent.hungerIncreasePerTick;
 
-    // Reproduce each reproduction rate ticks
-    if (age % config.agent.reproductionRate == 0)
+    // Reproduce every configured number of ticks.
+    if (age % config.agent.ticksBetweenReproduction == 0)
     {
-      // Reproduce();
+      Reproduce();
     }
 
-    // Brain logic
-    brain.Update();
+    // Brain logic (optimized: only tick every N simulation ticks with random offset)
+    if ((age + brainTickOffset) % config.agent.brainTickRate == 0)
+    {
+      brain.Tick();
+    }
 
     // Movement logic
     transform.position += new Vector3(direction.x, direction.y, 0) * config.agent.moveSpeed;
@@ -60,8 +79,8 @@ public class Agent : MonoBehaviour
 
     // Ensure the agent stays within a certain range
     transform.position = new Vector3(
-          Mathf.Clamp(transform.position.x, 0, config.environment.gridWidth),
-          Mathf.Clamp(transform.position.y, 0, config.environment.gridHeight),
+          Mathf.Clamp(transform.position.x, 0, config.environment.gridWidth - config.environment.tileSize),
+          Mathf.Clamp(transform.position.y, 0, config.environment.gridHeight - config.environment.tileSize),
           transform.position.z
       );
 
