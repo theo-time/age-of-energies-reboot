@@ -34,9 +34,15 @@ public class GameConfig : ScriptableObject
     [Tooltip("Hunger increase per tick")]
     public float hungerIncreasePerTick = 0.01f;
 
+    [Tooltip("Starting hunger level (randomized ±20% at spawn)")]
+    public float startingHunger = 30f;
+
     [FormerlySerializedAs("reproductionRate")]
-    [Tooltip("Ticks between reproduction attempts")]
-    public int ticksBetweenReproduction = 1000;
+    [Tooltip("Probability of reproduction per tick (0.001 = 0.1% chance per tick)")]
+    public float reproductionProbability = 0.001f;
+
+    [Tooltip("Hunger level above which reproduction is suppressed")]
+    public float reproductionHungerThreshold = 60f;
 
     [Header("Performance")]
     [Min(1)]

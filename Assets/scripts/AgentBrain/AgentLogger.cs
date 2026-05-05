@@ -15,7 +15,7 @@ public class AgentLogger
 
   static AgentLogger()
   {
-    loggingEnabled = false;
+    loggingEnabled = true;
     if (loggingEnabled)
     {
       // Create run directory with timestamp

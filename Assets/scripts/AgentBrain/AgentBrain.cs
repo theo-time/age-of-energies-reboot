@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class AgentBrain
@@ -43,6 +44,8 @@ public class AgentBrain
 
   public void Tick()
   {
+    LogAgentState();
+
     // Execute current task if one exists
     if (currentTask != null)
     {
@@ -59,6 +62,8 @@ public class AgentBrain
     Need unsatisfiedNeed = EvaluateNeeds();
     if (unsatisfiedNeed == null)
     {
+
+      logger?.Log("all needs are satisfied, no action required.");
       // No unsatisfied needs, do nothing or default behavior
       currentNeed = null;
       currentTask = null;
@@ -114,5 +119,20 @@ public class AgentBrain
         return need;
     }
     return null;
+  }
+
+  private void LogAgentState()
+  {
+    string needName = currentNeed != null ? currentNeed.Name : "none";
+    string taskName = currentTask != null ? currentTask.Name : "none";
+    logger?.Log($"[State] Hunger: {agent.hunger:F1} | Need: {needName} | Task: {taskName}");
+    
+    // Log resources if agent has any
+    var resources = agent.resources.getResources();
+    if (resources.Count > 0)
+    {
+      string resourcesStr = string.Join(", ", System.Linq.Enumerable.Select(resources, kvp => $"{kvp.Key}: {kvp.Value}"));
+      logger?.Log($"[Resources] {resourcesStr}");
+    }
   }
 }

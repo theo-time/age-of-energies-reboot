@@ -52,7 +52,6 @@ public class ForageBerriesTask : Task
   protected override bool CheckIfComplete()
   {
     // Task completes when hunger is satisfied (below need threshold)
-    // Access threshold from Agent's config if available, otherwise use a safe default
-    return agent.hunger < 70f; // TODO: Could be made configurable via GameConfig
+    return agent.hunger < agent.HungerThreshold;
   }
 }

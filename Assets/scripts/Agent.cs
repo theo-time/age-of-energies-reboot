@@ -26,14 +26,19 @@ public class Agent : MonoBehaviour
   // Config reference
   private GameConfig config;
 
+  // Public config accessors
+  public float HungerThreshold => config?.agent.hungerThreshold ?? 70f;
+
   public void Initialize(Population manager, int id, GameConfig gameConfig)
   {
     populationManager = manager;
     gameObject.name = "Agent_" + id;
     config = gameConfig;
 
-    // Initialize from config
-    hunger = 0f;
+    // Initialize from config with randomized starting hunger (±20%)
+    float hungerVariation = gameConfig.agent.startingHunger * 0.2f;
+    hunger = gameConfig.agent.startingHunger + Random.Range(-hungerVariation, hungerVariation);
+    hunger = Mathf.Clamp(hunger, 0f, gameConfig.agent.maxHunger);
 
     // Random offset to distribute brain ticks across simulation ticks
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
@@ -64,13 +69,13 @@ public class Agent : MonoBehaviour
     hunger += config.agent.hungerIncreasePerTick;
 
     // Log critical hunger state for debugging
-    if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
-    {
-      logger?.Log($"Hunger status: {hunger:F1}/{config.agent.maxHunger} (threshold: {config.agent.hungerThreshold})");
-    }
+    // if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
+    // {
+    //   logger?.Log($"Hunger status: {hunger:F1}/{config.agent.maxHunger} (threshold: {config.agent.hungerThreshold})");
+    // }
 
-    // Reproduce every configured number of ticks.
-    if (age % config.agent.ticksBetweenReproduction == 0)
+    // Reproduce with probability (only if hunger is below threshold)
+    if (hunger < config.agent.reproductionHungerThreshold && Random.value < config.agent.reproductionProbability)
     {
       Reproduce();
     }
