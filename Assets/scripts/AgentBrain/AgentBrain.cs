@@ -6,6 +6,7 @@ public class AgentBrain
 {
   private readonly Agent agent;
   private readonly AgentLogger logger;
+  private readonly GameConfig config;
 
   // Ordered by priority: index 0 = highest priority
   private readonly Need[] needs;
@@ -23,6 +24,7 @@ public class AgentBrain
   {
     this.agent = agent;
     this.logger = agent.logger;
+    this.config = config;
 
     needs = new Need[]
     {
@@ -44,7 +46,10 @@ public class AgentBrain
 
   public void Tick()
   {
-    LogAgentState();
+    if (config?.debug.enableAgentStateLogs ?? true)
+    {
+      LogAgentState();
+    }
 
     // Execute current task if one exists
     if (currentTask != null)
@@ -63,7 +68,7 @@ public class AgentBrain
     if (unsatisfiedNeed == null)
     {
 
-      logger?.Log("all needs are satisfied, no action required.");
+      logger?.LogInfo("all needs are satisfied, no action required.");
       // No unsatisfied needs, do nothing or default behavior
       currentNeed = null;
       currentTask = null;
@@ -79,7 +84,7 @@ public class AgentBrain
       }
       else if (unsatisfiedNeed != null)
       {
-        logger?.Log($"has new need to fulfil: [{unsatisfiedNeed.Name}].");
+        logger?.LogInfo($"has new need to fulfil: [{unsatisfiedNeed.Name}].");
       }
 
       currentNeed = unsatisfiedNeed;
@@ -94,17 +99,17 @@ public class AgentBrain
           return;
         }
 
-        logger?.Log($"will use strategy [{strategy.GetType().Name}] to fulfil [{unsatisfiedNeed.Name}].");
+        logger?.LogInfo($"will use strategy [{strategy.GetType().Name}] to fulfil [{unsatisfiedNeed.Name}].");
         Task newTask = strategy.GetRootTask(agent);
         activeTasks[unsatisfiedNeed.Name] = newTask;
         currentTask = newTask;
-        logger?.Log($"sets task [{newTask.Name}] to fulfil [{unsatisfiedNeed.Name}].");
+        logger?.LogInfo($"sets task [{newTask.Name}] to fulfil [{unsatisfiedNeed.Name}].");
       }
       else
       {
         // Resume existing task
         currentTask = existingTask;
-        logger?.Log($"resuming task [{existingTask.Name}] for need [{unsatisfiedNeed.Name}].");
+        logger?.LogInfo($"resuming task [{existingTask.Name}] for need [{unsatisfiedNeed.Name}].");
       }
 
     }
@@ -125,14 +130,14 @@ public class AgentBrain
   {
     string needName = currentNeed != null ? currentNeed.Name : "none";
     string taskName = currentTask != null ? currentTask.Name : "none";
-    logger?.Log($"[State] Hunger: {agent.hunger:F1} | Need: {needName} | Task: {taskName}");
-    
+    logger?.LogInfo($"[State] Hunger: {agent.hunger:F1} | Need: {needName} | Task: {taskName}");
+
     // Log resources if agent has any
     var resources = agent.resources.getResources();
     if (resources.Count > 0)
     {
       string resourcesStr = string.Join(", ", System.Linq.Enumerable.Select(resources, kvp => $"{kvp.Key}: {kvp.Value}"));
-      logger?.Log($"[Resources] {resourcesStr}");
+      logger?.LogInfo($"[Resources] {resourcesStr}");
     }
   }
 }

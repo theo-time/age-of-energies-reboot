@@ -11,38 +11,34 @@ public class AgentLogger
   private readonly string agentName;
   private readonly string logFilePath;
   private static readonly string runDirectory;
-  private static readonly bool loggingEnabled;
+  private readonly bool enableConsoleLogging;
+  private readonly bool enableFileLogging;
 
   static AgentLogger()
   {
-    loggingEnabled = true;
-    if (loggingEnabled)
-    {
-      // Create run directory with timestamp
-      string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
-      runDirectory = Path.Combine(Application.dataPath, "Logs", "Runs", timestamp);
-
-      try
-      {
-        Directory.CreateDirectory(runDirectory);
-      }
-      catch (Exception e)
-      {
-        Debug.LogError($"Failed to create log directory: {e.Message}");
-      }
-    }
+    // Create run directory with timestamp (even if not initially enabled, for consistency)
+    string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+    runDirectory = Path.Combine(Application.dataPath, "Logs", "Runs", timestamp);
   }
 
-  public AgentLogger(Agent agent)
+  public AgentLogger(Agent agent, GameConfig config)
   {
     agentName = agent.gameObject.name;
+    enableConsoleLogging = config?.debug.enableAgentConsoleLogs ?? true;
+    enableFileLogging = config?.debug.enableAgentFileLogs ?? true;
 
-    if (loggingEnabled && !string.IsNullOrEmpty(runDirectory))
+    if (!enableFileLogging)
+      return;
+
+    if (enableFileLogging && !string.IsNullOrEmpty(runDirectory))
     {
       logFilePath = Path.Combine(runDirectory, $"{agentName}.txt");
 
       try
       {
+        // Create log directory if it doesn't exist
+        Directory.CreateDirectory(runDirectory);
+
         // Create initial log file with header
         File.WriteAllText(logFilePath, $"=== Log for {agentName} ===\n");
         File.AppendAllText(logFilePath, $"Started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n\n");
@@ -54,25 +50,40 @@ public class AgentLogger
     }
   }
 
-  public void Log(string message)
+  public void LogInfo(string message)
   {
-    if (!loggingEnabled) return;
-
-    string formattedMessage = $"<{agentName}>: {message}";
-    Debug.Log(formattedMessage);
-
-    WriteToFile(formattedMessage);
+    Log(message, "INFO");
   }
 
   public void LogWarning(string message)
   {
-    if (!loggingEnabled) return;
-
-    string formattedMessage = $"<{agentName}>: {message}";
-    Debug.LogWarning(formattedMessage);
-
-    WriteToFile($"[WARNING] {formattedMessage}");
+    Log(message, "WARNING");
   }
+
+  private void Log(string message, string level)
+  {
+    string formattedMessage = $"[{agentName}] [{level}]: {message}";
+
+    if (enableConsoleLogging)
+    {
+      switch (level)
+      {
+        case "INFO":
+          Debug.Log(formattedMessage);
+          break;
+        case "WARNING":
+          Debug.LogWarning(formattedMessage);
+          break;
+        case "ERROR":
+          Debug.LogError(formattedMessage);
+          break;
+      }
+    }
+    if (enableFileLogging)
+      WriteToFile(formattedMessage);
+
+  }
+
 
   private void WriteToFile(string message)
   {

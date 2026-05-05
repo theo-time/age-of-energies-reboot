@@ -44,7 +44,7 @@ public class Agent : MonoBehaviour
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
 
     // Initialize brain and logger immediately at creation
-    logger = new AgentLogger(this);
+    logger = new AgentLogger(this, config);
     brain = new AgentBrain(this, config);
   }
 
@@ -71,7 +71,7 @@ public class Agent : MonoBehaviour
     // Log critical hunger state for debugging
     // if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
     // {
-    //   logger?.Log($"Hunger status: {hunger:F1}/{config.agent.maxHunger} (threshold: {config.agent.hungerThreshold})");
+    //   logger?.LogInfo($"Hunger status: {hunger:F1}/{config.agent.maxHunger} (threshold: {config.agent.hungerThreshold})");
     // }
 
     // Reproduce with probability (only if hunger is below threshold)
@@ -192,14 +192,13 @@ public class Agent : MonoBehaviour
     {
       populationManager.RemoveAgent(this);
     }
-    logger?.Log($"has died. Age: {age}, Hunger: {hunger}");
+    logger?.LogInfo($"has died. Age: {age}, Hunger: {hunger}");
     clearTargetTile();
     Destroy(gameObject);
   }
 
   public void stopMoving()
   {
-    Debug.Log($"<{gameObject.name}>: stopping movement.");
     clearTargetTile();
     direction = Vector2.zero; // Stop movement
   }

@@ -18,6 +18,9 @@ public class GameConfig : ScriptableObject
   [Header("Environment Configuration")]
   public EnvironmentConfig environment = new EnvironmentConfig();
 
+  [Header("Debug Configuration")]
+  public DebugConfig debug = new DebugConfig();
+
   [System.Serializable]
   public class AgentConfig
   {
@@ -78,10 +81,10 @@ public class GameConfig : ScriptableObject
   {
     [Header("Grid Settings")]
     [Tooltip("Grid width in tiles")]
-    public int gridWidth = 10;
+    public int gridWidth = 1;
 
     [Tooltip("Grid height in tiles")]
-    public int gridHeight = 10;
+    public int gridHeight = 1;
 
     [Tooltip("Size of each tile in world units")]
     public float tileSize = 1f;
@@ -110,5 +113,19 @@ public class GameConfig : ScriptableObject
     [Header("Resource Visualization")]
     [Tooltip("Minimum resource amount to display visual asset")]
     public int resourceVisualThreshold = 1;
+  }
+
+  [System.Serializable]
+  public class DebugConfig
+  {
+    [Tooltip("Enable agent logging to console")]
+    public bool enableAgentConsoleLogs = true;
+
+    [Tooltip("Store logs to files in Assets/Logs/Runs")]
+    public bool enableAgentFileLogs = true;
+    [Tooltip("Enable agent state logging in brain ticks")]
+    public bool enableAgentStateLogs = false;
+
+
   }
 }

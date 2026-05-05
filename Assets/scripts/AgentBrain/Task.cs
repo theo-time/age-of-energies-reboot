@@ -47,7 +47,7 @@ public abstract class Task
           long duration = TimeManager.Instance.totalTicks - taskStartTick;
           durationInfo = $" (duration: {duration} ticks)";
         }
-        agent.logger?.Log($"task [{Name}] is complete{durationInfo}.");
+        agent.logger?.LogInfo($"task [{Name}] is complete{durationInfo}.");
         completionLogged = true;
       }
     }
