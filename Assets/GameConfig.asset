@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: 
   agent:
-    moveSpeed: 0.01
+    moveSpeed: 0.02
     buildingSpeed: 0.005
-    hungerIncreasePerTick: 0.02
+    hungerIncreasePerTick: 0.05
     ticksBetweenReproduction: 2200
     brainTickRate: 5
     naturalDeathAge: 1000000

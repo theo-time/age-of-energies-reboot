@@ -20,8 +20,9 @@ public class ForageBerriesTask : Task
     // Priority 1: If agent has berries in inventory and is hungry, eat them
     if (agent.resources.GetAmount(ResourceType.Berries) > 0 && agent.hunger > 0)
     {
-      agent.resources.Remove(ResourceType.Berries, 1);
-      agent.hunger = Mathf.Max(0, agent.hunger - HungerReductionPerBerry);
+      int berriesToEat = Mathf.Min(agent.resources.GetAmount(ResourceType.Berries), Mathf.CeilToInt(agent.hunger / HungerReductionPerBerry));
+      agent.resources.Remove(ResourceType.Berries, berriesToEat);
+      agent.hunger = Mathf.Max(0, agent.hunger - berriesToEat * HungerReductionPerBerry);
       agent.stopMoving();
       return;
     }

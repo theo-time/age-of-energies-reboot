@@ -37,12 +37,15 @@ public class Agent : MonoBehaviour
 
     // Random offset to distribute brain ticks across simulation ticks
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
+
+    // Initialize brain and logger immediately at creation
+    logger = new AgentLogger(this);
+    brain = new AgentBrain(this, config);
   }
 
   void Start()
   {
-    logger = new AgentLogger(this);
-    brain = new AgentBrain(this, config);
+    // Initialize is already called in SpawnAgent, nothing needed here
   }
 
   void Update()
@@ -56,12 +59,15 @@ public class Agent : MonoBehaviour
 
   public void SimTick()
   {
-    if (config == null || brain == null)
-      return;
-
     // Life logic 
     age += 1;
     hunger += config.agent.hungerIncreasePerTick;
+
+    // Log critical hunger state for debugging
+    if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
+    {
+      logger?.Log($"Hunger status: {hunger:F1}/{config.agent.maxHunger} (threshold: {config.agent.hungerThreshold})");
+    }
 
     // Reproduce every configured number of ticks.
     if (age % config.agent.ticksBetweenReproduction == 0)
@@ -71,6 +77,11 @@ public class Agent : MonoBehaviour
 
     // Brain logic (optimized: only tick every N simulation ticks with random offset)
     if ((age + brainTickOffset) % config.agent.brainTickRate == 0)
+    {
+      brain.Tick();
+    }
+    // CRITICAL: if hunger is near death, force brain tick regardless of schedule
+    else if (hunger >= config.agent.maxHunger * 0.9f)
     {
       brain.Tick();
     }
@@ -164,6 +175,8 @@ public class Agent : MonoBehaviour
   {
     if (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger)
     {
+      // Log critical info before death for debugging
+      logger?.LogWarning($"DEATH IMMINENT - Age: {age}, Hunger: {hunger:F2}");
       Die();
     }
   }

@@ -15,7 +15,7 @@ public class AgentLogger
 
   static AgentLogger()
   {
-    loggingEnabled = AgentDebug.AI_DEBUG_ENABLED;
+    loggingEnabled = false;
     if (loggingEnabled)
     {
       // Create run directory with timestamp

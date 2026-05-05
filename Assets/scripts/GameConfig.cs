@@ -99,7 +99,7 @@ public class GameConfig : ScriptableObject
     public float berriesThreshold = 0.5f;
 
     [Tooltip("Amount of berries per bush")]
-    public int berriesAmount = 50;
+    public int berriesAmount = 100;
 
     [Header("Resource Visualization")]
     [Tooltip("Minimum resource amount to display visual asset")]

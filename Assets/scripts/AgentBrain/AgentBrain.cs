@@ -16,8 +16,7 @@ public class AgentBrain
   private readonly Dictionary<string, Task> activeTasks = new Dictionary<string, Task>();
 
   private Need currentNeed;
-  private string lastLoggedNeedName; // Track to avoid duplicate logs
-  private bool hasLoggedNoNeedsMessage; // Track to avoid duplicate logs when no needs are present
+  private Task currentTask;
 
   public AgentBrain(Agent agent, GameConfig config)
   {
@@ -44,60 +43,66 @@ public class AgentBrain
 
   public void Tick()
   {
-    // If there is an active task that is still running for the need, keep executing it
-    if (currentNeed != null &&
-        activeTasks.TryGetValue(currentNeed.Name, out Task runningTask) &&
-        !runningTask.IsComplete())
+    // Execute current task if one exists
+    if (currentTask != null)
     {
-      runningTask.Execute();
+      bool taskComplete = currentTask.Execute();
+      if (taskComplete)
+      {
+        activeTasks[currentNeed.Name] = null;
+        currentTask = null;
+        agent.stopMoving();
+      }
     }
 
-    // No active task — re-evaluate needs
-    // if (!hasLoggedNoNeedsMessage)
-    //   AgentDebug.Log($"<{agent.name}>: evaluates needs.");
-    Need unsatisfiedNeed = null;
-    if (TimeManager.Instance != null && TimeManager.Instance.totalTicks % 100 == 0)
-      unsatisfiedNeed = EvaluateNeeds();
-    else
-      return;
-
+    // Evaluate needs
+    Need unsatisfiedNeed = EvaluateNeeds();
     if (unsatisfiedNeed == null)
     {
-      // No active task — re-evaluate needs
-      if (!hasLoggedNoNeedsMessage)
-      {
-        logger?.Log("has no needs to fulfil.");
-        hasLoggedNoNeedsMessage = true;
-      }
+      // No unsatisfied needs, do nothing or default behavior
       currentNeed = null;
+      currentTask = null;
       return;
     }
 
-    // Check if this is a new need
+    // If need changed, switch task
     if (currentNeed != unsatisfiedNeed)
     {
-      logger?.Log($"has new need to fulfil: [{unsatisfiedNeed.Name}].");
-      currentNeed = unsatisfiedNeed;
-      lastLoggedNeedName = unsatisfiedNeed.Name;
-      hasLoggedNoNeedsMessage = false;
-    }
-
-    // Create a fresh task only if none exists or the previous one already completed
-    if (!activeTasks.TryGetValue(currentNeed.Name, out Task existingTask) || existingTask.IsComplete())
-    {
-      if (!strategies.TryGetValue(currentNeed.Name, out Strategy strategy))
+      if (unsatisfiedNeed != null && unsatisfiedNeed.Name == "Hunger" && agent.hunger > 90f)
       {
-        logger?.LogWarning($"no strategy registered for need [{currentNeed.Name}].");
-        return;
+        logger?.LogWarning($"CRITICAL hunger detected ({agent.hunger:F1})! Switching to forage.");
+      }
+      else if (unsatisfiedNeed != null)
+      {
+        logger?.Log($"has new need to fulfil: [{unsatisfiedNeed.Name}].");
       }
 
-      logger?.Log($"will use strategy [{strategy.GetType().Name}] to fulfil [{currentNeed.Name}].");
-      Task newTask = strategy.GetRootTask(agent);
-      activeTasks[currentNeed.Name] = newTask;
-      logger?.Log($"sets task [{newTask.Name}] to fulfil [{currentNeed.Name}].");
-    }
+      currentNeed = unsatisfiedNeed;
 
-    activeTasks[currentNeed.Name].Execute();
+      // Try to resume existing task or create new one
+      if (!activeTasks.TryGetValue(unsatisfiedNeed.Name, out Task existingTask) || existingTask == null)
+      {
+        if (!strategies.TryGetValue(unsatisfiedNeed.Name, out Strategy strategy))
+        {
+          logger?.LogWarning($"no strategy registered for need [{unsatisfiedNeed.Name}].");
+          currentTask = null;
+          return;
+        }
+
+        logger?.Log($"will use strategy [{strategy.GetType().Name}] to fulfil [{unsatisfiedNeed.Name}].");
+        Task newTask = strategy.GetRootTask(agent);
+        activeTasks[unsatisfiedNeed.Name] = newTask;
+        currentTask = newTask;
+        logger?.Log($"sets task [{newTask.Name}] to fulfil [{unsatisfiedNeed.Name}].");
+      }
+      else
+      {
+        // Resume existing task
+        currentTask = existingTask;
+        logger?.Log($"resuming task [{existingTask.Name}] for need [{unsatisfiedNeed.Name}].");
+      }
+
+    }
   }
 
   // Returns the highest-priority unsatisfied need, or null if all are satisfied

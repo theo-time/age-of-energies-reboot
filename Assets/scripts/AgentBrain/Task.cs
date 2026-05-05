@@ -3,6 +3,8 @@ public abstract class Task
   protected Agent agent;
   private bool isComplete = false;
   private bool completionLogged = false;
+  private bool hasStarted = false;
+  private long taskStartTick = 0;
   protected TaskContext context;
 
   public abstract string Name { get; }
@@ -14,10 +16,21 @@ public abstract class Task
   }
 
   // NE PAS overrider : appelle Perform si la tâche n'est pas finie
-  public void Execute()
+  // Returns true if task is complete, false if still running
+  public bool Execute()
   {
     if (!isComplete)
     {
+      // Record start time on first execution
+      if (!hasStarted)
+      {
+        hasStarted = true;
+        if (TimeManager.Instance != null)
+        {
+          taskStartTick = TimeManager.Instance.totalTicks;
+        }
+      }
+
       isComplete = CheckIfComplete();
       if (!isComplete)
       {
@@ -25,17 +38,20 @@ public abstract class Task
         isComplete = CheckIfComplete(); // Re-vérifie après action
       }
 
-      // Log completion once
+      // Log completion once with duration
       if (isComplete && !completionLogged)
       {
-        agent.logger?.Log($"task [{Name}] is complete.");
+        string durationInfo = "";
+        if (TimeManager.Instance != null && taskStartTick > 0)
+        {
+          long duration = TimeManager.Instance.totalTicks - taskStartTick;
+          durationInfo = $" (duration: {duration} ticks)";
+        }
+        agent.logger?.Log($"task [{Name}] is complete{durationInfo}.");
         completionLogged = true;
       }
     }
-  }
 
-  public bool IsComplete()
-  {
     return isComplete;
   }
 

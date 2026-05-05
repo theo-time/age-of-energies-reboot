@@ -35,9 +35,9 @@ public class BuildHouseTask : Task
         agent.logger?.Log($"starting subtask [{current.Name}].");
       }
 
-      current.Execute();
+      bool subtaskComplete = current.Execute();
 
-      if (current.IsComplete())
+      if (subtaskComplete)
       {
         subTasks.Dequeue();
       }
