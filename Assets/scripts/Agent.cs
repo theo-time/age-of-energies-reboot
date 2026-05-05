@@ -20,6 +20,9 @@ public class Agent : MonoBehaviour
   private AgentBrain brain;
   private int brainTickOffset; // Random offset to distribute brain computation across ticks
 
+  // Debug
+  public AgentLogger logger;
+
   // Config reference
   private GameConfig config;
 
@@ -38,6 +41,7 @@ public class Agent : MonoBehaviour
 
   void Start()
   {
+    logger = new AgentLogger(this);
     brain = new AgentBrain(this, config);
   }
 
@@ -170,7 +174,7 @@ public class Agent : MonoBehaviour
     {
       populationManager.RemoveAgent(this);
     }
-    AgentDebug.Log($"<{gameObject.name}> has died. Age: {age}, Hunger: {hunger}");
+    logger?.Log($"has died. Age: {age}, Hunger: {hunger}");
     clearTargetTile();
     Destroy(gameObject);
   }

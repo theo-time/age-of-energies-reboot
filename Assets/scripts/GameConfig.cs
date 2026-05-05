@@ -41,7 +41,7 @@ public class GameConfig : ScriptableObject
     [Header("Performance")]
     [Min(1)]
     [Tooltip("Agent brain updates every N simulation ticks (higher = better performance, lower responsiveness)")]
-    public int brainTickRate = 1;
+    public int brainTickRate = 5;
 
     [Tooltip("Age at which agent dies naturally")]
     public int naturalDeathAge = 1000000;

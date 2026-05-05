@@ -28,7 +28,7 @@ public class MoveToTileTask : Task
 
     if (targetTile == null)
     {
-      AgentDebug.LogWarning($"<{agent.name}>: MoveToTileTask has no target tile in context key '{contextKey}'");
+      agent.logger?.LogWarning($"MoveToTileTask has no target tile in context key '{contextKey}'");
       return;
     }
 

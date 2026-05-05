@@ -28,7 +28,7 @@ public abstract class Task
       // Log completion once
       if (isComplete && !completionLogged)
       {
-        AgentDebug.Log($"<{agent.name}>: task [{Name}] is complete.");
+        agent.logger?.Log($"task [{Name}] is complete.");
         completionLogged = true;
       }
     }

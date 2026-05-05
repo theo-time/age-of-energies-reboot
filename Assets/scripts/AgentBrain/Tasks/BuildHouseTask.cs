@@ -32,7 +32,7 @@ public class BuildHouseTask : Task
       if (currentSubTask != current)
       {
         currentSubTask = current;
-        AgentDebug.Log($"<{agent.name}>: starting subtask [{current.Name}].");
+        agent.logger?.Log($"starting subtask [{current.Name}].");
       }
 
       current.Execute();

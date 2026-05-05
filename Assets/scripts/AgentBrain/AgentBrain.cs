@@ -4,6 +4,7 @@ using UnityEngine;
 public class AgentBrain
 {
   private readonly Agent agent;
+  private readonly AgentLogger logger;
 
   // Ordered by priority: index 0 = highest priority
   private readonly Need[] needs;
@@ -21,6 +22,7 @@ public class AgentBrain
   public AgentBrain(Agent agent, GameConfig config)
   {
     this.agent = agent;
+    this.logger = agent.logger;
 
     needs = new Need[]
     {
@@ -42,25 +44,29 @@ public class AgentBrain
 
   public void Tick()
   {
-    // If there is an active task that is still running, keep executing it
+    // If there is an active task that is still running for the need, keep executing it
     if (currentNeed != null &&
         activeTasks.TryGetValue(currentNeed.Name, out Task runningTask) &&
         !runningTask.IsComplete())
     {
       runningTask.Execute();
-      return;
     }
 
     // No active task — re-evaluate needs
-    if (!hasLoggedNoNeedsMessage)
-      AgentDebug.Log($"<{agent.name}>: evaluates needs.");
-    Need unsatisfiedNeed = EvaluateNeeds();
+    // if (!hasLoggedNoNeedsMessage)
+    //   AgentDebug.Log($"<{agent.name}>: evaluates needs.");
+    Need unsatisfiedNeed = null;
+    if (TimeManager.Instance != null && TimeManager.Instance.totalTicks % 100 == 0)
+      unsatisfiedNeed = EvaluateNeeds();
+    else
+      return;
+
     if (unsatisfiedNeed == null)
     {
       // No active task — re-evaluate needs
       if (!hasLoggedNoNeedsMessage)
       {
-        AgentDebug.Log($"<{agent.name}>: has no needs to fulfil.");
+        logger?.Log("has no needs to fulfil.");
         hasLoggedNoNeedsMessage = true;
       }
       currentNeed = null;
@@ -70,7 +76,7 @@ public class AgentBrain
     // Check if this is a new need
     if (currentNeed != unsatisfiedNeed)
     {
-      AgentDebug.Log($"<{agent.name}>: has new need to fulfil: [{unsatisfiedNeed.Name}].");
+      logger?.Log($"has new need to fulfil: [{unsatisfiedNeed.Name}].");
       currentNeed = unsatisfiedNeed;
       lastLoggedNeedName = unsatisfiedNeed.Name;
       hasLoggedNoNeedsMessage = false;
@@ -81,14 +87,14 @@ public class AgentBrain
     {
       if (!strategies.TryGetValue(currentNeed.Name, out Strategy strategy))
       {
-        AgentDebug.LogWarning($"<{agent.name}>: no strategy registered for need [{currentNeed.Name}].");
+        logger?.LogWarning($"no strategy registered for need [{currentNeed.Name}].");
         return;
       }
 
-      AgentDebug.Log($"<{agent.name}>: will use strategy [{strategy.GetType().Name}] to fulfil [{currentNeed.Name}].");
+      logger?.Log($"will use strategy [{strategy.GetType().Name}] to fulfil [{currentNeed.Name}].");
       Task newTask = strategy.GetRootTask(agent);
       activeTasks[currentNeed.Name] = newTask;
-      AgentDebug.Log($"<{agent.name}>: sets task [{newTask.Name}] to fulfil [{currentNeed.Name}].");
+      logger?.Log($"sets task [{newTask.Name}] to fulfil [{currentNeed.Name}].");
     }
 
     activeTasks[currentNeed.Name].Execute();
