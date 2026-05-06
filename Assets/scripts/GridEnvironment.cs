@@ -23,6 +23,9 @@ public class GridEnvironment : MonoBehaviour
 
   void Start()
   {
+    // Initialize isometric projection with tile size
+    IsometricUtils.Initialize(config.environment.tileSize);
+
     GenerateEnvironment(config.environment.gridWidth, config.environment.gridHeight);
   }
 
@@ -31,15 +34,20 @@ public class GridEnvironment : MonoBehaviour
     Debug.Log($"GenerateEnvironment called with x={x}, y={y} (will create {x * y} tiles)");
     tileMap = new Tile[x, y];
 
-    for (int i = 0; i < x; i++)
+    for (int i = x - 1; i >= 0; i--)
     {
-      for (int j = 0; j < y; j++)
+      for (int j = y - 1; j >= 0; j--)
       {
-        Vector2 position = new Vector2(i * config.environment.tileSize, j * config.environment.tileSize);
-        GameObject tileObj = Instantiate(tilePrefab, position, Quaternion.identity, transform);
+        // Grid position
+        Vector2 gridPos = new Vector2(i, j);
+
+        // Project to isometric for rendering
+        Vector2 isoPos = IsometricUtils.GridToIso(gridPos);
+
+        GameObject tileObj = Instantiate(tilePrefab, isoPos, Quaternion.identity, transform);
 
         Tile tile = tileObj.GetComponent<Tile>();
-        tile.Initialize(new Vector2Int(i, j), new Vector2(position.x, position.y));
+        tile.Initialize(new Vector2Int(i, j), gridPos);
 
         tileMap[i, j] = tile;
       }
@@ -112,7 +120,18 @@ public class GridEnvironment : MonoBehaviour
 
   public Tile GetTileAtPixelPos(Vector2Int position)
   {
+    // For backwards compatibility, treat as grid coordinates directly
     return GetTile(position.x, position.y);
+  }
+
+  /// <summary>
+  /// Get tile at a given isometric world position.
+  /// Converts from projected isometric coordinates back to grid indices.
+  /// </summary>
+  public Tile GetTileAtWorldPos(Vector2 worldPos)
+  {
+    Vector2Int gridPos = IsometricUtils.IsoToGridInt(worldPos);
+    return GetTile(gridPos.x, gridPos.y);
   }
 
   // Function to get neighboring tiles in an certain discrete radius (number of tiles) around a given tile

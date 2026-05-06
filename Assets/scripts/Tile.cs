@@ -7,7 +7,7 @@ public class Tile : MonoBehaviour
   public ResourceContainer Resources = new ResourceContainer();
   public bool isTarget = false;
 
-  private SpriteRenderer squareRenderer;
+  private SpriteRenderer tileRenderer;
 
   private Building currentBuilding;
 
@@ -18,13 +18,21 @@ public class Tile : MonoBehaviour
   [SerializeField] private GameObject woodAsset;
   [SerializeField] private GameObject targetFlagAsset;
   [SerializeField] private GameObject berriesAsset;
+
+  [SerializeField] private GameObject tileAsset;
+
+  [SerializeField] private GameObject tileHighlightAsset;
   [SerializeField] private GameConfig config;
+
+  public bool hasAgentOnIt = false;
 
 
   private SpriteRenderer woodAssetRenderer;
   private SpriteRenderer berriesAssetRenderer;
 
   private SpriteRenderer targetFlagRenderer;
+
+  private SpriteRenderer tileHighlightRenderer;
 
 
   public void Initialize(Vector2Int position, Vector2 worldposition)
@@ -33,19 +41,23 @@ public class Tile : MonoBehaviour
     WorldPosition = worldposition;
     name = $"Tile_{position.x}_{position.y}";
 
-    Transform square = transform.Find("Square");
 
-    if (square != null)
+    if (tileAsset != null)
     {
-      squareRenderer = square.GetComponent<SpriteRenderer>();
-      UpdateSquareColor(); // Apply color based on wood level
+      tileRenderer = tileAsset.GetComponent<SpriteRenderer>();
     }
     else
     {
-      Debug.LogWarning($"Square not found in {name}");
+      Debug.LogError($"tileRenderer not found in {name}");
     }
 
     // Initialize resource visuals as hidden
+
+    if (tileHighlightAsset != null)
+      tileHighlightRenderer = tileHighlightAsset.GetComponent<SpriteRenderer>();
+    else
+      Debug.LogError("tileHighlightRenderer not found in " + name);
+
     if (woodAsset != null)
     {
       woodAssetRenderer = woodAsset.GetComponent<SpriteRenderer>();
@@ -72,6 +84,9 @@ public class Tile : MonoBehaviour
         SetSpriteAlpha(targetFlagRenderer, 0f); // Hide by default
       }
     }
+
+    // Set sorting order for isometric rendering (must be called after renderers are initialized)
+    UpdateSortingOrder();
   }
 
   public void Update()
@@ -89,6 +104,16 @@ public class Tile : MonoBehaviour
     if (targetFlagRenderer != null)
     {
       SetSpriteAlpha(targetFlagRenderer, isTarget ? 1f : 0f);
+    }
+    else
+    {
+      Debug.LogWarning($"Target flag renderer not found for {name}");
+    }
+
+    if (tileHighlightRenderer != null)
+    {
+      Debug.Log($"Updating target flag for tile {name}: isTarget={isTarget}, hasAgentOnIt={hasAgentOnIt}");
+      SetSpriteAlpha(tileHighlightRenderer, hasAgentOnIt ? 1f : 0f);
     }
 
     if (config == null) return;
@@ -136,7 +161,7 @@ public class Tile : MonoBehaviour
 
   public void UpdateSquareColor()
   {
-    if (squareRenderer == null) return;
+    if (tileRenderer == null) return;
 
     // int woodAmount = Resources.GetAmount(ResourceType.Wood);
     // float t = Mathf.Clamp01(woodAmount / 100f);
@@ -152,7 +177,7 @@ public class Tile : MonoBehaviour
     //   green = new Color(0.2f, 0.7f, 0.2f);
     // }
 
-    // squareRenderer.color = Color.Lerp(green, brown, t);
+    // tileRenderer.color = Color.Lerp(green, brown, t);
   }
 
   public Building GetBuilding()
@@ -212,5 +237,37 @@ public class Tile : MonoBehaviour
   public void ClearTarget()
   {
     isTarget = false;
+  }
+
+  /// <summary>
+  /// Updates the sorting order for proper isometric overlap rendering.
+  /// Objects further "back" in the isometric view render first.
+  /// </summary>
+  private void UpdateSortingOrder()
+  {
+    int sortingOrder = IsometricUtils.CalculateSortingOrder(transform.position) - 1;
+    if (tileRenderer != null)
+    {
+      tileRenderer.sortingOrder = sortingOrder;
+    }
+    else
+    {
+      Debug.LogWarning($"Tile renderer not found for {name} when setting sorting order");
+    }
+
+    if (woodAssetRenderer != null)
+    {
+      woodAssetRenderer.sortingOrder = sortingOrder + 1;
+    }
+
+    if (berriesAssetRenderer != null)
+    {
+      berriesAssetRenderer.sortingOrder = sortingOrder + 1;
+    }
+
+    if (targetFlagRenderer != null)
+    {
+      targetFlagRenderer.sortingOrder = sortingOrder + 2;
+    }
   }
 }

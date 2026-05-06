@@ -1,0 +1,20 @@
+- DONE create / init git repository
+- DONE create a needs system with two needs : shelter and hunger. Strategies provide tasks to fulfil needs
+- DONE add agent debugging feature
+- DONE add config file for all constants parameters of the model
+- DONE populate world with foraging bounty
+- DONE implement foraging task (abstract go to tile task as it will be reused a lot)
+- DONE Add GitHub repo
+- Stabiliser mécanisme nourrissement / starvation
+- Améliorer design
+- DONE Rework time management + create slider to slow down / accelerate time
+- implémenter une fonction de transfert propre d'un resourceContainer à un autre
+- add displays of : average trees per tiles / average forages per tiles
+- add tree and forage replenishment mechanisms
+
+
+Time Manager rework : 
+Issues with current implementation : 
+1. target FPS is not quite respected (20-30FPS on load) two causes : 
+    - Rendering unoptimized when highly unzoomed (a lot of elements in the view ?) 
+    - Some issue at high TPS ? 

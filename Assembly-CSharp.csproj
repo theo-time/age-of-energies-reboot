@@ -85,6 +85,7 @@
     <Compile Include="Assets\scripts\CameraController.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\BuildHouseTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\MoveToTileTask.cs" />
+    <Compile Include="Assets\scripts\IsometricUtils.cs" />
     <Compile Include="Assets\scripts\AgentBrain\AgentBrain.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Needs\HungerNeed.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Task.cs" />
@@ -130,6 +131,7 @@
     <None Include="Assets\TextMesh Pro\Shaders\SDFFunctions.hlsl" />
     <None Include="Assets\Logs\Runs\2026-05-05_17-38-18\Agent_17.txt" />
     <None Include="Assets\Logs\Runs\2026-05-05_17-38-18\Agent_41.txt" />
+    <None Include="Assets\todo.txt" />
     <None Include="Assets\Logs\Runs\2026-05-05_17-38-18\Agent_44.txt" />
     <None Include="Assets\Logs\Runs\2026-05-05_17-38-18\Agent_1.txt" />
     <None Include="Assets\Logs\Runs\2026-05-05_17-38-18\Agent_11.txt" />

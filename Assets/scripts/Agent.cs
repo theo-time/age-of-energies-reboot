@@ -13,8 +13,14 @@ public class Agent : MonoBehaviour
 
   public ResourceContainer resources = new ResourceContainer();
   public GridEnvironment GridEnvironment;
+
+  // Grid position (simulation space - square grid)
+  private Vector2 gridPosition;
   private Vector2 direction = new Vector2(0, 0);
   private Population populationManager;
+
+  // Sprite renderer for sorting order
+  private SpriteRenderer spriteRenderer;
 
   // Brain
   private AgentBrain brain;
@@ -43,9 +49,15 @@ public class Agent : MonoBehaviour
     // Random offset to distribute brain ticks across simulation ticks
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
 
+    // Initialize grid position from spawn position (convert from isometric to grid space)
+    gridPosition = IsometricUtils.IsoToGrid(new Vector2(transform.position.x, transform.position.y));
+
     // Initialize brain and logger immediately at creation
     logger = new AgentLogger(this, config);
     brain = new AgentBrain(this, config);
+
+    // Get sprite renderer for sorting
+    spriteRenderer = this.transform.GetChild(0).GetComponent<SpriteRenderer>();
   }
 
   void Start()
@@ -91,26 +103,38 @@ public class Agent : MonoBehaviour
       brain.Tick();
     }
 
-    // Movement logic
-    transform.position += new Vector3(direction.x, direction.y, 0) * config.agent.moveSpeed;
-    currentTile = GridEnvironment.Instance.GetTileAtPixelPos(new Vector2Int(Mathf.RoundToInt(transform.position.x), Mathf.RoundToInt(transform.position.y)));
+    // Movement logic in grid space (square grid simulation)
+    gridPosition += direction * config.agent.moveSpeed;
 
-    // Debug.Log($"Agent is at position {transform.position} on tile {currentTile?.name ?? "null"} and target tile {targetHomeTile?.name ?? "null"}");
+    // Clamp grid position to grid bounds
+    gridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
+    gridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
 
-    // Ensure the agent stays within a certain range
-    transform.position = new Vector3(
-          Mathf.Clamp(transform.position.x, 0, config.environment.gridWidth - config.environment.tileSize),
-          Mathf.Clamp(transform.position.y, 0, config.environment.gridHeight - config.environment.tileSize),
-          transform.position.z
-      );
+    // Project to isometric space for rendering
+    Vector2 isoPos = IsometricUtils.GridToIso(gridPosition);
+    transform.position = new Vector3(isoPos.x, isoPos.y, transform.position.z);
 
+    // Update sorting order for proper overlap
+    if (spriteRenderer != null)
+    {
+      spriteRenderer.sortingOrder = IsometricUtils.CalculateSortingOrder(isoPos);
+    }
+
+    // TODO: optimize by only checking current tile when agent has moved a certain distance or after a certain time interval or only when needed for decision making (e.g. when looking for resources or building)
+    Tile newTile = GridEnvironment.Instance.GetTileAtWorldPos(transform.position);
+    // if (newTile != currentTile)
+    // {
+    //   if (currentTile != null)
+    //     currentTile.hasAgentOnIt = false; // Clear old tile occupation
+    currentTile = newTile;
+    //   currentTile.hasAgentOnIt = true; // Mark tile as occupied by agent (for resource gathering and building)  
+    // }
 
     CheckDeath();
   }
 
   public void ChooseHomePosition()
   {
-    Debug.LogWarning("<" + gameObject.name + ">: choosing a home position.");
     List<Tile> availableTiles = GridEnvironment.Instance.GetAvailableTilesForHome(this);
 
     if (availableTiles == null || availableTiles.Count == 0)
@@ -120,7 +144,7 @@ public class Agent : MonoBehaviour
     List<Tile> nearbyTiles = new List<Tile>();
     foreach (Tile tile in availableTiles)
     {
-      if (Vector2.Distance(tile.WorldPosition, transform.position) <= 10f) // Adjust the radius as needed
+      if (Vector2.Distance(tile.WorldPosition, gridPosition) <= 10f) // Adjust the radius as needed
       {
         nearbyTiles.Add(tile);
       }
@@ -143,10 +167,10 @@ public class Agent : MonoBehaviour
   {
     if (target == null) return;
 
-    Vector2 targetPosition = target.WorldPosition;
-    Vector2 currentPosition = transform.position;
+    // Use grid position for direction calculation, not isometric projected position
+    Vector2 targetGridPosition = target.WorldPosition;
 
-    direction = (targetPosition - currentPosition).normalized; // Normalized direction vector
+    direction = (targetGridPosition - gridPosition).normalized; // Normalized direction vector
   }
 
   public Tile findResource(string resourceName)
@@ -234,7 +258,9 @@ public class Agent : MonoBehaviour
   {
     if (populationManager != null)
     {
-      populationManager.SpawnAgent(transform.position);
+      // Spawn offspring at current grid position (will be projected to isometric by new agent)
+      Vector2 spawnIsoPos = IsometricUtils.GridToIso(gridPosition);
+      populationManager.SpawnAgent(new Vector3(spawnIsoPos.x, spawnIsoPos.y, transform.position.z));
     }
   }
 

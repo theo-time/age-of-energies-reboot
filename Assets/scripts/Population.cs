@@ -25,12 +25,14 @@ public class Population : MonoBehaviour
   {
     for (int i = 0; i < config.population.startingSize; i++)
     {
-      Vector3 randomPosition = new Vector3(
+      // Spawn in grid space, then project to isometric
+      Vector2 randomGridPos = new Vector2(
         Random.Range(config.population.spawnAreaMin.x, config.population.spawnAreaMax.x),
-        Random.Range(config.population.spawnAreaMin.y, config.population.spawnAreaMax.y),
-        -3
+        Random.Range(config.population.spawnAreaMin.y, config.population.spawnAreaMax.y)
       );
-      SpawnAgent(randomPosition);
+      Vector2 isoPos = IsometricUtils.GridToIso(randomGridPos);
+      Vector3 spawnPosition = new Vector3(isoPos.x, isoPos.y, -3);
+      SpawnAgent(spawnPosition);
     }
   }
 
