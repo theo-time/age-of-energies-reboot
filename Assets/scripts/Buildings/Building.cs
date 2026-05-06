@@ -7,6 +7,7 @@ public abstract class Building : MonoBehaviour
   public ResourceContainer ConstructionMaterials { get; protected set; }
 
   private BuildingData _buildingData;
+  private SpriteRenderer assetRenderer;
 
   private string name;
 
@@ -14,6 +15,7 @@ public abstract class Building : MonoBehaviour
   {
     Tile = tile;
     ConstructionMaterials = new ResourceContainer();
+    InitializeRenderer();
   }
 
   public virtual void Initialize(Tile tile, BuildingData buildingData)
@@ -23,6 +25,17 @@ public abstract class Building : MonoBehaviour
     HousingCapacity = buildingData.HousingCapacity;
     Tile = tile;
     ConstructionMaterials = new ResourceContainer(buildingData.GetCostDictionary());
+    InitializeRenderer();
+  }
+
+  private void InitializeRenderer()
+  {
+    Transform assetTransform = transform.Find("asset");
+    if (assetTransform != null)
+      assetRenderer = assetTransform.GetComponent<SpriteRenderer>();
+
+    if (assetRenderer == null)
+      Debug.LogError($"Asset child not found for building {name} on tile {Tile.name}");
   }
 
   public virtual bool IsOperational()
@@ -38,5 +51,11 @@ public abstract class Building : MonoBehaviour
   public string GetName()
   {
     return name;
+  }
+
+  public void SetSortingOrder(int sortingOrder)
+  {
+    Debug.Log($"Setting sorting order {sortingOrder} for building {name} on tile {Tile.name}");
+    assetRenderer.sortingOrder = sortingOrder;
   }
 }

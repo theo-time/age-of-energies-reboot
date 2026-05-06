@@ -8,7 +8,6 @@ public class ConstructionSite : Building
   public void Setup(BuildingData targetData, Tile tile)
   {
     targetBuildingData = targetData;
-    base.Initialize(tile);
     name = "ConstructionSite";
   }
 
@@ -24,7 +23,7 @@ public class ConstructionSite : Building
 
   private void CompleteConstruction()
   {
-    GameObject newBuildingGO = Instantiate(targetBuildingData.prefab, Tile.transform.position, Quaternion.identity);
+    GameObject newBuildingGO = Instantiate(targetBuildingData.prefab, Tile.transform.position, Quaternion.identity, Tile.transform);
     Building newBuilding = newBuildingGO.GetComponent<Building>();
     newBuilding.Initialize(Tile, targetBuildingData);
     Tile.ReplaceBuilding(newBuilding);

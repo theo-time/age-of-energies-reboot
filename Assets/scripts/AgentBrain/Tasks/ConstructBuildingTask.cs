@@ -54,9 +54,13 @@ public class ConstructBuildingTask : Task
 
   protected override bool CheckIfComplete()
   {
+    if (targetTile == null || targetBuildingData == null || !targetTile.HasBuilding())
+      return false;
 
-    return targetTile &&
-           targetTile.HasBuilding() &&
-           targetTile.GetBuilding().GetName() == targetBuildingData.name;
+    Building currentBuilding = targetTile.GetBuilding();
+    if (currentBuilding is ConstructionSite)
+      return false;
+
+    return currentBuilding.GetBuildingData() == targetBuildingData;
   }
 }

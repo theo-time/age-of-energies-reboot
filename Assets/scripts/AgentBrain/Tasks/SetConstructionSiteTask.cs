@@ -6,7 +6,6 @@ public class SetConstructionSiteTask : Task
   public override string Name => "SetConstructionSite";
 
   private BuildingData buildingData;
-  private bool attempted = false;
   private Tile targetTile => context.Get<Tile>("TargetTile");
 
   public SetConstructionSiteTask(Agent agent, TaskContext context = null) : base(agent, context)
@@ -17,7 +16,7 @@ public class SetConstructionSiteTask : Task
 
   protected override void Perform()
   {
-    if (CheckIfComplete() || attempted) return;
+    if (CheckIfComplete()) return;
 
     var action = new SetConstructionSiteAction(
       tile: context.Get<Tile>("TargetTile"),
@@ -27,8 +26,6 @@ public class SetConstructionSiteTask : Task
     {
       action.Execute(agent);
     }
-
-    attempted = true; // pour ne pas exécuter plusieurs fois
   }
 
   protected override bool CheckIfComplete()

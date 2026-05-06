@@ -31,7 +31,6 @@ public class GridEnvironment : MonoBehaviour
 
   public void GenerateEnvironment(int x, int y)
   {
-    Debug.Log($"GenerateEnvironment called with x={x}, y={y} (will create {x * y} tiles)");
     tileMap = new Tile[x, y];
 
     for (int i = x - 1; i >= 0; i--)
@@ -181,7 +180,7 @@ public class GridEnvironment : MonoBehaviour
       for (int j = 0; j < height; j++)
       {
         Tile tile = tileMap[i, j];
-        if (tile != null && !tile.isTarget)
+        if (tile != null && !tile.isTarget && BuildingPlacementService.IsBuildableTile(tile))
         {
           available.Add(tile);
         }

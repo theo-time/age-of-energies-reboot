@@ -5,8 +5,17 @@
 - DONE populate world with foraging bounty
 - DONE implement foraging task (abstract go to tile task as it will be reused a lot)
 - DONE Add GitHub repo
-- Stabiliser mécanisme nourrissement / starvation
+- DONE Stabiliser mécanisme nourrissement / starvation
 - Améliorer design
+   - Implémenter Système de Tiles Isométriques 
+   - Créer Trello ? 
+   - Générer assets : quelques arbres, baies, maison en bois, ateliers, chateau
+   - Générer assets agents : paysan moving, idle, working 
+   - Implémenter l'animation
+   - Implémenter le système de z position en fonction de Y
+   - Implémenter bords de maps: tiles interdites mais générées + assombrissement ? Ou alors fond galactique et edges
+- Unity compiling / importing assets optimization
+- Refacto building construction nightmare
 - DONE Rework time management + create slider to slow down / accelerate time
 - implémenter une fonction de transfert propre d'un resourceContainer à un autre
 - add displays of : average trees per tiles / average forages per tiles

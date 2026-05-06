@@ -97,10 +97,8 @@ public class Tile : MonoBehaviour
 
       // Enable one random tree variant
       int randomIndex = Random.Range(0, treeParent.childCount);
-      Debug.Log($"Tile {name} has tree variant {randomIndex}");
       treeParent.GetChild(randomIndex).gameObject.SetActive(true);
       woodAssetRenderer = treeParent.GetChild(randomIndex).GetComponent<SpriteRenderer>();
-      Debug.Log($"Tile {name} has tree variant {randomIndex}");
     }
 
     // Set sorting order for isometric rendering (must be called after renderers are initialized)
@@ -209,9 +207,12 @@ public class Tile : MonoBehaviour
       Debug.LogWarning("Tile already has a building. Use ReplaceBuilding instead.");
       return;
     }
-
     currentBuilding = building;
-    currentBuilding.Initialize(this);
+    if (currentBuilding.Tile != this)
+    {
+      currentBuilding.Initialize(this);
+    }
+    UpdatebuildingSortingOrder();
   }
 
   public void ReplaceBuilding(Building newBuilding)
@@ -220,9 +221,12 @@ public class Tile : MonoBehaviour
     {
       Destroy(currentBuilding.gameObject);
     }
-    // Debug.Log($"Replacing building on tile {name} with {newBuilding.GetName()}");
     currentBuilding = newBuilding;
-    currentBuilding.Initialize(this);
+    if (currentBuilding.Tile != this)
+    {
+      currentBuilding.Initialize(this);
+    }
+    UpdatebuildingSortingOrder();
   }
 
   public bool HasBuilding()
@@ -277,5 +281,19 @@ public class Tile : MonoBehaviour
     berriesAssetRenderer.sortingOrder = sortingOrder + 1;
     targetFlagRenderer.sortingOrder = sortingOrder + 2;
 
+
+  }
+
+  private void UpdatebuildingSortingOrder()
+  {
+    if (currentBuilding != null)
+    {
+      int sortingOrder = IsometricUtils.CalculateSortingOrder(transform.position);
+      currentBuilding.SetSortingOrder(sortingOrder + 1);
+    }
+    else
+    {
+      Debug.LogError($"No Building found for Tile {name}");
+    }
   }
 }

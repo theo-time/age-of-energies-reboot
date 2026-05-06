@@ -4,6 +4,7 @@ public class SetConstructionSiteAction : AgentAction
 {
   private Tile targetTile;
   private BuildingData buildingData;
+  private BuildingPlacementResult lastValidationResult;
 
   public SetConstructionSiteAction(Tile tile, BuildingData data)
   {
@@ -13,11 +14,13 @@ public class SetConstructionSiteAction : AgentAction
 
   public override bool CanExecute(Agent agent)
   {
+    lastValidationResult = BuildingPlacementService.Validate(targetTile, buildingData, agent.resources);
+    return lastValidationResult.IsValid;
+  }
 
-
-    bool hasResources = agent.resources.HasResources(buildingData.GetCostDictionary());
-    bool tileOk = targetTile.IsConstructible() && !targetTile.HasBuilding() && !targetTile.HasTree();
-    return hasResources && tileOk;
+  public BuildingPlacementResult GetLastValidationResult()
+  {
+    return lastValidationResult;
   }
 
   public override void Execute(Agent agent)
@@ -27,8 +30,8 @@ public class SetConstructionSiteAction : AgentAction
     // Consume resources
     agent.resources.Consume(buildingData.GetCostDictionary());
 
-    // Create ConstructionSite
-    GameObject siteGO = Object.Instantiate(buildingData.constructionSitePrefab, targetTile.transform.position, Quaternion.identity);
+    // Create ConstructionSite as child of tile
+    GameObject siteGO = Object.Instantiate(buildingData.constructionSitePrefab, targetTile.transform.position, Quaternion.identity, targetTile.transform);
     ConstructionSite site = siteGO.GetComponent<ConstructionSite>();
     site.Setup(buildingData, targetTile);
 
