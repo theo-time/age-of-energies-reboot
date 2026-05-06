@@ -178,7 +178,7 @@ public class Tile : MonoBehaviour
     {
       Destroy(currentBuilding.gameObject);
     }
-    Debug.Log($"Replacing building on tile {name} with {newBuilding.GetName()}");
+    // Debug.Log($"Replacing building on tile {name} with {newBuilding.GetName()}");
     currentBuilding = newBuilding;
     currentBuilding.Initialize(this);
   }

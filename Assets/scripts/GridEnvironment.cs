@@ -28,6 +28,7 @@ public class GridEnvironment : MonoBehaviour
 
   public void GenerateEnvironment(int x, int y)
   {
+    Debug.Log($"GenerateEnvironment called with x={x}, y={y} (will create {x * y} tiles)");
     tileMap = new Tile[x, y];
 
     for (int i = 0; i < x; i++)

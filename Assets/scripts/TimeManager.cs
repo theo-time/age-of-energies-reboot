@@ -8,14 +8,13 @@ public class TimeManager : MonoBehaviour
 
   [Header("Simulation")]
   [Min(1)] public int targetTicksPerSecond = 60;
-  [Min(1)] public int maxTargetTicksPerSecond = 1000;
-  [Min(1)] public int maxTicksProcessedPerFrame = 8;
-  [Range(0.1f, 1f)] public float simulationBudgetRatio = 0.8f;
+  [Min(1)] private int maxTargetTicksPerSecond = 10000;
+  [Range(0.1f, 1f)] private float simulationBudgetRatio = 0.8f;
   [Min(0.25f)] public float minSimulationBudgetMs = 1f;
 
   [Header("Rendering")]
   [Min(1)] public int renderFpsCap = 60;
-  [Min(1)] public int maxRenderFpsCap = 240;
+  [Min(1)] private int maxRenderFpsCap = 60;
 
   [Header("In-Game Calendar")]
   [Min(1)] public int ticksPerDay = 300;
@@ -65,7 +64,6 @@ public class TimeManager : MonoBehaviour
   {
     targetTicksPerSecond = Mathf.Clamp(targetTicksPerSecond, 1, Mathf.Max(1, maxTargetTicksPerSecond));
     maxTargetTicksPerSecond = Mathf.Max(1, maxTargetTicksPerSecond);
-    maxTicksProcessedPerFrame = Mathf.Max(1, maxTicksProcessedPerFrame);
     simulationBudgetRatio = Mathf.Clamp(simulationBudgetRatio, 0.1f, 1f);
     minSimulationBudgetMs = Mathf.Max(0.25f, minSimulationBudgetMs);
     renderFpsCap = Mathf.Max(1, renderFpsCap);
@@ -92,23 +90,24 @@ public class TimeManager : MonoBehaviour
 
   void Update()
   {
-    float delta = Mathf.Min(Time.unscaledDeltaTime, maxFrameDeltaSeconds);
+    double updateStartTime = Time.realtimeSinceStartupAsDouble;
+    float delta = Time.unscaledDeltaTime;
 
     fpsSampleFrames++;
     fpsSampleTimer += delta;
     tpsSampleTimer += delta;
 
     int clampedTargetTicksPerSecond = Mathf.Clamp(targetTicksPerSecond, 1, maxTargetTicksPerSecond);
-    float tickIntervalSeconds = 1f / clampedTargetTicksPerSecond;
-    tickAccumulator += delta;
+    int targetTicksThisFrame = Mathf.Max(1, Mathf.CeilToInt(clampedTargetTicksPerSecond * delta));
 
-    float targetFrameDurationSeconds = 1f / Mathf.Max(1, renderFpsCap);
-    float simulationBudgetSeconds = Mathf.Max(minSimulationBudgetMs / 1000f, targetFrameDurationSeconds * simulationBudgetRatio);
-    double updateStartTime = Time.realtimeSinceStartupAsDouble;
+    // Use ACTUAL frame time for budget, not theoretical target frame time
+    // float targetFrameDurationSeconds = 1f / Mathf.Max(1, renderFpsCap);
+    float simulationBudgetSeconds = 1f / renderFpsCap * simulationBudgetRatio;
 
     int ticksProcessedThisFrame = 0;
-    while (tickAccumulator >= tickIntervalSeconds && ticksProcessedThisFrame < maxTicksProcessedPerFrame)
+    while (ticksProcessedThisFrame < targetTicksThisFrame)
     {
+
       double elapsed = Time.realtimeSinceStartupAsDouble - updateStartTime;
       if (elapsed >= simulationBudgetSeconds)
       {
@@ -117,15 +116,7 @@ public class TimeManager : MonoBehaviour
       }
 
       RunSimulationTick();
-      tickAccumulator -= tickIntervalSeconds;
       ticksProcessedThisFrame++;
-    }
-
-    if (tickAccumulator > maxBacklogSeconds)
-    {
-      long dropped = (long)((tickAccumulator - maxBacklogSeconds) / tickIntervalSeconds);
-      droppedTicks += dropped;
-      tickAccumulator = maxBacklogSeconds;
     }
 
     if (fpsSampleTimer >= 0.5f)
@@ -188,11 +179,9 @@ public class TimeManager : MonoBehaviour
       $"Actual FPS: {currentFramesPerSecond:F1}",
       $"Total Ticks: {totalTicks}",
       $"Day: {currentDay} ({dayProgress01 * 100f:F1}%)",
-      $"Tick Backlog: {simulationBacklogSeconds * 1000f:F1} ms",
-      $"Dropped Ticks: {droppedTicks}",
       $"Budget-Limited Frames: {budgetLimitedFrames}",
       $"Population: {(Population.Instance == null ? 0 : Population.Instance.populationSize)}",
-      $"Dead Agents: {(Population.Instance == null ? 0 : Population.Instance.deadAgents)}"
+      $"Dead Agents: {(Population.Instance == null ? 0 : Population.Instance.deadAgents)}",
     };
 
     float boxWidth = 280f;
@@ -211,7 +200,15 @@ public class TimeManager : MonoBehaviour
     GUILayout.Label("Target TPS", style);
     GUILayout.BeginHorizontal();
     int previousTargetTicksPerSecond = targetTicksPerSecond;
-    int sliderTargetTicksPerSecond = Mathf.RoundToInt(GUILayout.HorizontalSlider(targetTicksPerSecond, 1, maxTargetTicksPerSecond, GUILayout.Width(120)));
+
+    // Exponential slider with power curve: TPS = min + (max - min) * slider^3
+    // This puts 60 TPS at roughly 1/4 of the slider, then grows exponentially
+    float minTPS = 1f;
+    float maxTPS = Mathf.Max(1, maxTargetTicksPerSecond); // Ensure we use current maxTargetTicksPerSecond
+    float currentSliderValue = Mathf.Pow((targetTicksPerSecond - minTPS) / (maxTPS - minTPS), 1f / 3f);
+    float newSliderValue = GUILayout.HorizontalSlider(currentSliderValue, 0f, 1f, GUILayout.Width(120));
+    int sliderTargetTicksPerSecond = Mathf.RoundToInt(minTPS + (maxTPS - minTPS) * Mathf.Pow(newSliderValue, 3f));
+
     SetTargetTicksPerSecond(sliderTargetTicksPerSecond);
     GUILayout.Label(targetTicksPerSecond.ToString(), sliderValueStyle, GUILayout.Width(50));
     GUILayout.EndHorizontal();

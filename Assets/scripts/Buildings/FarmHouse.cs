@@ -4,7 +4,7 @@ public class FarmHouse : Building
 {
   private void Start()
   {
-    Debug.Log($"[FarmHouse] Farm initialized on tile {Tile.name}");
+    // Debug.Log($"[FarmHouse] Farm initialized on tile {Tile.name}");
   }
 
   public override void Initialize(Tile tile)

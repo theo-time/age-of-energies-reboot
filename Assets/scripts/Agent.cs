@@ -136,7 +136,7 @@ public class Agent : MonoBehaviour
     // Assigner et marquer
     targetHomeTile = chosenTile;
 
-    Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
+    // Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
   }
 
   public void moveTowardsTile(Tile target)
@@ -172,7 +172,7 @@ public class Agent : MonoBehaviour
     Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
     setTargetTile(chosenTile);
 
-    Debug.Log($"Agent {gameObject.name} a trouvé la ressource {resourceName} sur la tile {chosenTile.name}.");
+    // Debug.Log($"Agent {gameObject.name} a trouvé la ressource {resourceName} sur la tile {chosenTile.name}.");
     return chosenTile;
   }
 
@@ -210,7 +210,6 @@ public class Agent : MonoBehaviour
       Debug.LogError("Attempted to set target tile to null for agent " + gameObject.name);
       return;
     }
-    Debug.Log("Agent " + gameObject.name + " is setting target tile to " + tile.name);
     clearTargetTile();
     targetTile = tile;
     targetTile.SetTarget();
