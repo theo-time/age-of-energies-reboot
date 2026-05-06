@@ -85,6 +85,24 @@ public class Tile : MonoBehaviour
       }
     }
 
+    // Randomly select one tree variant from the Tree child object
+    Transform treeParent = transform.Find("Trees");
+    if (treeParent != null && treeParent.childCount > 0)
+    {
+      // Disable all tree variants first
+      for (int i = 0; i < treeParent.childCount; i++)
+      {
+        treeParent.GetChild(i).gameObject.SetActive(false);
+      }
+
+      // Enable one random tree variant
+      int randomIndex = Random.Range(0, treeParent.childCount);
+      Debug.Log($"Tile {name} has tree variant {randomIndex}");
+      treeParent.GetChild(randomIndex).gameObject.SetActive(true);
+      woodAssetRenderer = treeParent.GetChild(randomIndex).GetComponent<SpriteRenderer>();
+      Debug.Log($"Tile {name} has tree variant {randomIndex}");
+    }
+
     // Set sorting order for isometric rendering (must be called after renderers are initialized)
     UpdateSortingOrder();
   }
@@ -112,7 +130,6 @@ public class Tile : MonoBehaviour
 
     if (tileHighlightRenderer != null)
     {
-      Debug.Log($"Updating target flag for tile {name}: isTarget={isTarget}, hasAgentOnIt={hasAgentOnIt}");
       SetSpriteAlpha(tileHighlightRenderer, hasAgentOnIt ? 1f : 0f);
     }
 
@@ -255,19 +272,10 @@ public class Tile : MonoBehaviour
       Debug.LogWarning($"Tile renderer not found for {name} when setting sorting order");
     }
 
-    if (woodAssetRenderer != null)
-    {
-      woodAssetRenderer.sortingOrder = sortingOrder + 1;
-    }
 
-    if (berriesAssetRenderer != null)
-    {
-      berriesAssetRenderer.sortingOrder = sortingOrder + 1;
-    }
+    woodAssetRenderer.sortingOrder = sortingOrder + 1;
+    berriesAssetRenderer.sortingOrder = sortingOrder + 1;
+    targetFlagRenderer.sortingOrder = sortingOrder + 2;
 
-    if (targetFlagRenderer != null)
-    {
-      targetFlagRenderer.sortingOrder = sortingOrder + 2;
-    }
   }
 }
