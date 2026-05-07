@@ -21,6 +21,9 @@ public class GameConfig : ScriptableObject
   [Header("Debug Configuration")]
   public DebugConfig debug = new DebugConfig();
 
+  [Header("Camera Configuration")]
+  public CameraConfig camera = new CameraConfig();
+
   [System.Serializable]
   public class AgentConfig
   {
@@ -127,5 +130,12 @@ public class GameConfig : ScriptableObject
     public bool enableAgentStateLogs = false;
 
 
+  }
+
+  [System.Serializable]
+  public class CameraConfig
+  {
+    [Tooltip("Center camera on spawn area instead of grid center at initialization")]
+    public bool enableInitCameraOnSpawnArea = false;
   }
 }

@@ -13,23 +13,46 @@ public class CameraController : MonoBehaviour
 
   [Header("Scroll Zoom Settings")]
   [Tooltip("Zoom multiplier per scroll notch (e.g. 1.2 means 20% size change per scroll)")]
-  public float zoomMultiplier = 1.1f;
+  public float zoomMultiplier = 1.05f;
   public float minZoom = 1f;
   private float maxZoom = 1000000f;
+
+  [Header("Zoom to Mouse Settings")]
+  [Tooltip("Anchor strength: 1 = mouse position stays fixed during zoom, 0 = standard zoom from camera center")]
+  [Range(0f, 1f)]
+  private float zoomToMouseSpeed = 1f;
+
+  [Tooltip("Smooth zoom interpolation speed (0 = instant, higher = smoother but slower)")]
+  [Range(0f, 20f)]
+  private float zoomSmoothSpeed = 10f;
+
+  private float targetOrthographicSize;
 
   void Start()
   {
     CenterCameraOnGrid();
+    targetOrthographicSize = Camera.main.orthographicSize;
   }
 
   void CenterCameraOnGrid()
   {
     if (config != null)
     {
-      float centerX = (config.environment.gridWidth * config.environment.tileSize) / 2f;
-      float centerY = (config.environment.gridHeight * config.environment.tileSize) / 2f;
+      Vector2 centerGridPos;
 
-      transform.position = new Vector3(centerX, centerY, transform.position.z);
+      if (config.camera.enableInitCameraOnSpawnArea)
+      {
+        // Center on spawn area
+        centerGridPos = (config.population.spawnAreaMin + config.population.spawnAreaMax) / 2f;
+      }
+      else
+      {
+        // Center on entire grid
+        centerGridPos = new Vector2(config.environment.gridWidth * config.environment.tileSize / 2f, config.environment.gridHeight * config.environment.tileSize / 2f);
+      }
+
+      Vector2 isoCenter = IsometricUtils.GridToIso(centerGridPos);
+      transform.position = new Vector3(isoCenter.x, isoCenter.y, transform.position.z);
     }
     else
     {
@@ -42,14 +65,41 @@ public class CameraController : MonoBehaviour
     HandleKeyboardMovement();
     HandleMouseDrag();
     HandleMouseScroll();
+
+    // Smooth interpolation to target zoom with position correction
+    if (zoomSmoothSpeed > 0f)
+    {
+      float oldSize = Camera.main.orthographicSize;
+      Camera.main.orthographicSize = Mathf.Lerp(oldSize, targetOrthographicSize, Time.deltaTime * zoomSmoothSpeed);
+      float newSize = Camera.main.orthographicSize;
+      
+      // Apply zoom correction for the actual zoom that occurred this frame
+      if (!Mathf.Approximately(oldSize, newSize))
+      {
+        float frameZoomFactor = newSize / oldSize;
+        ApplyZoom(frameZoomFactor);
+      }
+    }
+    else
+    {
+      float oldSize = Camera.main.orthographicSize;
+      Camera.main.orthographicSize = targetOrthographicSize;
+      float newSize = Camera.main.orthographicSize;
+      
+      if (!Mathf.Approximately(oldSize, newSize))
+      {
+        float frameZoomFactor = newSize / oldSize;
+        ApplyZoom(frameZoomFactor);
+      }
+    }
   }
 
   void HandleKeyboardMovement()
   {
     float moveX = Input.GetAxis("Horizontal");
     float moveY = Input.GetAxis("Vertical");
-    Vector3 move = new Vector3(moveX, moveY, 0f);
-    transform.position += move * moveSpeed * Time.deltaTime;
+    Vector3 move = new Vector3(moveX, moveY, 0f) * moveSpeed * Time.deltaTime;
+    transform.position += move;
   }
 
   void HandleMouseDrag()
@@ -71,7 +121,6 @@ public class CameraController : MonoBehaviour
       transform.position += delta;
     }
   }
-
   void HandleMouseScroll()
   {
     // Don't zoom camera if mouse is over UI
@@ -80,17 +129,44 @@ public class CameraController : MonoBehaviour
 
     float scroll = Input.GetAxis("Mouse ScrollWheel");
 
-    if (Mathf.Abs(scroll) > 0.01f)
-    {
-      // Exponential zoom: same scroll amount always multiplies/divides by same factor
-      // Positive scroll (zoom in) = decrease size = divide by multiplier
-      // Negative scroll (zoom out) = increase size = multiply by multiplier
-      // Formula: newSize = currentSize * zoomMultiplier^(-scroll * sensitivity)
-      float scrollSensitivity = 10f; // Adjust how much one scroll notch affects zoom
-      float zoomFactor = Mathf.Pow(zoomMultiplier, -scroll * scrollSensitivity);
-      float newSize = Camera.main.orthographicSize * zoomFactor;
-      newSize = Mathf.Clamp(newSize, minZoom, maxZoom);
-      Camera.main.orthographicSize = newSize;
-    }
+    if (Mathf.Abs(scroll) <= 0.01f)
+      return;
+
+    // Calculate new target zoom
+    float scrollSensitivity = 3f;
+    float zoomFactor = Mathf.Pow(zoomMultiplier, -scroll * scrollSensitivity);
+    float newSize = Mathf.Clamp(targetOrthographicSize * zoomFactor, minZoom, maxZoom);
+    
+    targetOrthographicSize = newSize;
+  }
+
+  /// <summary>
+  /// Apply zoom correction to keep mouse position anchored during zoom.
+  /// Call this with the actual zoom factor applied (newSize/oldSize).
+  /// </summary>
+  void ApplyZoom(float zoomFactor)
+  {
+    // If zoom factor is 1, no correction needed
+    if (Mathf.Approximately(zoomFactor, 1f))
+      return;
+
+    Vector3 mouse = Input.mousePosition;
+
+    // Mouse position relative to screen center, normalized to [-1, 1]
+    float nx = (mouse.x / Screen.width - 0.5f) * 2f;
+    float ny = (mouse.y / Screen.height - 0.5f) * 2f;
+
+    // World-space offset from camera center to mouse at current zoom level
+    float currentSize = Camera.main.orthographicSize;
+    Vector3 mouseOffsetFromCenter = new Vector3(
+      nx * currentSize * Camera.main.aspect,
+      ny * currentSize,
+      0f
+    );
+
+    // Correction: how much the mouse world position shifted due to zoom
+    Vector3 correction = (1f - zoomFactor) * mouseOffsetFromCenter;
+
+    transform.position += correction * zoomToMouseSpeed;
   }
 }
