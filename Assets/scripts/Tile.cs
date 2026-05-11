@@ -74,31 +74,14 @@ public class Tile : MonoBehaviour
       Debug.LogError("tileHighlightRenderer not found in " + name);
 
     if (woodAsset != null)
-    {
       woodAssetRenderer = woodAsset.GetComponent<SpriteRenderer>();
-      if (woodAssetRenderer != null)
-      {
-        SetSpriteAlpha(woodAssetRenderer, 0f);
-      }
-    }
 
     if (berriesAsset != null)
-    {
       berriesAssetRenderer = berriesAsset.GetComponent<SpriteRenderer>();
-      if (berriesAssetRenderer != null)
-      {
-        SetSpriteAlpha(berriesAssetRenderer, 0f);
-      }
-    }
 
     if (targetFlagAsset != null)
-    {
       targetFlagRenderer = targetFlagAsset.GetComponent<SpriteRenderer>();
-      if (targetFlagRenderer != null)
-      {
-        SetSpriteAlpha(targetFlagRenderer, 0f); // Hide by default
-      }
-    }
+
 
     // Randomly select one tree variant from the Tree child object
     Transform treeParent = transform.Find("Trees");
@@ -118,8 +101,6 @@ public class Tile : MonoBehaviour
 
     // Set sorting order for isometric rendering (must be called after renderers are initialized)
     UpdateSortingOrder();
-
-    // Sync visuals once renderers are ready.
     UpdateTargetVisual();
     UpdateAgentHighlightVisual();
     UpdateResourceVisuals();
@@ -129,36 +110,21 @@ public class Tile : MonoBehaviour
   {
     if (config == null) return;
 
-    int threshold = config.environment.resourceVisualThreshold;
+    int woodVisualThreshold = Mathf.RoundToInt(config.environment.woodAmount * 0.2f);
+    int berriesVisualThreshold = Mathf.RoundToInt(config.environment.berriesAmount * 0.2f);
 
-    // Update wood asset transparency
+    // Update wood asset visibility (enable/disable based on 20% threshold)
     if (woodAssetRenderer != null)
     {
       int woodAmount = Resources.GetAmount(ResourceType.Wood);
-      if (woodAmount >= threshold)
-      {
-        float alpha = Mathf.Clamp01((float)woodAmount / config.environment.woodAmount);
-        SetSpriteAlpha(woodAssetRenderer, alpha);
-      }
-      else
-      {
-        SetSpriteAlpha(woodAssetRenderer, 0f);
-      }
+      woodAssetRenderer.enabled = woodAmount > woodVisualThreshold;
     }
 
-    // Update berries asset transparency
+    // Update berries asset visibility (enable/disable based on 20% threshold)
     if (berriesAssetRenderer != null)
     {
       int berriesAmount = Resources.GetAmount(ResourceType.Berries);
-      if (berriesAmount >= threshold)
-      {
-        float alpha = Mathf.Clamp01((float)berriesAmount / config.environment.berriesAmount);
-        SetSpriteAlpha(berriesAssetRenderer, alpha);
-      }
-      else
-      {
-        SetSpriteAlpha(berriesAssetRenderer, 0f);
-      }
+      berriesAssetRenderer.enabled = berriesAmount > berriesVisualThreshold;
     }
   }
 
@@ -166,7 +132,7 @@ public class Tile : MonoBehaviour
   {
     if (targetFlagRenderer != null)
     {
-      SetSpriteAlpha(targetFlagRenderer, isTarget ? 1f : 0f);
+      targetFlagRenderer.enabled = isTarget;
     }
     else
     {
@@ -178,7 +144,7 @@ public class Tile : MonoBehaviour
   {
     if (tileHighlightRenderer != null)
     {
-      SetSpriteAlpha(tileHighlightRenderer, hasAgentOnIt ? 1f : 0f);
+      tileHighlightRenderer.enabled = hasAgentOnIt;
     }
   }
 
@@ -205,13 +171,6 @@ public class Tile : MonoBehaviour
   private void HandleResourcesChanged()
   {
     UpdateResourceVisuals();
-  }
-
-  private void SetSpriteAlpha(SpriteRenderer renderer, float alpha)
-  {
-    Color color = renderer.color;
-    color.a = alpha;
-    renderer.color = color;
   }
 
   public Building GetBuilding()
