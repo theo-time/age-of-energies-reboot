@@ -1,9 +1,11 @@
 
 using System.Collections.Generic;
+using System;
 
 public class ResourceContainer
 {
   private Dictionary<string, int> resources = new Dictionary<string, int>();
+  public event Action OnChanged;
 
   // Constructor to initialize with a dictionary of resources
   public ResourceContainer(Dictionary<string, int> initialResources = null)
@@ -32,6 +34,7 @@ public class ResourceContainer
     if (!resources.ContainsKey(resource))
       resources[resource] = 0;
     resources[resource] += amount;
+    OnChanged?.Invoke();
   }
 
   public bool Remove(string resource, int amount)
@@ -39,6 +42,11 @@ public class ResourceContainer
     if (GetAmount(resource) >= amount)
     {
       resources[resource] -= amount;
+      if (resources[resource] <= 0)
+      {
+        resources.Remove(resource);
+      }
+      OnChanged?.Invoke();
       return true;
     }
     return false;
@@ -56,14 +64,20 @@ public class ResourceContainer
 
   public void Consume(Dictionary<string, int> requiredResources)
   {
+    bool changed = false;
     foreach (var kvp in requiredResources)
     {
       if (resources.ContainsKey(kvp.Key))
       {
         resources[kvp.Key] -= kvp.Value;
+        changed = true;
         if (resources[kvp.Key] <= 0)
           resources.Remove(kvp.Key);
       }
+    }
+    if (changed)
+    {
+      OnChanged?.Invoke();
     }
   }
 

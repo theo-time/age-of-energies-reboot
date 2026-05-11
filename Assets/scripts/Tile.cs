@@ -4,8 +4,8 @@ public class Tile : MonoBehaviour
 {
   public Vector2Int GridPosition { get; private set; }
   public Vector2 WorldPosition;
-  public ResourceContainer Resources = new ResourceContainer();
-  public bool isTarget = false;
+  private ResourceContainer Resources { get; set; } = new ResourceContainer();
+  private bool isTarget { get; set; }
 
   private SpriteRenderer tileRenderer;
 
@@ -24,7 +24,7 @@ public class Tile : MonoBehaviour
   [SerializeField] private GameObject tileHighlightAsset;
   [SerializeField] private GameConfig config;
 
-  public bool hasAgentOnIt = false;
+  private bool hasAgentOnIt { get; set; }
 
 
   private SpriteRenderer woodAssetRenderer;
@@ -33,6 +33,21 @@ public class Tile : MonoBehaviour
   private SpriteRenderer targetFlagRenderer;
 
   private SpriteRenderer tileHighlightRenderer;
+
+  public bool IsTarget => isTarget;
+  public bool HasAgentOnIt => hasAgentOnIt;
+
+
+  private void Awake()
+  {
+    SubscribeToResources(Resources);
+  }
+
+
+  private void OnDestroy()
+  {
+    UnsubscribeFromResources(Resources);
+  }
 
 
   public void Initialize(Vector2Int position, Vector2 worldposition)
@@ -103,34 +118,15 @@ public class Tile : MonoBehaviour
 
     // Set sorting order for isometric rendering (must be called after renderers are initialized)
     UpdateSortingOrder();
-  }
 
-  public void Update()
-  {
-    // Update square color based on wood level
-    UpdateSquareColor();
-
-    // Update resource visuals and target flag
+    // Sync visuals once renderers are ready.
+    UpdateTargetVisual();
+    UpdateAgentHighlightVisual();
     UpdateResourceVisuals();
   }
 
   private void UpdateResourceVisuals()
   {
-    // Update target flag visibility
-    if (targetFlagRenderer != null)
-    {
-      SetSpriteAlpha(targetFlagRenderer, isTarget ? 1f : 0f);
-    }
-    else
-    {
-      Debug.LogWarning($"Target flag renderer not found for {name}");
-    }
-
-    if (tileHighlightRenderer != null)
-    {
-      SetSpriteAlpha(tileHighlightRenderer, hasAgentOnIt ? 1f : 0f);
-    }
-
     if (config == null) return;
 
     int threshold = config.environment.resourceVisualThreshold;
@@ -166,33 +162,56 @@ public class Tile : MonoBehaviour
     }
   }
 
+  private void UpdateTargetVisual()
+  {
+    if (targetFlagRenderer != null)
+    {
+      SetSpriteAlpha(targetFlagRenderer, isTarget ? 1f : 0f);
+    }
+    else
+    {
+      Debug.LogWarning($"Target flag renderer not found for {name}");
+    }
+  }
+
+  private void UpdateAgentHighlightVisual()
+  {
+    if (tileHighlightRenderer != null)
+    {
+      SetSpriteAlpha(tileHighlightRenderer, hasAgentOnIt ? 1f : 0f);
+    }
+  }
+
+  private void SubscribeToResources(ResourceContainer container)
+  {
+    if (container == null)
+    {
+      return;
+    }
+
+    container.OnChanged += HandleResourcesChanged;
+  }
+
+  private void UnsubscribeFromResources(ResourceContainer container)
+  {
+    if (container == null)
+    {
+      return;
+    }
+
+    container.OnChanged -= HandleResourcesChanged;
+  }
+
+  private void HandleResourcesChanged()
+  {
+    UpdateResourceVisuals();
+  }
+
   private void SetSpriteAlpha(SpriteRenderer renderer, float alpha)
   {
     Color color = renderer.color;
     color.a = alpha;
     renderer.color = color;
-  }
-
-
-  public void UpdateSquareColor()
-  {
-    if (tileRenderer == null) return;
-
-    // int woodAmount = Resources.GetAmount(ResourceType.Wood);
-    // float t = Mathf.Clamp01(woodAmount / 100f);
-
-    // // Marron (wood=0): RGB(0.4, 0.26, 0.13) → Vert (wood=100): RGB(0.13, 0.5, 0.13)
-    // Color brown = new Color(0.4f, 0.26f, 0.13f);
-    // Color green = new Color(0.13f, 0.5f, 0.13f);
-
-    // if (isTarget)
-    // {
-    //   // If the tile is considered, use a lighter color
-    //   brown = new Color(0.6f, 0.4f, 0.2f);
-    //   green = new Color(0.2f, 0.7f, 0.2f);
-    // }
-
-    // tileRenderer.color = Color.Lerp(green, brown, t);
   }
 
   public Building GetBuilding()
@@ -244,12 +263,67 @@ public class Tile : MonoBehaviour
     return hasTree;
   }
 
+  public void SetResources(ResourceContainer newResources)
+  {
+    if (ReferenceEquals(Resources, newResources))
+    {
+      return;
+    }
+
+    UnsubscribeFromResources(Resources);
+    Resources = newResources ?? new ResourceContainer();
+    SubscribeToResources(Resources);
+    UpdateResourceVisuals();
+  }
+
+  public ResourceContainer GetResources()
+  {
+    return Resources;
+  }
+
+  public int GetResourceAmount(string resourceType)
+  {
+    return Resources.GetAmount(resourceType);
+  }
+
+  public void AddResource(string resourceType, int amount)
+  {
+    Resources.Add(resourceType, amount);
+  }
+
+  public bool RemoveResource(string resourceType, int amount)
+  {
+    return Resources.Remove(resourceType, amount);
+  }
+
+  public void SetTarget(bool value)
+  {
+    if (isTarget == value)
+    {
+      return;
+    }
+
+    isTarget = value;
+    UpdateTargetVisual();
+  }
+
+  public void SetHasAgentOnIt(bool value)
+  {
+    if (hasAgentOnIt == value)
+    {
+      return;
+    }
+
+    hasAgentOnIt = value;
+    UpdateAgentHighlightVisual();
+  }
+
   /// <summary>
   /// Marks this tile as a target (shows target flag visual).
   /// </summary>
   public void SetTarget()
   {
-    isTarget = true;
+    SetTarget(true);
   }
 
   /// <summary>
@@ -257,7 +331,7 @@ public class Tile : MonoBehaviour
   /// </summary>
   public void ClearTarget()
   {
-    isTarget = false;
+    SetTarget(false);
   }
 
   /// <summary>

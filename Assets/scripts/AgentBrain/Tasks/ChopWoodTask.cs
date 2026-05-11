@@ -14,14 +14,14 @@ public class ChopWoodTask : Task
 
   protected override void Perform()
   {
-    if (agent.currentTile != null && agent.currentTile.Resources.GetAmount(ResourceType.Wood) > 0)
+    if (agent.currentTile != null && agent.currentTile.GetResourceAmount(ResourceType.Wood) > 0)
     {
       agent.resources.Add(ResourceType.Wood, 1); // Simulate chopping wood
-      agent.currentTile.Resources.Remove(ResourceType.Wood, 1); // Remove wood from the tile
+      agent.currentTile.RemoveResource(ResourceType.Wood, 1); // Remove wood from the tile
       agent.stopMoving(); // Stop moving after chopping wood
 
       // Clear target flag when we finish collecting from this tile
-      if (agent.currentTile.Resources.GetAmount(ResourceType.Wood) == 0 && agent.targetTile == agent.currentTile)
+      if (agent.currentTile.GetResourceAmount(ResourceType.Wood) == 0 && agent.targetTile == agent.currentTile)
       {
         agent.targetTile.ClearTarget();
         agent.targetTile = null;
@@ -29,7 +29,7 @@ public class ChopWoodTask : Task
     }
     else
     {
-      if (agent.targetTile?.Resources.GetAmount(ResourceType.Wood) > 0)
+      if (agent.targetTile?.GetResourceAmount(ResourceType.Wood) > 0)
         agent.moveTowardsTile(agent.targetTile);
       else
       {

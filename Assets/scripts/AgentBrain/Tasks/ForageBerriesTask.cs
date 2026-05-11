@@ -28,17 +28,17 @@ public class ForageBerriesTask : Task
     }
 
     // Priority 2: If current tile has berries, collect them
-    if (agent.currentTile.Resources.GetAmount(ResourceType.Berries) > 0)
+    if (agent.currentTile.GetResourceAmount(ResourceType.Berries) > 0)
     {
-      int numberBerriesHarvested = Mathf.Min(BerriesPerHarvest, agent.currentTile.Resources.GetAmount(ResourceType.Berries));
+      int numberBerriesHarvested = Mathf.Min(BerriesPerHarvest, agent.currentTile.GetResourceAmount(ResourceType.Berries));
       agent.resources.Add(ResourceType.Berries, numberBerriesHarvested);
-      agent.currentTile.Resources.Remove(ResourceType.Berries, numberBerriesHarvested);
+      agent.currentTile.RemoveResource(ResourceType.Berries, numberBerriesHarvested);
       agent.stopMoving();
       return;
     }
 
     // Priority 3: If target tile has berries, move toward it
-    if (agent.targetTile?.Resources.GetAmount(ResourceType.Berries) > 0)
+    if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > 0)
     {
       agent.moveTowardsTile(agent.targetTile);
       return;

@@ -105,7 +105,7 @@ public class GridEnvironment : MonoBehaviour
                                      y * config.environment.perlinScale + offsetY);
     if (noise > threshold)
     {
-      tile.Resources.Add(resourceType, amount);
+      tile.AddResource(resourceType, amount);
     }
   }
 
@@ -180,7 +180,7 @@ public class GridEnvironment : MonoBehaviour
       for (int j = 0; j < height; j++)
       {
         Tile tile = tileMap[i, j];
-        if (tile != null && !tile.isTarget && BuildingPlacementService.IsBuildableTile(tile))
+        if (tile != null && !tile.IsTarget && BuildingPlacementService.IsBuildableTile(tile))
         {
           available.Add(tile);
         }

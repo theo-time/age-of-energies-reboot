@@ -122,13 +122,20 @@ public class Agent : MonoBehaviour
 
     // TODO: optimize by only checking current tile when agent has moved a certain distance or after a certain time interval or only when needed for decision making (e.g. when looking for resources or building)
     Tile newTile = GridEnvironment.Instance.GetTileAtWorldPos(transform.position);
-    // if (newTile != currentTile)
-    // {
-    //   if (currentTile != null)
-    //     currentTile.hasAgentOnIt = false; // Clear old tile occupation
-    currentTile = newTile;
-    //   currentTile.hasAgentOnIt = true; // Mark tile as occupied by agent (for resource gathering and building)  
-    // }
+    if (newTile != currentTile)
+    {
+      if (currentTile != null)
+      {
+        currentTile.SetHasAgentOnIt(false);
+      }
+
+      currentTile = newTile;
+
+      if (currentTile != null)
+      {
+        currentTile.SetHasAgentOnIt(true);
+      }
+    }
 
     CheckDeath();
   }
@@ -181,9 +188,9 @@ public class Agent : MonoBehaviour
     // Debug.Log($"neighboringTiles count: {neighboringTiles.Count}");
     foreach (Tile tile in neighboringTiles)
     {
-      if (tile.Resources.GetAmount(resourceName) > 0)
+      if (tile.GetResourceAmount(resourceName) > 0)
       {
-        // Debug.Log($"Tile {tile.name} has resource {resourceName} with amount: {tile.Resources.GetAmount(resourceName)}");
+        // Debug.Log($"Tile {tile.name} has resource {resourceName} with amount: {tile.GetResourceAmount(resourceName)}");
         tilesWithResource.Add(tile);
       }
     }
