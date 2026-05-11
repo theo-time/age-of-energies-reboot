@@ -59,6 +59,7 @@
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ChopWoodTask.cs" />
     <Compile Include="Assets\scripts\TimeManager.cs" />
     <Compile Include="Assets\scripts\Buildings\ConstructionSite.cs" />
+    <Compile Include="Assets\scripts\TileSelectionManager.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ChooseHomePositionTask.cs" />
     <Compile Include="Assets\scripts\Actions\SetConstructionSiteAction.cs" />
     <Compile Include="Assets\scripts\GridEnvironment.cs" />
@@ -73,6 +74,7 @@
     <Compile Include="Assets\scripts\AgentBrain\AgentBrain.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Needs\HungerNeed.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Task.cs" />
+    <Compile Include="Assets\scripts\GridToIsoTester.cs" />
     <Compile Include="Assets\scripts\GameConfig.cs" />
     <Compile Include="Assets\scripts\AgentBrain\AgentLogger.cs" />
     <Compile Include="Assets\scripts\Actions\AgentAction.cs" />

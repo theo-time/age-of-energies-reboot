@@ -1,6 +1,5 @@
 using UnityEngine;
-using System.Collections.Generic; // Needed for List
-
+using System.Collections.Generic;
 public class Agent : MonoBehaviour
 {
   public int age = 0;
@@ -21,6 +20,10 @@ public class Agent : MonoBehaviour
 
   // Sprite renderer for sorting order
   private SpriteRenderer spriteRenderer;
+  private Transform cachedTransform;
+  private float renderZ;
+  private int lastSortingOrder = int.MinValue;
+  private GridEnvironment gridEnvironmentRef;
 
   // Brain
   private AgentBrain brain;
@@ -40,6 +43,9 @@ public class Agent : MonoBehaviour
     populationManager = manager;
     gameObject.name = "Agent_" + id;
     config = gameConfig;
+    cachedTransform = transform;
+    renderZ = cachedTransform.position.z;
+    gridEnvironmentRef = GridEnvironment != null ? GridEnvironment : GridEnvironment.Instance;
 
     // Initialize from config with randomized starting hunger (±20%)
     float hungerVariation = gameConfig.agent.startingHunger * 0.2f;
@@ -50,14 +56,19 @@ public class Agent : MonoBehaviour
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
 
     // Initialize grid position from spawn position (convert from isometric to grid space)
-    gridPosition = IsometricUtils.IsoToGrid(new Vector2(transform.position.x, transform.position.y));
+    Vector3 spawnPosition = cachedTransform.position;
+    gridPosition = IsometricUtils.IsoToGrid(new Vector2(spawnPosition.x, spawnPosition.y));
 
     // Initialize brain and logger immediately at creation
     logger = new AgentLogger(this, config);
     brain = new AgentBrain(this, config);
 
     // Get sprite renderer for sorting
-    spriteRenderer = this.transform.GetChild(0).GetComponent<SpriteRenderer>();
+    spriteRenderer = cachedTransform.GetChild(0).GetComponent<SpriteRenderer>();
+    if (spriteRenderer == null)
+      Debug.LogError($"SpriteRenderer not found for agent {name}");
+
+    UpdateCurrentTile();
   }
 
   void Start()
@@ -103,41 +114,59 @@ public class Agent : MonoBehaviour
       brain.Tick();
     }
 
-    // Movement logic in grid space (square grid simulation)
-    gridPosition += direction * config.agent.moveSpeed;
 
-    // Clamp grid position to grid bounds
-    gridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
-    gridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
+    Move();
+    CheckDeath();
+  }
+
+  public void Move()
+  {
+    // Movement logic in grid space (square grid simulation)
+    Vector2 previousGridPosition = gridPosition;
+    if (direction.sqrMagnitude > 0.000001f)
+    {
+      gridPosition += direction * config.agent.moveSpeed;
+
+      // Clamp grid position to grid bounds
+      gridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
+      gridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
+    }
+
+    // Skip transform/tile/sorting work if the agent did not actually move this tick.
+    if ((gridPosition - previousGridPosition).sqrMagnitude <= 0.000001f)
+      return;
 
     // Project to isometric space for rendering
     Vector2 isoPos = IsometricUtils.GridToIso(gridPosition);
-    transform.position = new Vector3(isoPos.x, isoPos.y, transform.position.z);
+    cachedTransform.position = new Vector3(isoPos.x, isoPos.y, renderZ);
 
     // Update sorting order for proper overlap
-    if (spriteRenderer != null)
+    int sortingOrder = IsometricUtils.CalculateSortingOrder(isoPos);
+    if (sortingOrder != lastSortingOrder)
     {
-      spriteRenderer.sortingOrder = IsometricUtils.CalculateSortingOrder(isoPos);
+      spriteRenderer.sortingOrder = sortingOrder;
+      lastSortingOrder = sortingOrder;
     }
 
-    // TODO: optimize by only checking current tile when agent has moved a certain distance or after a certain time interval or only when needed for decision making (e.g. when looking for resources or building)
-    Tile newTile = GridEnvironment.Instance.GetTileAtWorldPos(transform.position);
+    UpdateCurrentTile();
+
+  }
+
+  public void UpdateCurrentTile()
+  {
+    Tile newTile = gridEnvironmentRef.GetTileAtGridPos(gridPosition);
+    if (newTile == null)
+    {
+      Debug.LogWarning($"Is on tile resolved to null at grid position ({gridPosition.x}, {gridPosition.y}) for agent {name}");
+      return;
+    }
     if (newTile != currentTile)
     {
       if (currentTile != null)
-      {
         currentTile.SetHasAgentOnIt(false);
-      }
-
       currentTile = newTile;
-
-      if (currentTile != null)
-      {
-        currentTile.SetHasAgentOnIt(true);
-      }
+      currentTile.SetHasAgentOnIt(true);
     }
-
-    CheckDeath();
   }
 
   public void ChooseHomePosition()
@@ -151,7 +180,7 @@ public class Agent : MonoBehaviour
     List<Tile> nearbyTiles = new List<Tile>();
     foreach (Tile tile in availableTiles)
     {
-      if (Vector2.Distance(tile.WorldPosition, gridPosition) <= 10f) // Adjust the radius as needed
+      if (Vector2.Distance(tile.GridPosition, gridPosition) <= 10f) // Adjust the radius as needed
       {
         nearbyTiles.Add(tile);
       }
@@ -170,12 +199,12 @@ public class Agent : MonoBehaviour
     // Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
   }
 
-  public void moveTowardsTile(Tile target)
+  public void moveTowardsTile(Tile targetTile)
   {
-    if (target == null) return;
+    if (targetTile == null) return;
 
     // Use grid position for direction calculation, not isometric projected position
-    Vector2 targetGridPosition = target.WorldPosition;
+    Vector2 targetGridPosition = targetTile.GridPosition;
 
     direction = (targetGridPosition - gridPosition).normalized; // Normalized direction vector
   }
@@ -267,7 +296,7 @@ public class Agent : MonoBehaviour
     {
       // Spawn offspring at current grid position (will be projected to isometric by new agent)
       Vector2 spawnIsoPos = IsometricUtils.GridToIso(gridPosition);
-      populationManager.SpawnAgent(new Vector3(spawnIsoPos.x, spawnIsoPos.y, transform.position.z));
+      populationManager.SpawnAgent(new Vector3(spawnIsoPos.x, spawnIsoPos.y, renderZ));
     }
   }
 

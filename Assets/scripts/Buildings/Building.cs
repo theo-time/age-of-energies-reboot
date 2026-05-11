@@ -55,7 +55,6 @@ public abstract class Building : MonoBehaviour
 
   public void SetSortingOrder(int sortingOrder)
   {
-    Debug.Log($"Setting sorting order {sortingOrder} for building {name} on tile {Tile.name}");
     assetRenderer.sortingOrder = sortingOrder;
   }
 }

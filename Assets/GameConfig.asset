@@ -24,7 +24,7 @@ MonoBehaviour:
     hungerThreshold: 30
     maxHunger: 100
   population:
-    startingSize: 10
+    startingSize: 1
     spawnAreaMin: {x: 0, y: 0}
     spawnAreaMax: {x: 10, y: 10}
   environment:
@@ -34,11 +34,13 @@ MonoBehaviour:
     perlinScale: 0.1
     perlinNoiseOffsetRange: 100
     woodThreshold: 0.5
-    woodAmount: 100
+    woodAmount: 50
     berriesThreshold: 0.5
-    berriesAmount: 50
+    berriesAmount: 100
     resourceVisualThreshold: 1
   debug:
     enableAgentConsoleLogs: 0
     enableAgentFileLogs: 0
     enableAgentStateLogs: 0
+  camera:
+    enableInitCameraOnSpawnArea: 0

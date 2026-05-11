@@ -3,9 +3,9 @@ using UnityEngine;
 public class Tile : MonoBehaviour
 {
   public Vector2Int GridPosition { get; private set; }
-  public Vector2 WorldPosition;
   private ResourceContainer Resources { get; set; } = new ResourceContainer();
   private bool isTarget { get; set; }
+  private bool isHovered { get; set; }
 
   private SpriteRenderer tileRenderer;
 
@@ -50,10 +50,9 @@ public class Tile : MonoBehaviour
   }
 
 
-  public void Initialize(Vector2Int position, Vector2 worldposition)
+  public void Initialize(Vector2Int position)
   {
     GridPosition = position;
-    WorldPosition = worldposition;
     name = $"Tile_{position.x}_{position.y}";
 
 
@@ -144,7 +143,7 @@ public class Tile : MonoBehaviour
   {
     if (tileHighlightRenderer != null)
     {
-      tileHighlightRenderer.enabled = hasAgentOnIt;
+      tileHighlightRenderer.enabled = hasAgentOnIt || isHovered;
     }
   }
 
@@ -274,6 +273,17 @@ public class Tile : MonoBehaviour
     }
 
     hasAgentOnIt = value;
+    UpdateAgentHighlightVisual();
+  }
+
+  public void SetHovered(bool value)
+  {
+    if (isHovered == value)
+    {
+      return;
+    }
+
+    isHovered = value;
     UpdateAgentHighlightVisual();
   }
 

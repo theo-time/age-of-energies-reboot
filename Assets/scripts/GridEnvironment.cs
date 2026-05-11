@@ -1,6 +1,5 @@
 using UnityEngine;
-using System.Collections.Generic; // ← Needed for Dictionary
-
+using System.Collections.Generic;
 public class GridEnvironment : MonoBehaviour
 {
   [SerializeField] private GameConfig config;
@@ -46,7 +45,7 @@ public class GridEnvironment : MonoBehaviour
         GameObject tileObj = Instantiate(tilePrefab, isoPos, Quaternion.identity, transform);
 
         Tile tile = tileObj.GetComponent<Tile>();
-        tile.Initialize(new Vector2Int(i, j), gridPos);
+        tile.Initialize(new Vector2Int(i, j));
 
         tileMap[i, j] = tile;
       }
@@ -109,18 +108,23 @@ public class GridEnvironment : MonoBehaviour
     }
   }
 
-  public Tile GetTile(int x, int y)
+  /// <summary>
+  /// Get tile at specific grid coordinates. Returns null if out of bounds.
+  /// </summary>
+  public Tile GetTileAtGridPos(Vector2 gridPos)
   {
-    if (x < 0 || y < 0 || x >= tileMap.GetLength(0) || y >= tileMap.GetLength(1))
+    int x = Mathf.FloorToInt(gridPos.x + 0.5f);
+    int y = Mathf.FloorToInt(gridPos.y + 0.5f);
+
+    if (x >= 0 && x < tileMap.GetLength(0) && y >= 0 && y < tileMap.GetLength(1))
+    {
+      return tileMap[x, y];
+    }
+    else
+    {
+      Debug.LogWarning($"Requested tile coordinates ({x}, {y}) are out of bounds");
       return null;
-
-    return tileMap[x, y];
-  }
-
-  public Tile GetTileAtPixelPos(Vector2Int position)
-  {
-    // For backwards compatibility, treat as grid coordinates directly
-    return GetTile(position.x, position.y);
+    }
   }
 
   /// <summary>
@@ -129,8 +133,8 @@ public class GridEnvironment : MonoBehaviour
   /// </summary>
   public Tile GetTileAtWorldPos(Vector2 worldPos)
   {
-    Vector2Int gridPos = IsometricUtils.IsoToGridInt(worldPos);
-    return GetTile(gridPos.x, gridPos.y);
+    Vector2 gridPos = IsometricUtils.IsoToGrid(worldPos);
+    return GetTileAtGridPos(gridPos);
   }
 
   // Function to get neighboring tiles in an certain discrete radius (number of tiles) around a given tile

@@ -52,18 +52,6 @@ public static class IsometricUtils
   }
 
   /// <summary>
-  /// Convert isometric position to grid tile indices.
-  /// Returns the tile coordinates (i, j) for a given world position.
-  /// </summary>
-  public static Vector2Int IsoToGridInt(Vector2 isoPos)
-  {
-    Vector2 grid = IsoToGrid(isoPos);
-    int i = Mathf.FloorToInt(grid.x + 0.5f);
-    int j = Mathf.FloorToInt(grid.y + 0.5f);
-    return new Vector2Int(i, j);
-  }
-
-  /// <summary>
   /// Calculate sorting order for proper overlap rendering.
   /// Objects further "back" (higher Y in iso space) should render first.
   /// Left objects (lower X in iso space) should render above right objects.
