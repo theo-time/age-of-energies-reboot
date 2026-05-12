@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class AgentBrain
 {
+  private const int ExplorationDirectionLockTicks = 800;
+
   private readonly Agent agent;
   private readonly AgentLogger logger;
   private readonly GameConfig config;
@@ -19,6 +21,8 @@ public class AgentBrain
 
   private Need currentNeed;
   private Task currentTask;
+
+  public int? exploringSinceTick { get; private set; }
 
   public AgentBrain(Agent agent, GameConfig config)
   {
@@ -67,11 +71,13 @@ public class AgentBrain
     Need unsatisfiedNeed = EvaluateNeeds();
     if (unsatisfiedNeed == null)
     {
-
-      logger?.LogInfo("all needs are satisfied, no action required.");
-      // No unsatisfied needs, do nothing or default behavior
-      currentNeed = null;
-      currentTask = null;
+      if (currentNeed != null)
+      {
+        logger?.LogInfo("all needs are satisfied, no action required.");
+        // No unsatisfied needs, do nothing or default behavior
+        currentNeed = null;
+        currentTask = null;
+      }
       return;
     }
 
@@ -88,6 +94,7 @@ public class AgentBrain
       }
 
       currentNeed = unsatisfiedNeed;
+      exploringSinceTick = null; // Reset exploration state when we have a new need to fulfil
 
       // Try to resume existing task or create new one
       if (!activeTasks.TryGetValue(unsatisfiedNeed.Name, out Task existingTask) || existingTask == null)
@@ -130,7 +137,17 @@ public class AgentBrain
   {
     string needName = currentNeed != null ? currentNeed.Name : "none";
     string taskName = currentTask != null ? currentTask.Name : "none";
-    logger?.LogInfo($"[State] Hunger: {agent.hunger:F1} | Need: {needName} | Task: {taskName}");
+    string explorationStatus = "idle";
+    if (exploringSinceTick.HasValue)
+    {
+      int explorationDuration = agent.age - exploringSinceTick.Value;
+      bool isDirectionLocked = explorationDuration < ExplorationDirectionLockTicks;
+      explorationStatus = isDirectionLocked
+        ? $"exploring-locked ({explorationDuration}/{ExplorationDirectionLockTicks})"
+        : $"exploring-refresh ({explorationDuration}/{ExplorationDirectionLockTicks})";
+    }
+
+    logger?.LogInfo($"[State] Hunger: {agent.hunger:F1} | Need: {needName} | Task: {taskName} | Explore: {explorationStatus}");
 
     // Log resources if agent has any
     var resources = agent.resources.getResources();
@@ -138,6 +155,85 @@ public class AgentBrain
     {
       string resourcesStr = string.Join(", ", System.Linq.Enumerable.Select(resources, kvp => $"{kvp.Key}: {kvp.Value}"));
       logger?.LogInfo($"[Resources] {resourcesStr}");
+    }
+  }
+
+  public Tile FindResource(string resourceName)
+  {
+
+    // If in explorationMode, only search each 60 ticks to avoid excessive pathfinding while wandering
+    if (exploringSinceTick.HasValue && (agent.age - exploringSinceTick.Value) % 60 != 0)
+      return null;
+
+    if (agent.currentTile == null)
+    {
+      logger?.LogWarning($"cannot search resource [{resourceName}] because currentTile is null.");
+      return null;
+    }
+
+    List<Tile> neighboringTiles = GridEnvironment.Instance.GetNeighboringTiles(agent.currentTile, 4);
+    List<Tile> tilesWithResource = new List<Tile>();
+
+    foreach (Tile tile in neighboringTiles)
+    {
+      if (tile.GetResourceAmount(resourceName) > 0)
+      {
+        tilesWithResource.Add(tile);
+      }
+    }
+
+    if (tilesWithResource.Count == 0)
+    {
+      if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
+      {
+        return null;
+      }
+
+      logger?.LogInfo($"No nearby tiles with resource {resourceName} found. Exploring randomly.");
+      if (exploringSinceTick.HasValue)
+        agent.SetMovementDirection(GetRandomExplorationDirectionInCone(agent.Direction));
+      else
+        agent.SetMovementDirection(GetRandomExplorationDirection());
+      exploringSinceTick = agent.age;
+      return null;
+    }
+
+    Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
+    agent.setTargetTile(chosenTile);
+    exploringSinceTick = null;
+    return chosenTile;
+  }
+
+  private Vector2 GetRandomExplorationDirection()
+  {
+    Vector2 randomDirection = Random.insideUnitCircle;
+    if (randomDirection.sqrMagnitude <= 0.000001f)
+    {
+      randomDirection = Vector2.right;
+    }
+
+    return randomDirection.normalized;
+  }
+
+  public Vector2 GetRandomExplorationDirectionInCone(Vector2 forward, int angle = 90)
+  {
+    float halfAngle = angle / 2f;
+    float randomAngle = Random.Range(-halfAngle, halfAngle);
+    Quaternion rotation = Quaternion.Euler(0, 0, randomAngle);
+    Vector2 randomDirection = rotation * forward;
+    return randomDirection.normalized;
+  }
+
+  public void OnHitBoundary()
+  {
+    if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
+    {
+      agent.SetMovementDirection(GetRandomExplorationDirection());
+      exploringSinceTick = agent.age;
+    }
+    else
+    {
+      Debug.LogWarning($"Agent has hit a boundary outside of exploration mode");
     }
   }
 }

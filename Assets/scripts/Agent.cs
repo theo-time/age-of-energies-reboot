@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+
 public class Agent : MonoBehaviour
 {
   public int age = 0;
@@ -16,6 +17,7 @@ public class Agent : MonoBehaviour
   // Grid position (simulation space - square grid)
   private Vector2 gridPosition;
   private Vector2 direction = new Vector2(0, 0);
+  public Vector2 Direction => direction;
   private Population populationManager;
 
   // Sprite renderer for sorting order
@@ -37,6 +39,7 @@ public class Agent : MonoBehaviour
 
   // Public config accessors
   public float HungerThreshold => config?.agent.hungerThreshold ?? 70f;
+  public AgentBrain Brain => brain;
 
   public void Initialize(Population manager, int id, GameConfig gameConfig)
   {
@@ -98,7 +101,7 @@ public class Agent : MonoBehaviour
     // }
 
     // Reproduce with probability (only if hunger is below threshold)
-    if (hunger < config.agent.reproductionHungerThreshold && Random.value < config.agent.reproductionProbability)
+    if (hunger < config.agent.reproductionHungerThreshold && Random.value < config.agent.reproductionProbability && config.agent.enableReproduce)
     {
       Reproduce();
     }
@@ -128,8 +131,12 @@ public class Agent : MonoBehaviour
       gridPosition += direction * config.agent.moveSpeed;
 
       // Clamp grid position to grid bounds
-      gridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
-      gridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
+      Vector2 clampedGridPosition = gridPosition;
+      clampedGridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
+      clampedGridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
+      if (clampedGridPosition != gridPosition)
+        brain.OnHitBoundary();
+      gridPosition = clampedGridPosition;
     }
 
     // Skip transform/tile/sorting work if the agent did not actually move this tick.
@@ -209,36 +216,20 @@ public class Agent : MonoBehaviour
     direction = (targetGridPosition - gridPosition).normalized; // Normalized direction vector
   }
 
-  public Tile findResource(string resourceName)
+  public void SetMovementDirection(Vector2 newDirection)
   {
-    List<Tile> neighboringTiles = GridEnvironment.Instance.GetNeighboringTiles(currentTile, 4);
-    List<Tile> tilesWithResource = new List<Tile>();
-
-    // Debug.Log($"neighboringTiles count: {neighboringTiles.Count}");
-    foreach (Tile tile in neighboringTiles)
+    if (newDirection.sqrMagnitude <= 0.000001f)
     {
-      if (tile.GetResourceAmount(resourceName) > 0)
-      {
-        // Debug.Log($"Tile {tile.name} has resource {resourceName} with amount: {tile.GetResourceAmount(resourceName)}");
-        tilesWithResource.Add(tile);
-      }
+      direction = Vector2.zero;
+      return;
     }
-    // Debug.Log($"tilesWithResource count: {tilesWithResource.Count}");
 
-    if (tilesWithResource == null || tilesWithResource.Count == 0)
-      return null;
-
-    // Choisir une tile aléatoire avec la ressource
-    Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
-    setTargetTile(chosenTile);
-
-    // Debug.Log($"Agent {gameObject.name} a trouvé la ressource {resourceName} sur la tile {chosenTile.name}.");
-    return chosenTile;
+    direction = newDirection.normalized;
   }
 
   void CheckDeath()
   {
-    if (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger)
+    if (config.agent.enableDie && (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger))
     {
       // Log critical info before death for debugging
       logger?.LogWarning($"DEATH IMMINENT - Age: {age}, Hunger: {hunger:F2}");

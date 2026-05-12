@@ -64,6 +64,12 @@ public class GameConfig : ScriptableObject
 
     [Tooltip("Maximum hunger before death")]
     public float maxHunger = 100f;
+
+    [Tooltip("Enable agents dying from hunger")]
+    public bool enableDie = true;
+
+    [Tooltip("Enable agents reproducing")]
+    public bool enableReproduce = true;
   }
 
   [System.Serializable]

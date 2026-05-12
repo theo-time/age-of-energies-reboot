@@ -45,8 +45,7 @@ public class ForageBerriesTask : Task
     }
 
     // Priority 4: Find a new tile with berries
-    agent.findResource(ResourceType.Berries);
-    // agent.stopMoving();
+    agent.Brain.FindResource(ResourceType.Berries);
   }
 
   protected override bool CheckIfComplete()

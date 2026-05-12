@@ -35,7 +35,7 @@ public class ChopWoodTask : Task
       {
         // Debug.LogWarning("[WARNING] No wood available to chop.");
         // Optionally, you could add logic to find another tile with wood
-        agent.findResource(ResourceType.Wood);
+        agent.Brain.FindResource(ResourceType.Wood);
       }
     }
   }
