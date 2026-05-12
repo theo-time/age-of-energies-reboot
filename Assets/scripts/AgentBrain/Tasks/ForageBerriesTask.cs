@@ -8,8 +8,10 @@ public class ForageBerriesTask : Task
 {
   public override string Name => "ForageBerries";
 
-  private const float HungerReductionPerBerry = 1f;
-  private const int BerriesPerHarvest = 100;
+  private const float HungerReductionPerBerry = 4f;
+  private const int BerriesPerHarvest = 30;
+
+  private const int minimumBerriesLeftOnTile = 5; // Minimum berries to leave on tile after harvesting
 
   public ForageBerriesTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
@@ -17,6 +19,7 @@ public class ForageBerriesTask : Task
 
   protected override void Perform()
   {
+
     // Priority 1: If agent has berries in inventory and is hungry, eat them
     if (agent.resources.GetAmount(ResourceType.Berries) > 0 && agent.hunger > 0)
     {
@@ -24,16 +27,22 @@ public class ForageBerriesTask : Task
       agent.resources.Remove(ResourceType.Berries, berriesToEat);
       agent.hunger = Mathf.Max(0, agent.hunger - berriesToEat * HungerReductionPerBerry);
       agent.stopMoving();
+      // agent.logger?.LogInfo($" Ate {berriesToEat} berries to reduce hunger to {agent.hunger}.");
+
       return;
     }
 
     // Priority 2: If current tile has berries, collect them
-    if (agent.currentTile.GetResourceAmount(ResourceType.Berries) > 0)
+    if (agent.currentTile.GetResourceAmount(ResourceType.Berries) > (minimumBerriesLeftOnTile + BerriesPerHarvest))
     {
-      int numberBerriesHarvested = Mathf.Min(BerriesPerHarvest, agent.currentTile.GetResourceAmount(ResourceType.Berries));
-      agent.resources.Add(ResourceType.Berries, numberBerriesHarvested);
-      agent.currentTile.RemoveResource(ResourceType.Berries, numberBerriesHarvested);
+      int numberBerriesHarvested = Mathf.Min(BerriesPerHarvest, agent.currentTile.GetResourceAmount(ResourceType.Berries) - minimumBerriesLeftOnTile);
+      if (numberBerriesHarvested > 0)
+      {
+        agent.resources.Add(ResourceType.Berries, numberBerriesHarvested);
+        agent.currentTile.RemoveResource(ResourceType.Berries, numberBerriesHarvested);
+      }
       agent.stopMoving();
+      // agent.logger?.LogInfo($" Harvested {numberBerriesHarvested} berries from current tile. Remaining hunger: {agent.hunger}.");
       return;
     }
 
@@ -41,8 +50,10 @@ public class ForageBerriesTask : Task
     if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > 0)
     {
       agent.moveTowardsTile(agent.targetTile);
+      // agent.logger?.LogInfo($"Moving towards target tile with berries.");
       return;
     }
+
 
     // Priority 4: Find a new tile with berries
     agent.Brain.FindResource(ResourceType.Berries);

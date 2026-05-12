@@ -199,6 +199,7 @@ public class AgentBrain
     }
 
     Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
+    // agent.logger?.LogInfo($"Resetting target tile to {chosenTile.name} with {chosenTile.GetResourceAmount(resourceName)} {resourceName} on it.");
     agent.setTargetTile(chosenTile);
     exploringSinceTick = null;
     return chosenTile;

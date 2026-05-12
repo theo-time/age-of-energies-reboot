@@ -142,7 +142,7 @@ public class NaturalResourceManager : MonoBehaviour
     // This ensures each batch gets processed at different times
     int batchIndex = (int)((currentTick / replenishmentInterval) % batchCount);
 
-    Debug.Log($"T{currentTick} [NaturalResourceManager] : Processing batch {batchIndex}/{batchCount} ");
+    // Debug.Log($"T{currentTick} [NaturalResourceManager] : Processing batch {batchIndex}/{batchCount} ");
 
     // Process the selected batch
     ProcessTileBatch(tileBatches[batchIndex]);
@@ -179,6 +179,10 @@ public class NaturalResourceManager : MonoBehaviour
     if (currentAmount >= maxAmount)
       return;
 
+    // Skip if Tile is not suitable for this resource type (e.g. water tile for wood)
+    if (!isTileSuitableForResource(tile, resourceType))
+      return;
+
     // Get neighbors including the tile itself (distance 1 = 3x3 grid = up to 9 tiles)
     List<Tile> neighbors = gridEnvironment.GetNeighboringTiles(tile, 1);
     neighbors.Add(tile); // Include the center tile itself
@@ -206,5 +210,14 @@ public class NaturalResourceManager : MonoBehaviour
       int amountToAdd = maxAmount - currentAmount;
       tile.AddResource(resourceType, amountToAdd);
     }
+  }
+
+  private bool isTileSuitableForResource(Tile tile, string resourceType)
+  {
+    if (tile.GetBuilding() != null)
+    {
+      return false; // No resources on tiles with buildings
+    }
+    return true;
   }
 }

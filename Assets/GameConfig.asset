@@ -17,7 +17,7 @@ MonoBehaviour:
     buildingSpeed: 0.005
     hungerIncreasePerTick: 0.05
     startingHunger: 10
-    reproductionProbability: 0.0003
+    reproductionProbability: 0.0001
     reproductionHungerThreshold: 60
     brainTickRate: 5
     naturalDeathAge: 1000000
@@ -30,8 +30,8 @@ MonoBehaviour:
     spawnAreaMin: {x: 0, y: 0}
     spawnAreaMax: {x: 10, y: 10}
   environment:
-    gridWidth: 30
-    gridHeight: 30
+    gridWidth: 10
+    gridHeight: 10
     tileSize: 1
     perlinScale: 0.1
     perlinNoiseOffsetRange: 100
@@ -44,7 +44,7 @@ MonoBehaviour:
     replenishmentBatchCount: 10
   debug:
     enableAgentConsoleLogs: 0
-    enableAgentFileLogs: 0
+    enableAgentFileLogs: 1
     enableAgentStateLogs: 0
   camera:
     enableInitCameraOnSpawnArea: 0
