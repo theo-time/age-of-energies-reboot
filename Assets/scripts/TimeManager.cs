@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 
+[DefaultExecutionOrder(0)]
 public class TimeManager : MonoBehaviour
 {
 

@@ -1,0 +1,210 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+/// <summary>
+/// Manages natural resource replenishment across the grid environment.
+/// Uses batching to distribute computational load over multiple ticks.
+/// </summary>
+[DefaultExecutionOrder(-50)]
+public class NaturalResourceManager : MonoBehaviour
+{
+  [SerializeField] private GameConfig config;
+  private GridEnvironment gridEnvironment;
+
+  public static NaturalResourceManager Instance { get; private set; }
+
+  // Batch management - tiles are divided into batches with staggered update offsets
+  private List<Tile>[] tileBatches;
+  private int batchCount;
+  private int replenishmentInterval;
+
+  // Cache of resource types and their max amounts
+  private Dictionary<string, int> resourceMaxAmounts;
+
+  void Awake()
+  {
+    // Singleton setup
+    if (Instance != null && Instance != this)
+    {
+      Destroy(gameObject);
+      return;
+    }
+    Instance = this;
+  }
+
+  void Start()
+  {
+    if (config == null)
+    {
+      Debug.LogError("NaturalResourceManager: GameConfig is not assigned!");
+      return;
+    }
+
+    gridEnvironment = GridEnvironment.Instance;
+
+    if (gridEnvironment == null)
+    {
+      Debug.LogError("NaturalResourceManager: GridEnvironment is not assigned!");
+      return;
+    }
+
+    // We divide the replenishment interval by batch count to determine how often a batch should be processed.
+    replenishmentInterval = (int)Mathf.Max(1, config.environment.replenishmentTickInterval / config.environment.replenishmentBatchCount);
+    batchCount = config.environment.replenishmentBatchCount;
+
+    // Initialize resource max amounts lookup
+    InitializeResourceMaxAmounts();
+
+    // Initialize tile batches
+    InitializeTileBatches();
+
+    // Subscribe to simulation ticks
+    if (TimeManager.Instance != null)
+    {
+      TimeManager.Instance.OnSimulationTick += OnSimulationTick;
+    }
+    else
+    {
+      Debug.LogWarning("NaturalResourceManager: TimeManager instance not found. Resource replenishment will not work.");
+    }
+  }
+
+  void OnDestroy()
+  {
+    // Unsubscribe from simulation ticks
+    if (TimeManager.Instance != null)
+    {
+      TimeManager.Instance.OnSimulationTick -= OnSimulationTick;
+    }
+  }
+
+  /// <summary>
+  /// Initialize the resource max amounts dictionary for quick lookup.
+  /// </summary>
+  private void InitializeResourceMaxAmounts()
+  {
+    resourceMaxAmounts = new Dictionary<string, int>
+    {
+      { ResourceType.Wood, config.environment.woodAmount },
+      { ResourceType.Berries, config.environment.berriesAmount }
+    };
+  }
+
+  /// <summary>
+  /// Initialize tile batches by distributing all tiles across batches.
+  /// Each batch will be updated at different tick offsets to spread CPU load.
+  /// </summary>
+  private void InitializeTileBatches()
+  {
+    // Get all tiles from the grid
+    List<Tile> allTiles = gridEnvironment.GetAllTiles();
+
+    if (allTiles.Count == 0)
+    {
+      Debug.LogWarning("NaturalResourceManager: No tiles found in grid environment.");
+      return;
+    }
+
+    // Initialize batch arrays
+    tileBatches = new List<Tile>[batchCount];
+    for (int i = 0; i < batchCount; i++)
+    {
+      tileBatches[i] = new List<Tile>();
+    }
+
+    // Distribute tiles across batches
+    // Using round-robin to ensure even distribution
+    for (int i = 0; i < allTiles.Count; i++)
+    {
+      int batchIndex = i % batchCount;
+      tileBatches[batchIndex].Add(allTiles[i]);
+    }
+
+    Debug.Log($"NaturalResourceManager: Initialized {batchCount} batches with {allTiles.Count} total tiles " +
+              $"(~{allTiles.Count / batchCount} tiles per batch). Replenishment interval: {replenishmentInterval} ticks.");
+  }
+
+
+
+  /// <summary>
+  /// Called every simulation tick. Determines which batch to process based on current tick.
+  /// </summary>
+  private void OnSimulationTick()
+  {
+
+    long currentTick = TimeManager.Instance.totalTicks;
+
+    // Check if it's time to run replenishment
+    if (currentTick % replenishmentInterval != 0)
+      return;
+
+    // Determine which batch to process this replenishment cycle
+    // This ensures each batch gets processed at different times
+    int batchIndex = (int)((currentTick / replenishmentInterval) % batchCount);
+
+    Debug.Log($"T{currentTick} [NaturalResourceManager] : Processing batch {batchIndex}/{batchCount} ");
+
+    // Process the selected batch
+    ProcessTileBatch(tileBatches[batchIndex]);
+  }
+
+  /// <summary>
+  /// Process a batch of tiles for resource replenishment.
+  /// </summary>
+  private void ProcessTileBatch(List<Tile> batch)
+  {
+    foreach (Tile tile in batch)
+    {
+      if (tile == null)
+        continue;
+
+      // Process each resource type
+      foreach (var resourceType in resourceMaxAmounts.Keys)
+      {
+        TryReplenishResource(tile, resourceType);
+      }
+    }
+  }
+
+  /// <summary>
+  /// Attempt to replenish a specific resource on a tile based on neighboring tile density.
+  /// </summary>
+  private void TryReplenishResource(Tile tile, string resourceType)
+  {
+    // Get current resource amount
+    int currentAmount = tile.GetResourceAmount(resourceType);
+    int maxAmount = resourceMaxAmounts[resourceType];
+
+    // Skip if already at max
+    if (currentAmount >= maxAmount)
+      return;
+
+    // Get neighbors including the tile itself (distance 1 = 3x3 grid = up to 9 tiles)
+    List<Tile> neighbors = gridEnvironment.GetNeighboringTiles(tile, 1);
+    neighbors.Add(tile); // Include the center tile itself
+
+    // Calculate total resource in neighborhood
+    int totalResourceInNeighborhood = 0;
+    foreach (Tile neighbor in neighbors)
+    {
+      if (neighbor != null)
+      {
+        totalResourceInNeighborhood += neighbor.GetResourceAmount(resourceType);
+      }
+    }
+
+    // Calculate replenishment probability
+    // Formula: probability = sum_of_resources / (max_amount * number_of_neighbors)
+    int neighborCount = neighbors.Count;
+    float maxPossibleResourceInNeighborhood = maxAmount * neighborCount;
+    float replenishmentProbability = totalResourceInNeighborhood / maxPossibleResourceInNeighborhood;
+
+    // Random draw
+    if (Random.value < replenishmentProbability)
+    {
+      // Success! Replenish to max
+      int amountToAdd = maxAmount - currentAmount;
+      tile.AddResource(resourceType, amountToAdd);
+    }
+  }
+}

@@ -122,6 +122,15 @@ public class GameConfig : ScriptableObject
     [Header("Resource Visualization")]
     [Tooltip("Minimum resource amount to display visual asset")]
     public int resourceVisualThreshold = 1;
+
+    [Header("Resource Replenishment")]
+    [Tooltip("How often to run the replenishment check (in ticks)")]
+    [Min(1)]
+    public int replenishmentTickInterval = 200;
+
+    [Tooltip("Number of tile batches for replenishment (spreads computation over time)")]
+    [Min(1)]
+    public int replenishmentBatchCount = 10;
   }
 
   [System.Serializable]

@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+
+[DefaultExecutionOrder(-100)]
 public class GridEnvironment : MonoBehaviour
 {
   [SerializeField] private GameConfig config;
@@ -26,6 +28,7 @@ public class GridEnvironment : MonoBehaviour
     IsometricUtils.Initialize(config.environment.tileSize);
 
     GenerateEnvironment(config.environment.gridWidth, config.environment.gridHeight);
+
   }
 
   public void GenerateEnvironment(int x, int y)
@@ -192,6 +195,27 @@ public class GridEnvironment : MonoBehaviour
     }
 
     return available;
+  }
+
+  public List<Tile> GetAllTiles()
+  {
+    List<Tile> allTiles = new List<Tile>();
+    int width = tileMap.GetLength(0);
+    int height = tileMap.GetLength(1);
+
+    for (int i = 0; i < width; i++)
+    {
+      for (int j = 0; j < height; j++)
+      {
+        Tile tile = tileMap[i, j];
+        if (tile != null)
+        {
+          allTiles.Add(tile);
+        }
+      }
+    }
+
+    return allTiles;
   }
 
 }

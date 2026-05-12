@@ -15,7 +15,7 @@ MonoBehaviour:
   agent:
     moveSpeed: 0.02
     buildingSpeed: 0.005
-    hungerIncreasePerTick: 0.03
+    hungerIncreasePerTick: 0.05
     startingHunger: 10
     reproductionProbability: 0.0003
     reproductionHungerThreshold: 60
@@ -23,13 +23,15 @@ MonoBehaviour:
     naturalDeathAge: 1000000
     hungerThreshold: 30
     maxHunger: 100
+    enableDie: 1
+    enableReproduce: 1
   population:
-    startingSize: 1
+    startingSize: 10
     spawnAreaMin: {x: 0, y: 0}
     spawnAreaMax: {x: 10, y: 10}
   environment:
-    gridWidth: 100
-    gridHeight: 100
+    gridWidth: 30
+    gridHeight: 30
     tileSize: 1
     perlinScale: 0.1
     perlinNoiseOffsetRange: 100
@@ -38,6 +40,8 @@ MonoBehaviour:
     berriesThreshold: 0.5
     berriesAmount: 100
     resourceVisualThreshold: 1
+    replenishmentTickInterval: 4000
+    replenishmentBatchCount: 10
   debug:
     enableAgentConsoleLogs: 0
     enableAgentFileLogs: 0
