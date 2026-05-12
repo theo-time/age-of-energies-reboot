@@ -62,7 +62,8 @@ public class AgentLogger
 
   private void Log(string message, string level)
   {
-    string formattedMessage = $"[{agentName}] [{level}]: {message}";
+    long tickTime = TimeManager.Instance.totalTicks;
+    string formattedMessage = $"[{tickTime}] [{agentName}] [{level}]: {message}";
 
     if (enableConsoleLogging)
     {
