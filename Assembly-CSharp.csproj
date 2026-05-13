@@ -51,7 +51,7 @@
   <ItemGroup>
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ConstructBuildingTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Needs\ShelterNeed.cs" />
-    <Compile Include="Assets\scripts\AgentBrain\ForageStrategy.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Strategies\ForageStrategy.cs" />
     <Compile Include="Assets\scripts\ResourceType.cs" />
     <Compile Include="Assets\script.cs" />
     <Compile Include="Assets\scripts\StatisticsManager.cs" />
@@ -60,6 +60,7 @@
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ChopWoodTask.cs" />
     <Compile Include="Assets\scripts\TimeManager.cs" />
     <Compile Include="Assets\scripts\Buildings\ConstructionSite.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Tasks\common\TaskContext.cs" />
     <Compile Include="Assets\scripts\TileSelectionManager.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ChooseHomePositionTask.cs" />
     <Compile Include="Assets\scripts\Actions\SetConstructionSiteAction.cs" />
@@ -71,13 +72,13 @@
     <Compile Include="Assets\scripts\Agent.cs" />
     <Compile Include="Assets\scripts\CameraController.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\BuildHouseTask.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Strategies\Strategy.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\MoveToTileTask.cs" />
-    <Compile Include="Assets\scripts\AgentBrain\TaskType.cs" />
     <Compile Include="Assets\scripts\IsometricUtils.cs" />
     <Compile Include="Assets\scripts\AgentBrain\AgentBrain.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Needs\HungerNeed.cs" />
-    <Compile Include="Assets\scripts\AgentBrain\Task.cs" />
     <Compile Include="Assets\scripts\GridToIsoTester.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Tasks\common\Task.cs" />
     <Compile Include="Assets\scripts\GameConfig.cs" />
     <Compile Include="Assets\scripts\AgentBrain\AgentLogger.cs" />
     <Compile Include="Assets\scripts\Actions\AgentAction.cs" />
@@ -88,8 +89,7 @@
     <Compile Include="Assets\scripts\Population.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ForageBerriesTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\SetConstructionSiteTask.cs" />
-    <Compile Include="Assets\scripts\AgentBrain\TaskContext.cs" />
-    <Compile Include="Assets\scripts\AgentBrain\Strategy.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Tasks\common\TaskName.cs" />
     <Compile Include="Assets\scripts\ResourceContainer.cs" />
   </ItemGroup>
   <ItemGroup>
