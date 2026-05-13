@@ -144,10 +144,8 @@ public class NaturalResourceManager : MonoBehaviour
   /// <summary>
   /// Called every simulation tick. Determines which batch to process based on current tick.
   /// </summary>
-  private void OnSimulationTick()
+  private void OnSimulationTick(long currentTick)
   {
-
-    long currentTick = TimeManager.Instance.totalTicks;
 
     // Check if it's time to run replenishment
     if (currentTick % replenishmentInterval != 0)

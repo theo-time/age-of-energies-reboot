@@ -23,6 +23,8 @@ public class AgentBrain
   private Task currentTask;
 
   public int? exploringSinceTick { get; private set; }
+  public Task CurrentTask => currentTask;
+  public Need CurrentNeed => currentNeed;
 
   public AgentBrain(Agent agent, GameConfig config)
   {

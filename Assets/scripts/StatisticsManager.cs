@@ -1,0 +1,634 @@
+using UnityEngine;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+/// <summary>
+/// Manages game statistics collection at regular intervals.
+/// Data is structured to support: UI display, charting, and CSV export.
+/// </summary>
+[DefaultExecutionOrder(100)] // Initialize after other managers
+public class StatisticsManager : MonoBehaviour
+{
+  public static StatisticsManager Instance { get; private set; }
+
+  [Header("Collection Settings")]
+  [Min(1)]
+  [Tooltip("Collect statistics every N ticks")]
+  public int collectionInterval = 60; // Default: collect every 60 ticks
+
+  [Header("Data Retention")]
+  [Min(10)]
+  [Tooltip("Maximum number of snapshots to keep in memory")]
+  public int maxSnapshots = 1000;
+
+  // All collected statistics snapshots
+  private List<StatisticsSnapshot> snapshots = new List<StatisticsSnapshot>();
+
+  // References to other managers
+  private Population population;
+  private GridEnvironment gridEnvironment;
+  private NaturalResourceManager naturalResourceManager;
+
+  // Cached resource types for iteration
+  private static readonly string[] resourceTypes = { ResourceType.Wood, ResourceType.Berries };
+
+  public StatisticsSnapshot LatestSnapshot => snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
+  public List<StatisticsSnapshot> AllSnapshots => new List<StatisticsSnapshot>(snapshots);
+  public int SnapshotCount => snapshots.Count;
+
+  void Awake()
+  {
+    if (Instance != null && Instance != this)
+    {
+      Destroy(gameObject);
+      return;
+    }
+    Instance = this;
+  }
+
+  void Start()
+  {
+    // Get references to other managers
+    population = Population.Instance;
+    gridEnvironment = GridEnvironment.Instance;
+    naturalResourceManager = NaturalResourceManager.Instance;
+
+    // Validate references
+    if (population == null)
+      Debug.LogError("StatisticsManager: Population instance not found!");
+    if (gridEnvironment == null)
+      Debug.LogError("StatisticsManager: GridEnvironment instance not found!");
+    if (naturalResourceManager == null)
+      Debug.LogWarning("StatisticsManager: NaturalResourceManager instance not found!");
+
+    // Subscribe to simulation ticks
+    if (TimeManager.Instance != null)
+    {
+      TimeManager.Instance.OnSimulationTick += OnSimulationTick;
+      Debug.Log($"StatisticsManager initialized. Collection interval: {collectionInterval} ticks");
+    }
+    else
+    {
+      Debug.LogError("StatisticsManager: TimeManager instance not found!");
+    }
+  }
+
+  void OnDestroy()
+  {
+    if (TimeManager.Instance != null)
+    {
+      TimeManager.Instance.OnSimulationTick -= OnSimulationTick;
+    }
+  }
+
+  private void OnSimulationTick(long currentTick)
+  {
+    // Only collect at specified intervals
+    if (currentTick % collectionInterval != 0)
+      return;
+
+    CollectStatistics(currentTick);
+  }
+
+  private void CollectStatistics(long tick)
+  {
+    var snapshot = new StatisticsSnapshot
+    {
+      tick = tick,
+      agents = CollectAgentStatistics(),
+      buildings = CollectBuildingStatistics(),
+      resources = CollectResourceStatistics()
+    };
+
+    snapshots.Add(snapshot);
+
+    // Manage memory by removing old snapshots
+    if (snapshots.Count > maxSnapshots)
+    {
+      snapshots.RemoveAt(0);
+    }
+  }
+
+  private AgentStatistics CollectAgentStatistics()
+  {
+    if (population == null)
+      return new AgentStatistics();
+
+    var agents = population.GetAgents();
+    int agentCount = agents.Count;
+
+    if (agentCount == 0)
+    {
+      return new AgentStatistics
+      {
+        count = 0,
+        homelessnessTotal = 0,
+        homelessnessAverage = 0,
+        starvationTotal = 0,
+        starvationAverage = 0,
+        taskCounts = new Dictionary<string, int>(),
+        taskPercentages = new Dictionary<string, float>(),
+        exploringCount = 0,
+        exploringPercentage = 0
+      };
+    }
+
+    float totalHomelessness = 0;
+    float totalStarvation = 0;
+    int exploringCount = 0;
+    Dictionary<string, int> taskCounts = new Dictionary<string, int>
+    {
+      { "Idle", 0 },
+      { "Berries", 0 },
+      { "BuildHome", 0 },
+      { "Exploration", 0 },
+      { "Other", 0 }
+    };
+
+    foreach (var agent in agents)
+    {
+      // Homelessness: 1 if no home, 0 if has home
+      if (agent.homeTile == null)
+        totalHomelessness += 1;
+
+      // Starvation: normalized hunger (0 to 1)
+      float maxHunger = agent.Brain != null ? 100f : 100f; // Could get from config
+      totalStarvation += Mathf.Clamp01(agent.hunger / maxHunger);
+
+      // Task tracking
+      if (agent.Brain != null)
+      {
+        // Check if exploring
+        if (agent.Brain.exploringSinceTick.HasValue)
+        {
+          exploringCount++;
+          taskCounts["Exploration"]++;
+        }
+        else
+        {
+          // Count by task name
+          string taskName = GetCurrentTaskName(agent);
+          if (taskCounts.ContainsKey(taskName))
+            taskCounts[taskName]++;
+          else
+            taskCounts["Other"]++;
+        }
+      }
+      else
+      {
+        taskCounts["Idle"]++;
+      }
+    }
+
+    // Calculate percentages
+    var taskPercentages = new Dictionary<string, float>();
+    foreach (var kvp in taskCounts)
+    {
+      taskPercentages[kvp.Key] = (float)kvp.Value / agentCount * 100f;
+    }
+
+    return new AgentStatistics
+    {
+      count = agentCount,
+      homelessnessTotal = totalHomelessness,
+      homelessnessAverage = totalHomelessness / agentCount,
+      starvationTotal = totalStarvation,
+      starvationAverage = totalStarvation / agentCount,
+      taskCounts = taskCounts,
+      taskPercentages = taskPercentages,
+      exploringCount = exploringCount,
+      exploringPercentage = (float)exploringCount / agentCount * 100f
+    };
+  }
+
+  private string GetCurrentTaskName(Agent agent)
+  {
+    if (agent.Brain == null)
+      return "Idle";
+
+    var currentTask = agent.Brain.CurrentTask;
+    if (currentTask == null)
+      return "Idle";
+
+    // Map task names to statistics categories
+    string taskName = currentTask.Name;
+
+    // Map specific task names to our statistics categories
+    if (taskName.Contains("Forage") || taskName.Contains("Berries"))
+      return "Berries";
+
+    if (taskName.Contains("Build") || taskName.Contains("Construct") || taskName.Contains("Home"))
+      return "BuildHome";
+
+    // If exploring, it's already counted separately
+    // Return "Other" for tasks that don't fit our categories
+    return "Other";
+  }
+
+  private BuildingStatistics CollectBuildingStatistics()
+  {
+    if (gridEnvironment == null)
+      return new BuildingStatistics();
+
+    var allTiles = gridEnvironment.GetAllTiles();
+    int houseCount = 0;
+    int constructionSiteCount = 0;
+    int inhabitedHouseCount = 0;
+    int abandonedHouseCount = 0;
+
+    // Track which tiles have inhabitants
+    HashSet<Tile> occupiedTiles = new HashSet<Tile>();
+    if (population != null)
+    {
+      foreach (var agent in population.GetAgents())
+      {
+        if (agent.homeTile != null)
+        {
+          occupiedTiles.Add(agent.homeTile);
+        }
+      }
+    }
+
+    foreach (var tile in allTiles)
+    {
+      if (tile.HasBuilding())
+      {
+        var building = tile.GetBuilding();
+        if (building is ConstructionSite)
+        {
+          constructionSiteCount++;
+        }
+        else
+        {
+          houseCount++;
+
+          // Check if inhabited
+          if (occupiedTiles.Contains(tile))
+            inhabitedHouseCount++;
+          else
+            abandonedHouseCount++;
+        }
+      }
+    }
+
+    return new BuildingStatistics
+    {
+      houseCount = houseCount,
+      constructionSiteCount = constructionSiteCount,
+      inhabitedHouseCount = inhabitedHouseCount,
+      abandonedHouseCount = abandonedHouseCount
+    };
+  }
+
+  private ResourceStatistics CollectResourceStatistics()
+  {
+    if (gridEnvironment == null)
+      return new ResourceStatistics();
+
+    var allTiles = gridEnvironment.GetAllTiles();
+    var resourceData = new Dictionary<string, ResourceData>();
+
+    // Initialize resource data for each resource type
+    foreach (var resourceType in resourceTypes)
+    {
+      resourceData[resourceType] = new ResourceData
+      {
+        totalOnMap = 0,
+        totalInAgents = 0,
+        totalInTiles = 0,
+        percentageInAgents = 0,
+        percentageInTiles = 0,
+        averagePerTile = 0,
+        tileCount = 0
+      };
+    }
+
+    // Count resources in tiles
+    foreach (var tile in allTiles)
+    {
+      var tileResources = tile.GetResources().getResources();
+      foreach (var kvp in tileResources)
+      {
+        if (resourceData.ContainsKey(kvp.Key))
+        {
+          resourceData[kvp.Key].totalInTiles += kvp.Value;
+          if (kvp.Value > 0)
+            resourceData[kvp.Key].tileCount++;
+        }
+      }
+    }
+
+    // Count resources in agents
+    if (population != null)
+    {
+      foreach (var agent in population.GetAgents())
+      {
+        var agentResources = agent.resources.getResources();
+        foreach (var kvp in agentResources)
+        {
+          if (resourceData.ContainsKey(kvp.Key))
+          {
+            resourceData[kvp.Key].totalInAgents += kvp.Value;
+          }
+        }
+      }
+    }
+
+    // Calculate derived values
+    foreach (var resourceType in resourceTypes)
+    {
+      var data = resourceData[resourceType];
+      data.totalOnMap = data.totalInTiles + data.totalInAgents;
+
+      if (data.totalOnMap > 0)
+      {
+        data.percentageInAgents = (float)data.totalInAgents / data.totalOnMap * 100f;
+        data.percentageInTiles = (float)data.totalInTiles / data.totalOnMap * 100f;
+      }
+
+      if (data.tileCount > 0)
+      {
+        data.averagePerTile = (float)data.totalInTiles / data.tileCount;
+      }
+    }
+
+    return new ResourceStatistics
+    {
+      resourceData = resourceData
+    };
+  }
+
+  /// <summary>
+  /// Clear all collected statistics
+  /// </summary>
+  public void ClearStatistics()
+  {
+    snapshots.Clear();
+    Debug.Log("StatisticsManager: All statistics cleared");
+  }
+
+  /// <summary>
+  /// Export all statistics to CSV format
+  /// </summary>
+  public string ExportToCSV()
+  {
+    if (snapshots.Count == 0)
+      return "No data to export";
+
+    var csv = new StringBuilder();
+
+    // Build header row
+    var headers = new List<string> { "Tick" };
+
+    // Agent headers
+    headers.AddRange(new[] {
+      "Agents_Count",
+      "Agents_HomelessnessTotal",
+      "Agents_HomelessnessAverage",
+      "Agents_StarvationTotal",
+      "Agents_StarvationAverage",
+      "Agents_Task_Idle_Count",
+      "Agents_Task_Idle_Percent",
+      "Agents_Task_Berries_Count",
+      "Agents_Task_Berries_Percent",
+      "Agents_Task_BuildHome_Count",
+      "Agents_Task_BuildHome_Percent",
+      "Agents_Task_Exploration_Count",
+      "Agents_Task_Exploration_Percent",
+      "Agents_Task_Other_Count",
+      "Agents_Task_Other_Percent"
+    });
+
+    // Building headers
+    headers.AddRange(new[] {
+      "Buildings_HouseCount",
+      "Buildings_ConstructionSiteCount",
+      "Buildings_InhabitedCount",
+      "Buildings_AbandonedCount"
+    });
+
+    // Resource headers (for each resource type)
+    foreach (var resourceType in resourceTypes)
+    {
+      headers.AddRange(new[] {
+        $"Resource_{resourceType}_TotalOnMap",
+        $"Resource_{resourceType}_TotalInAgents",
+        $"Resource_{resourceType}_TotalInTiles",
+        $"Resource_{resourceType}_PercentInAgents",
+        $"Resource_{resourceType}_PercentInTiles",
+        $"Resource_{resourceType}_AveragePerTile"
+      });
+    }
+
+    csv.AppendLine(string.Join(",", headers));
+
+    // Build data rows
+    foreach (var snapshot in snapshots)
+    {
+      var row = new List<string> { snapshot.tick.ToString() };
+
+      // Agent data
+      row.Add(snapshot.agents.count.ToString());
+      row.Add(snapshot.agents.homelessnessTotal.ToString("F2"));
+      row.Add(snapshot.agents.homelessnessAverage.ToString("F4"));
+      row.Add(snapshot.agents.starvationTotal.ToString("F2"));
+      row.Add(snapshot.agents.starvationAverage.ToString("F4"));
+
+      // Task data
+      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Idle", 0).ToString());
+      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Idle", 0f).ToString("F2"));
+      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Berries", 0).ToString());
+      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Berries", 0f).ToString("F2"));
+      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("BuildHome", 0).ToString());
+      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("BuildHome", 0f).ToString("F2"));
+      row.Add(snapshot.agents.exploringCount.ToString());
+      row.Add(snapshot.agents.exploringPercentage.ToString("F2"));
+      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Other", 0).ToString());
+      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Other", 0f).ToString("F2"));
+
+      // Building data
+      row.Add(snapshot.buildings.houseCount.ToString());
+      row.Add(snapshot.buildings.constructionSiteCount.ToString());
+      row.Add(snapshot.buildings.inhabitedHouseCount.ToString());
+      row.Add(snapshot.buildings.abandonedHouseCount.ToString());
+
+      // Resource data
+      foreach (var resourceType in resourceTypes)
+      {
+        var resourceData = snapshot.resources.resourceData.GetValueOrDefault(resourceType, new ResourceData());
+        row.Add(resourceData.totalOnMap.ToString());
+        row.Add(resourceData.totalInAgents.ToString());
+        row.Add(resourceData.totalInTiles.ToString());
+        row.Add(resourceData.percentageInAgents.ToString("F2"));
+        row.Add(resourceData.percentageInTiles.ToString("F2"));
+        row.Add(resourceData.averagePerTile.ToString("F2"));
+      }
+
+      csv.AppendLine(string.Join(",", row));
+    }
+
+    return csv.ToString();
+  }
+
+  /// <summary>
+  /// Save CSV export to file
+  /// </summary>
+  public void SaveCSV(string filePath)
+  {
+    string csv = ExportToCSV();
+    System.IO.File.WriteAllText(filePath, csv);
+    Debug.Log($"StatisticsManager: CSV exported to {filePath}");
+  }
+
+  // DEBUG: Display statistics on screen
+  void OnGUI()
+  {
+    var snapshot = LatestSnapshot;
+    if (snapshot == null)
+      return;
+
+    GUIStyle style = new GUIStyle(GUI.skin.label);
+    style.fontSize = 14;
+    style.normal.textColor = Color.white;
+
+    GUIStyle headerStyle = new GUIStyle(style);
+    headerStyle.fontStyle = FontStyle.Bold;
+    headerStyle.fontSize = 16;
+
+    float boxWidth = 350f;
+    float boxHeight = Screen.height - 20f;
+    float boxX = Screen.width - boxWidth - 10f;
+    Rect boxRect = new Rect(boxX, 10, boxWidth, boxHeight);
+
+    // Draw slightly transparent dark background
+    GUI.color = new Color(0f, 0f, 0f, 0.85f);
+    GUI.DrawTexture(boxRect, Texture2D.whiteTexture);
+    GUI.color = Color.white;
+
+    GUILayout.BeginArea(boxRect);
+    GUILayout.BeginVertical();
+
+    GUILayout.Label("STATISTICS DEBUG", headerStyle);
+    GUILayout.Label($"Tick: {snapshot.tick}", style);
+    GUILayout.Label($"Snapshots: {snapshots.Count}/{maxSnapshots}", style);
+    GUILayout.Space(10);
+
+    // Agent Statistics
+    GUILayout.Label("=== AGENTS ===", headerStyle);
+    GUILayout.Label($"Count: {snapshot.agents.count}", style);
+    GUILayout.Label($"Homelessness: {snapshot.agents.homelessnessTotal:F0} ({snapshot.agents.homelessnessAverage:F2} avg)", style);
+    GUILayout.Label($"Starvation: {snapshot.agents.starvationTotal:F1} ({snapshot.agents.starvationAverage:F3} avg)", style);
+    GUILayout.Label($"Exploring: {snapshot.agents.exploringCount} ({snapshot.agents.exploringPercentage:F1}%)", style);
+    GUILayout.Space(5);
+
+    GUILayout.Label("Tasks:", headerStyle);
+    if (snapshot.agents.taskCounts != null)
+    {
+      foreach (var task in snapshot.agents.taskCounts.OrderByDescending(kvp => kvp.Value))
+      {
+        float percentage = snapshot.agents.taskPercentages.GetValueOrDefault(task.Key, 0f);
+        GUILayout.Label($"  {task.Key}: {task.Value} ({percentage:F1}%)", style);
+      }
+    }
+    GUILayout.Space(10);
+
+    // Building Statistics
+    GUILayout.Label("=== BUILDINGS ===", headerStyle);
+    GUILayout.Label($"Houses: {snapshot.buildings.houseCount}", style);
+    GUILayout.Label($"  Inhabited: {snapshot.buildings.inhabitedHouseCount}", style);
+    GUILayout.Label($"  Abandoned: {snapshot.buildings.abandonedHouseCount}", style);
+    GUILayout.Label($"Construction Sites: {snapshot.buildings.constructionSiteCount}", style);
+    GUILayout.Space(10);
+
+    // Resource Statistics
+    GUILayout.Label("=== RESOURCES ===", headerStyle);
+    if (snapshot.resources.resourceData != null)
+    {
+      foreach (var resourceType in resourceTypes)
+      {
+        if (snapshot.resources.resourceData.TryGetValue(resourceType, out var data))
+        {
+          GUILayout.Label($"{resourceType}:", headerStyle);
+          GUILayout.Label($"  Total: {data.totalOnMap}", style);
+          GUILayout.Label($"  In Agents: {data.totalInAgents} ({data.percentageInAgents:F1}%)", style);
+          GUILayout.Label($"  In Tiles: {data.totalInTiles} ({data.percentageInTiles:F1}%)", style);
+          GUILayout.Label($"  Avg/Tile: {data.averagePerTile:F2}", style);
+          GUILayout.Space(5);
+        }
+      }
+    }
+
+    GUILayout.EndVertical();
+    GUILayout.EndArea();
+  }
+}
+
+#region Data Structures
+
+/// <summary>
+/// Complete snapshot of game statistics at a specific tick
+/// </summary>
+[System.Serializable]
+public class StatisticsSnapshot
+{
+  public long tick;
+  public AgentStatistics agents;
+  public BuildingStatistics buildings;
+  public ResourceStatistics resources;
+}
+
+/// <summary>
+/// Agent-related statistics
+/// </summary>
+[System.Serializable]
+public class AgentStatistics
+{
+  public int count;
+  public float homelessnessTotal;
+  public float homelessnessAverage;
+  public float starvationTotal;
+  public float starvationAverage;
+  public Dictionary<string, int> taskCounts;
+  public Dictionary<string, float> taskPercentages;
+  public int exploringCount;
+  public float exploringPercentage;
+}
+
+/// <summary>
+/// Building-related statistics
+/// </summary>
+[System.Serializable]
+public class BuildingStatistics
+{
+  public int houseCount;
+  public int constructionSiteCount;
+  public int inhabitedHouseCount;
+  public int abandonedHouseCount;
+}
+
+/// <summary>
+/// Resource-related statistics (contains data for all resource types)
+/// </summary>
+[System.Serializable]
+public class ResourceStatistics
+{
+  public Dictionary<string, ResourceData> resourceData;
+}
+
+/// <summary>
+/// Data for a specific resource type
+/// </summary>
+[System.Serializable]
+public class ResourceData
+{
+  public int totalOnMap;
+  public int totalInAgents;
+  public int totalInTiles;
+  public float percentageInAgents;
+  public float percentageInTiles;
+  public float averagePerTile;
+  public int tileCount; // Number of tiles with this resource
+}
+
+#endregion

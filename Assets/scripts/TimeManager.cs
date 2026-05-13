@@ -33,7 +33,7 @@ public class TimeManager : MonoBehaviour
   public float currentFramesPerSecond { get; private set; }
   public float simulationBacklogSeconds => tickAccumulator;
 
-  public event Action OnSimulationTick;
+  public event Action<long> OnSimulationTick;
 
   private static Rect debugUIRect;
   public static bool IsMouseOverUI
@@ -156,7 +156,7 @@ public class TimeManager : MonoBehaviour
       }
     }
 
-    OnSimulationTick?.Invoke();
+    OnSimulationTick?.Invoke(totalTicks);
 
   }
 
