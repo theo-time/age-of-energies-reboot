@@ -53,10 +53,12 @@
     <Compile Include="Assets\scripts\AgentBrain\Needs\ShelterNeed.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Strategies\ForageStrategy.cs" />
     <Compile Include="Assets\scripts\ResourceType.cs" />
+    <Compile Include="Assets\scripts\Actions\SetHomeAction.cs" />
     <Compile Include="Assets\script.cs" />
     <Compile Include="Assets\scripts\StatisticsManager.cs" />
     <Compile Include="Assets\scripts\Buildings\FarmHouse.cs" />
     <Compile Include="Assets\scripts\Buildings\Building.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Tasks\SetHomeTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ChopWoodTask.cs" />
     <Compile Include="Assets\scripts\TimeManager.cs" />
     <Compile Include="Assets\scripts\Buildings\ConstructionSite.cs" />
@@ -206,11 +208,13 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_7.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_50.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_95.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_1.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_94.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_38.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_72.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_22.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_85.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_2.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_11.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49871.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_97.txt" />
@@ -287,6 +291,7 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_28.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_78.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_69.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-35-08\Agent_0.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_41.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_6.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_30.txt" />
@@ -294,6 +299,7 @@
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49820.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_48.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_68.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_0.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_15.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49908.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_63.txt" />
@@ -315,6 +321,7 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_75.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_58.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_79.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_7.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_83.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_7.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_34.txt" />
@@ -350,6 +357,7 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_46.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_39.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\SDFFunctions.hlsl" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-31-56\Agent_1.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_27.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49918.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_27.txt" />
@@ -411,6 +419,7 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_72.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_24.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49838.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_5.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49862.txt" />
     <None Include="Assets\TextMesh Pro\Sprites\EmojiOne Attribution.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_33.txt" />
@@ -447,6 +456,7 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_30.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_64.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Properties.cginc" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_3.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_71.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_55.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_71.txt" />
@@ -496,6 +506,7 @@
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49844.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49900.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_93.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_9.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49903.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_20.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_39.txt" />
@@ -505,6 +516,7 @@
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49893.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49902.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49884.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-38-08\Agent_0.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_34.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_95.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_10.txt" />
@@ -542,10 +554,12 @@
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49826.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_30.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49881.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_6.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_98.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_66.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_60.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_4.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_8.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49821.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_37.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_77.txt" />
@@ -562,6 +576,7 @@
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49910.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_30.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_31.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-31-56\Agent_0.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_76.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_70.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_47.txt" />
@@ -599,6 +614,7 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_52.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49848.txt" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Masking.shader" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_11.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_51.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_42.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_69.txt" />
@@ -613,6 +629,7 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_74.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_67.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-00-31\Agent_24.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_10.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49833.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49853.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_62.txt" />
@@ -692,12 +709,14 @@
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_66.txt" />
     <None Include="Assets\Logs\Runs\2026-05-12_20-43-17\Agent_49875.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_31.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-32-15\Agent_0.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_99.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_83.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-09-44\Agent_63.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_97.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-10-09\Agent_92.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_50.txt" />
+    <None Include="Assets\Logs\Runs\2026-05-13_14-28-40\Agent_4.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-13-03\Agent_78.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_14.txt" />
     <None Include="Assets\Logs\Runs\2026-05-13_12-07-57\Agent_18.txt" />

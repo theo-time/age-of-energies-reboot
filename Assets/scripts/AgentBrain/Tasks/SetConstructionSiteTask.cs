@@ -18,13 +18,15 @@ public class SetConstructionSiteTask : Task
   {
     if (CheckIfComplete()) return;
 
-    var action = new SetConstructionSiteAction(
-      tile: context.Get<Tile>("TargetTile"),
-      data: buildingData
+    bool success = SetConstructionSiteAction.Execute(
+      agent,
+      context.Get<Tile>("TargetTile"),
+      buildingData
     );
-    if (action.CanExecute(agent))
+
+    if (!success)
     {
-      action.Execute(agent);
+      agent.logger?.LogWarning("Failed to place construction site");
     }
   }
 

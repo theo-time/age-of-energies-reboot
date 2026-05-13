@@ -61,6 +61,14 @@ public class ConstructBuildingTask : Task
     if (currentBuilding is ConstructionSite)
       return false;
 
-    return currentBuilding.GetBuildingData() == targetBuildingData;
+    bool isComplete = currentBuilding.GetBuildingData() == targetBuildingData;
+    
+    // Store the completed building in context for use by subsequent tasks
+    if (isComplete)
+    {
+      context.Set("CompletedBuilding", currentBuilding);
+    }
+    
+    return isComplete;
   }
 }

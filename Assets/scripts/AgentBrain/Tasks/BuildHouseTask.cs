@@ -20,6 +20,7 @@ public class BuildHouseTask : Task
     subTasks.Enqueue(new ChopWoodTask(agent, context));
     subTasks.Enqueue(new SetConstructionSiteTask(agent, context));
     subTasks.Enqueue(new ConstructBuildingTask(agent, context));
+    subTasks.Enqueue(new SetHomeTask(agent, context));
   }
 
   protected override void Perform()

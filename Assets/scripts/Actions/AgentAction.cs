@@ -1,6 +1,8 @@
+/// <summary>
+/// Base class for agent actions - static utility methods
+/// Actions return bool indicating success
+/// </summary>
 public abstract class AgentAction
 {
-  public abstract bool CanExecute(Agent agent);
-  public abstract void Execute(Agent agent);
-  public virtual bool IsComplete { get; protected set; } = false;
+  // Keep for backwards compatibility if needed, but actions should be static
 }

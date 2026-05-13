@@ -1,31 +1,24 @@
-
 using UnityEngine;
-public class SetConstructionSiteAction : AgentAction
+
+/// <summary>
+/// Action to place a construction site on a tile.
+/// Static utility with Execute returning success status.
+/// </summary>
+public static class SetConstructionSiteAction
 {
-  private Tile targetTile;
-  private BuildingData buildingData;
-  private BuildingPlacementResult lastValidationResult;
-
-  public SetConstructionSiteAction(Tile tile, BuildingData data)
+  /// <summary>
+  /// Place a construction site on the target tile.
+  /// </summary>
+  /// <returns>True if successful, false otherwise</returns>
+  public static bool Execute(Agent agent, Tile targetTile, BuildingData buildingData)
   {
-    targetTile = tile;
-    buildingData = data;
-  }
-
-  public override bool CanExecute(Agent agent)
-  {
-    lastValidationResult = BuildingPlacementService.Validate(targetTile, buildingData, agent.resources);
-    return lastValidationResult.IsValid;
-  }
-
-  public BuildingPlacementResult GetLastValidationResult()
-  {
-    return lastValidationResult;
-  }
-
-  public override void Execute(Agent agent)
-  {
-    if (!CanExecute(agent)) return;
+    // Validate placement
+    var validationResult = BuildingPlacementService.Validate(targetTile, buildingData, agent.resources);
+    if (!validationResult.IsValid)
+    {
+      Debug.LogWarning($"Cannot place construction site: {validationResult.FailureReason}");
+      return false;
+    }
 
     // Consume resources
     agent.resources.Consume(buildingData.GetCostDictionary());
@@ -36,6 +29,6 @@ public class SetConstructionSiteAction : AgentAction
     site.Setup(buildingData, targetTile);
 
     targetTile.SetBuilding(site);
-    IsComplete = true;
+    return true;
   }
 }

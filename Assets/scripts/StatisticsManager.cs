@@ -232,6 +232,7 @@ public class StatisticsManager : MonoBehaviour
       case TaskName.SetConstructionSite:
       case TaskName.ChooseHomePosition:
       case TaskName.ChopWood:
+      case TaskName.SetHome:
         return "BuildHome";
 
       case TaskName.MoveToTile:
@@ -254,19 +255,6 @@ public class StatisticsManager : MonoBehaviour
     int inhabitedHouseCount = 0;
     int abandonedHouseCount = 0;
 
-    // Track which tiles have inhabitants
-    HashSet<Tile> occupiedTiles = new HashSet<Tile>();
-    if (population != null)
-    {
-      foreach (var agent in population.GetAgents())
-      {
-        if (agent.homeTile != null)
-        {
-          occupiedTiles.Add(agent.homeTile);
-        }
-      }
-    }
-
     foreach (var tile in allTiles)
     {
       if (tile.HasBuilding())
@@ -280,8 +268,7 @@ public class StatisticsManager : MonoBehaviour
         {
           houseCount++;
 
-          // Check if inhabited
-          if (occupiedTiles.Contains(tile))
+          if (building.Inhabitants.Count > 0)
             inhabitedHouseCount++;
           else
             abandonedHouseCount++;

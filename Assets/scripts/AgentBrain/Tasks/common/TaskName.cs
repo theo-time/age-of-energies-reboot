@@ -16,5 +16,6 @@ public enum TaskName
   ChooseHomePosition,
   SetConstructionSite,
   ConstructBuilding,
-  BuildHouse
+  BuildHouse,
+  SetHome
 }

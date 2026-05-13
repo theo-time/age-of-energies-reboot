@@ -11,6 +11,22 @@ public class Agent : MonoBehaviour
   public Tile targetTile;
   public Tile currentTile;
 
+  // Home building with automatic cleanup
+  private Building _homeBuilding;
+  public Building homeBuilding
+  {
+    get => _homeBuilding;
+    set
+    {
+      // Remove from previous building if exists
+      if (_homeBuilding != null && _homeBuilding != value)
+      {
+        _homeBuilding.RemoveInhabitant(this);
+      }
+      _homeBuilding = value;
+    }
+  }
+
   public ResourceContainer resources = new ResourceContainer();
   public GridEnvironment GridEnvironment;
 
@@ -239,6 +255,12 @@ public class Agent : MonoBehaviour
 
   void Die()
   {
+    // Remove from home building's inhabitants
+    if (homeBuilding != null)
+    {
+      homeBuilding.RemoveInhabitant(this);
+    }
+
     if (populationManager != null)
     {
       populationManager.RemoveAgent(this);
