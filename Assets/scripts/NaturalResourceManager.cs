@@ -112,8 +112,11 @@ public class NaturalResourceManager : MonoBehaviour
       tileBatches[i] = new List<Tile>();
     }
 
-    // Distribute tiles across batches
-    // Using round-robin to ensure even distribution
+    // Shuffle tiles randomly to avoid spatial clustering in batches
+    ShuffleTiles(allTiles);
+
+    // Distribute tiles across batches using round-robin after shuffling
+    // This ensures even distribution while maintaining randomness
     for (int i = 0; i < allTiles.Count; i++)
     {
       int batchIndex = i % batchCount;
@@ -124,7 +127,19 @@ public class NaturalResourceManager : MonoBehaviour
               $"(~{allTiles.Count / batchCount} tiles per batch). Replenishment interval: {replenishmentInterval} ticks.");
   }
 
-
+  /// <summary>
+  /// Fisher-Yates shuffle algorithm for randomizing tile order.
+  /// </summary>
+  private void ShuffleTiles(List<Tile> tiles)
+  {
+    for (int i = tiles.Count - 1; i > 0; i--)
+    {
+      int randomIndex = Random.Range(0, i + 1);
+      Tile temp = tiles[i];
+      tiles[i] = tiles[randomIndex];
+      tiles[randomIndex] = temp;
+    }
+  }
 
   /// <summary>
   /// Called every simulation tick. Determines which batch to process based on current tick.
