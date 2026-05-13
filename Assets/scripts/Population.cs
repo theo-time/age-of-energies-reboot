@@ -19,6 +19,9 @@ public class Population : MonoBehaviour
   {
     if (Instance != null) Destroy(gameObject);
     else Instance = this;
+
+    // Reset agent ID counter for each play session
+    agentId = 0;
   }
 
   void Start()

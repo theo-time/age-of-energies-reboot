@@ -15,7 +15,7 @@ public class Agent : MonoBehaviour
   public GridEnvironment GridEnvironment;
 
   // Grid position (simulation space - square grid)
-  private Vector2 gridPosition;
+  public Vector2 gridPosition;
   private Vector2 direction = new Vector2(0, 0);
   public Vector2 Direction => direction;
   private Population populationManager;
