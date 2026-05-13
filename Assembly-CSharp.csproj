@@ -72,6 +72,7 @@
     <Compile Include="Assets\scripts\CameraController.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\BuildHouseTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\MoveToTileTask.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\TaskType.cs" />
     <Compile Include="Assets\scripts\IsometricUtils.cs" />
     <Compile Include="Assets\scripts\AgentBrain\AgentBrain.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Needs\HungerNeed.cs" />

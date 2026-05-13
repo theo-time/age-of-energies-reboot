@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class SetConstructionSiteTask : Task
 {
-  public override string Name => "SetConstructionSite";
+  public override TaskName name => TaskName.SetConstructionSite;
 
   private BuildingData buildingData;
   private Tile targetTile => context.Get<Tile>("TargetTile");

@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public class ForageBerriesTask : Task
 {
-  public override string Name => "ForageBerries";
+  public override TaskName name => TaskName.ForageBerries;
 
   private const float HungerReductionPerBerry = 4f;
   private const int BerriesPerHarvest = 30;

@@ -7,7 +7,7 @@ public abstract class Task
   private long taskStartTick = 0;
   protected TaskContext context;
 
-  public abstract string Name { get; }
+  public abstract TaskName name { get; }
 
   public Task(Agent agent, TaskContext context = null)
   {
@@ -47,7 +47,7 @@ public abstract class Task
           long duration = TimeManager.Instance.totalTicks - taskStartTick;
           durationInfo = $" (duration: {duration} ticks)";
         }
-        agent.logger?.LogInfo($"task [{Name}] is complete{durationInfo}.");
+        agent.logger?.LogInfo($"task [{name}] is complete{durationInfo}.");
         completionLogged = true;
       }
     }

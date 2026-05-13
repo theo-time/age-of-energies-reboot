@@ -2,7 +2,7 @@
 using UnityEngine;
 public class MoveToHomePositionTask : Task
 {
-  public override string Name => "MoveToHomePosition";
+  public override TaskName name => TaskName.MoveToHomePosition;
 
   public MoveToHomePositionTask(Agent agent, TaskContext context = null) : base(agent, context)
   {

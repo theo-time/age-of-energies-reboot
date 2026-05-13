@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class ConstructBuildingTask : Task
 {
-  public override string Name => "ConstructBuilding";
+  public override TaskName name => TaskName.ConstructBuilding;
 
   private Tile targetTile;
   private bool isMoving = false;

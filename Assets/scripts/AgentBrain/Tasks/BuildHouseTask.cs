@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class BuildHouseTask : Task
 {
-  public override string Name => "BuildHouse";
+  public override TaskName name => TaskName.BuildHouse;
 
   private Queue<Task> subTasks = new Queue<Task>();
   private Task currentSubTask;
@@ -32,7 +32,7 @@ public class BuildHouseTask : Task
       if (currentSubTask != current)
       {
         currentSubTask = current;
-        agent.logger?.LogInfo($"starting subtask [{current.Name}].");
+        agent.logger?.LogInfo($"starting subtask [{current.name}].");
       }
 
       bool subtaskComplete = current.Execute();

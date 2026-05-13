@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public class MoveToTileTask : Task
 {
-  public override string Name => "MoveToTile";
+  public override TaskName name => TaskName.MoveToTile;
 
   private readonly string contextKey;
   private Tile targetTile;

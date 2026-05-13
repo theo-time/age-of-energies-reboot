@@ -2,7 +2,7 @@
 using UnityEngine;
 public class ChooseHomePositionTask : Task
 {
-  public override string Name => "ChooseHomePosition";
+  public override TaskName name => TaskName.ChooseHomePosition;
 
   public ChooseHomePositionTask(Agent agent, TaskContext context = null) : base(agent, context)
   {

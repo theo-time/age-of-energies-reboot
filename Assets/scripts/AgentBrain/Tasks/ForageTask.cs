@@ -3,7 +3,7 @@ using UnityEngine;
 // Stub task - replace Perform() with actual food-gathering logic when ready
 public class ForageTask : Task
 {
-  public override string Name => "Forage";
+  public override TaskName name => TaskName.Forage;
 
   public ForageTask(Agent agent, TaskContext context = null) : base(agent, context) { }
 

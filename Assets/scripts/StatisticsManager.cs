@@ -142,6 +142,7 @@ public class StatisticsManager : MonoBehaviour
       { "Idle", 0 },
       { "Berries", 0 },
       { "BuildHome", 0 },
+      { "Moving", 0 },
       { "Exploration", 0 },
       { "Other", 0 }
     };
@@ -211,19 +212,35 @@ public class StatisticsManager : MonoBehaviour
     if (currentTask == null)
       return "Idle";
 
-    // Map task names to statistics categories
-    string taskName = currentTask.Name;
+    // Map task type to statistics categories
+    return GetTaskCategory(currentTask.name);
+  }
 
-    // Map specific task names to our statistics categories
-    if (taskName.Contains("Forage") || taskName.Contains("Berries"))
-      return "Berries";
+  /// <summary>
+  /// Maps a TaskName to a statistics category for grouping
+  /// </summary>
+  private string GetTaskCategory(TaskName taskName)
+  {
+    switch (taskName)
+    {
+      case TaskName.Forage:
+      case TaskName.ForageBerries:
+        return "Berries";
 
-    if (taskName.Contains("Build") || taskName.Contains("Construct") || taskName.Contains("Home"))
-      return "BuildHome";
+      case TaskName.BuildHouse:
+      case TaskName.ConstructBuilding:
+      case TaskName.SetConstructionSite:
+      case TaskName.ChooseHomePosition:
+      case TaskName.ChopWood:
+        return "BuildHome";
 
-    // If exploring, it's already counted separately
-    // Return "Other" for tasks that don't fit our categories
-    return "Other";
+      case TaskName.MoveToTile:
+      case TaskName.MoveToHomePosition:
+        return "Moving";
+
+      default:
+        return "Other";
+    }
   }
 
   private BuildingStatistics CollectBuildingStatistics()
@@ -394,6 +411,8 @@ public class StatisticsManager : MonoBehaviour
       "Agents_Task_Berries_Percent",
       "Agents_Task_BuildHome_Count",
       "Agents_Task_BuildHome_Percent",
+      "Agents_Task_Moving_Count",
+      "Agents_Task_Moving_Percent",
       "Agents_Task_Exploration_Count",
       "Agents_Task_Exploration_Percent",
       "Agents_Task_Other_Count",
@@ -442,6 +461,8 @@ public class StatisticsManager : MonoBehaviour
       row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Berries", 0f).ToString("F2"));
       row.Add(snapshot.agents.taskCounts.GetValueOrDefault("BuildHome", 0).ToString());
       row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("BuildHome", 0f).ToString("F2"));
+      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Moving", 0).ToString());
+      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Moving", 0f).ToString("F2"));
       row.Add(snapshot.agents.exploringCount.ToString());
       row.Add(snapshot.agents.exploringPercentage.ToString("F2"));
       row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Other", 0).ToString());

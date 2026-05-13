@@ -112,13 +112,13 @@ public class AgentBrain
         Task newTask = strategy.GetRootTask(agent);
         activeTasks[unsatisfiedNeed.Name] = newTask;
         currentTask = newTask;
-        logger?.LogInfo($"sets task [{newTask.Name}] to fulfil [{unsatisfiedNeed.Name}].");
+        logger?.LogInfo($"sets task [{newTask.name}] to fulfil [{unsatisfiedNeed.Name}].");
       }
       else
       {
         // Resume existing task
         currentTask = existingTask;
-        logger?.LogInfo($"resuming task [{existingTask.Name}] for need [{unsatisfiedNeed.Name}].");
+        logger?.LogInfo($"resuming task [{existingTask.name}] for need [{unsatisfiedNeed.Name}].");
       }
 
     }
@@ -138,7 +138,7 @@ public class AgentBrain
   private void LogAgentState()
   {
     string needName = currentNeed != null ? currentNeed.Name : "none";
-    string taskName = currentTask != null ? currentTask.Name : "none";
+    string taskName = currentTask != null ? currentTask.name.ToString() : "none";
     string explorationStatus = "idle";
     if (exploringSinceTick.HasValue)
     {
