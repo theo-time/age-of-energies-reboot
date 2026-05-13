@@ -47,14 +47,14 @@ public class ForageBerriesTask : Task
     }
 
     // Priority 3: If target tile has berries, move toward it
-    if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > 0)
+    if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > (minimumBerriesLeftOnTile + BerriesPerHarvest))
     {
       agent.moveTowardsTile(agent.targetTile);
-      // agent.logger?.LogInfo($"Moving towards target tile with berries.");
+      // agent.logger?.LogInfo($"Moving towards target tile {agent.targetTile.name} with {agent.targetTile.GetResourceAmount(ResourceType.Berries)} berries..");
       return;
     }
 
-
+    // agent.logger?.LogInfo($"No berries on target tile {agent.targetTile?.name}. Searching for nearby berries.");
     // Priority 4: Find a new tile with berries
     agent.Brain.FindResource(ResourceType.Berries);
   }
