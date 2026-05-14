@@ -18,29 +18,29 @@ MonoBehaviour:
     hungerIncreasePerTick: 0.05
     startingHunger: 10
     reproductionProbability: 0.0001
-    reproductionHungerThreshold: 60
+    reproductionHungerThreshold: 30
     brainTickRate: 5
     naturalDeathAge: 1000000
-    hungerThreshold: 30
+    hungerThreshold: 80
     maxHunger: 100
     enableDie: 1
     enableReproduce: 1
   population:
     startingSize: 10
     spawnAreaMin: {x: 0, y: 0}
-    spawnAreaMax: {x: 10, y: 10}
+    spawnAreaMax: {x: 9, y: 9}
   environment:
-    gridWidth: 30
-    gridHeight: 30
+    gridWidth: 100
+    gridHeight: 100
     tileSize: 1
     perlinScale: 0.1
     perlinNoiseOffsetRange: 100
     woodThreshold: 0.5
-    woodAmount: 0
+    woodAmount: 50
     berriesThreshold: 0.5
     berriesAmount: 100
     resourceVisualThreshold: 1
-    replenishmentTickInterval: 4000
+    replenishmentTickInterval: 6000
     replenishmentBatchCount: 10
   debug:
     enableAgentConsoleLogs: 0

@@ -17,5 +17,5 @@ MonoBehaviour:
   constructionSitePrefab: {fileID: 1715040596204921734, guid: d3256c2977b9276419504273f9aebbd6, type: 3}
   constructionCost:
   - resourceName: Wood
-    amount: 100
-  HousingCapacity: 3
+    amount: 500
+  HousingCapacity: 2

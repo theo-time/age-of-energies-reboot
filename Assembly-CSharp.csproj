@@ -62,6 +62,7 @@
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ChopWoodTask.cs" />
     <Compile Include="Assets\scripts\TimeManager.cs" />
     <Compile Include="Assets\scripts\Buildings\ConstructionSite.cs" />
+    <Compile Include="Assets\scripts\AgentBrain\Tasks\ClaimAbandonedHomeTask.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\common\TaskContext.cs" />
     <Compile Include="Assets\scripts\TileSelectionManager.cs" />
     <Compile Include="Assets\scripts\AgentBrain\Tasks\ChooseHomePositionTask.cs" />

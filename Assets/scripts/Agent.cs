@@ -11,6 +11,8 @@ public class Agent : MonoBehaviour
   public Tile targetTile;
   public Tile currentTile;
 
+  private Animator animator;
+
   // Home building with automatic cleanup
   private Building _homeBuilding;
   public Building homeBuilding
@@ -34,6 +36,9 @@ public class Agent : MonoBehaviour
 
   // Grid position (simulation space - square grid)
   public Vector2 gridPosition;
+
+  public bool IsMoving { get; private set; } = false;
+
   private Vector2 direction = new Vector2(0, 0);
   public Vector2 Direction => direction;
   private Population populationManager;
@@ -89,12 +94,17 @@ public class Agent : MonoBehaviour
     if (spriteRenderer == null)
       Debug.LogError($"SpriteRenderer not found for agent {name}");
 
+    // Get Animator on child object Sprite
+    animator = cachedTransform.GetChild(0).GetComponent<Animator>();
+    if (animator == null)
+      Debug.LogError($"Animator not found for agent {name}");
+
     UpdateCurrentTile();
   }
 
   void Start()
   {
-    // Initialize is already called in SpawnAgent, nothing needed here
+
   }
 
   void Update()
@@ -144,22 +154,21 @@ public class Agent : MonoBehaviour
   {
     // Movement logic in grid space (square grid simulation)
     Vector2 previousGridPosition = gridPosition;
-    if (direction.sqrMagnitude > 0.000001f)
-    {
-      gridPosition += direction * config.agent.moveSpeed;
-
-      // Clamp grid position to grid bounds
-      Vector2 clampedGridPosition = gridPosition;
-      clampedGridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
-      clampedGridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
-      if (clampedGridPosition != gridPosition)
-        brain.OnHitBoundary();
-      gridPosition = clampedGridPosition;
-    }
-
-    // Skip transform/tile/sorting work if the agent did not actually move this tick.
-    if ((gridPosition - previousGridPosition).sqrMagnitude <= 0.000001f)
+    if (!IsMoving)
       return;
+
+    gridPosition += direction * config.agent.moveSpeed;
+
+    // Clamp grid position to grid bounds
+    Vector2 clampedGridPosition = gridPosition;
+    clampedGridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
+    clampedGridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
+    if (clampedGridPosition != gridPosition)
+      brain.OnHitBoundary();
+    gridPosition = clampedGridPosition;
+
+    if ((gridPosition - previousGridPosition).sqrMagnitude <= 0.000001f)
+      return; // No significant movement, skip position update
 
     // Project to isometric space for rendering
     Vector2 isoPos = IsometricUtils.GridToIso(gridPosition);
@@ -174,7 +183,6 @@ public class Agent : MonoBehaviour
     }
 
     UpdateCurrentTile();
-
   }
 
   public void UpdateCurrentTile()
@@ -231,18 +239,17 @@ public class Agent : MonoBehaviour
     // Use grid position for direction calculation, not isometric projected position
     Vector2 targetGridPosition = targetTile.GridPosition;
 
-    direction = (targetGridPosition - gridPosition).normalized; // Normalized direction vector
+    SetMovementDirection(targetGridPosition - gridPosition); // Normalized direction vector
+    SetIsMoving(true);
   }
 
   public void SetMovementDirection(Vector2 newDirection)
   {
-    if (newDirection.sqrMagnitude <= 0.000001f)
-    {
-      direction = Vector2.zero;
-      return;
-    }
-
     direction = newDirection.normalized;
+    Vector2 newIsoDirection = IsometricUtils.GridToIso(newDirection);
+
+    animator.SetFloat("MoveX", newIsoDirection.x);
+    animator.SetFloat("MoveY", newIsoDirection.y);
   }
 
   void CheckDeath()
@@ -274,8 +281,8 @@ public class Agent : MonoBehaviour
 
   public void stopMoving()
   {
+    SetIsMoving(false);
     clearTargetTile();
-    direction = Vector2.zero; // Stop movement
   }
 
   public void setTargetTile(Tile tile)
@@ -318,6 +325,12 @@ public class Agent : MonoBehaviour
   public float GetBuildingSpeed()
   {
     return config.agent.buildingSpeed;
+  }
+
+  private void SetIsMoving(bool moving)
+  {
+    IsMoving = moving;
+    animator.SetBool("isRunning", IsMoving);
   }
 
 }
