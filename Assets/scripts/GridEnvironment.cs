@@ -108,6 +108,7 @@ public class GridEnvironment : MonoBehaviour
     if (noise > threshold)
     {
       tile.AddResource(resourceType, amount);
+      tile.SetCanGrowResource(resourceType, true);
     }
   }
 
@@ -216,6 +217,46 @@ public class GridEnvironment : MonoBehaviour
     }
 
     return allTiles;
+  }
+
+  /// <summary>
+  /// Finds an abandoned building (completed, with housing capacity but no inhabitants) within range of the agent.
+  /// </summary>
+  /// <param name="centerTile">The tile around which to search for an abandoned home</param>
+  /// <param name="maxRange">Maximum distance in tiles to search</param>
+  /// <returns>An abandoned building, or null if none found</returns>
+  public Building FetchAbandonedHomeInRange(Tile centerTile, int maxRange = 10)
+  {
+    if (centerTile == null) return null;
+
+    Vector2Int agentGridPos = centerTile.GridPosition;
+    List<Tile> nearbyTiles = GetNeighboringTiles(centerTile, maxRange);
+
+    Building closestAbandoned = null;
+    float closestDistance = float.MaxValue;
+
+    foreach (Tile tile in nearbyTiles)
+    {
+      if (tile.HasBuilding())
+      {
+        Building building = tile.GetBuilding();
+
+        // Check if building is abandoned (completed, has housing capacity, but no inhabitants)
+        if (!(building is ConstructionSite) &&
+            building.RemainingHousingCapacity > 0)
+        {
+          // Calculate distance
+          float distance = Vector2Int.Distance(agentGridPos, tile.GridPosition);
+          if (distance < closestDistance)
+          {
+            closestDistance = distance;
+            closestAbandoned = building;
+          }
+        }
+      }
+    }
+
+    return closestAbandoned;
   }
 
 }

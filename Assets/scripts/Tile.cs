@@ -1,9 +1,13 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Tile : MonoBehaviour
 {
   public Vector2Int GridPosition { get; private set; }
   private ResourceContainer Resources { get; set; } = new ResourceContainer();
+
+  private Dictionary<string, bool> canGrowResource = new Dictionary<string, bool>();
+
   private bool isTarget { get; set; }
   private bool isHovered { get; set; }
 
@@ -97,6 +101,9 @@ public class Tile : MonoBehaviour
       treeParent.GetChild(randomIndex).gameObject.SetActive(true);
       woodAssetRenderer = treeParent.GetChild(randomIndex).GetComponent<SpriteRenderer>();
     }
+
+    canGrowResource[ResourceType.Wood] = false;
+    canGrowResource[ResourceType.Berries] = false;
 
     // Set sorting order for isometric rendering (must be called after renderers are initialized)
     UpdateSortingOrder();
@@ -337,6 +344,24 @@ public class Tile : MonoBehaviour
     else
     {
       Debug.LogError($"No Building found for Tile {name}");
+    }
+  }
+
+  public void SetCanGrowResource(string resourceType, bool canGrow)
+  {
+    canGrowResource[resourceType] = canGrow;
+  }
+
+  public bool GetCanGrowResource(string resourceType)
+  {
+    if (canGrowResource.TryGetValue(resourceType, out bool canGrow))
+    {
+      return canGrow;
+    }
+    else
+    {
+      Debug.LogWarning($"CanGrowResource not found for resource type {resourceType} on tile {name}");
+      return false;
     }
   }
 }

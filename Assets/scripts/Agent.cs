@@ -27,6 +27,8 @@ public class Agent : MonoBehaviour
     }
   }
 
+  public bool HasHome() => _homeBuilding != null;
+
   public ResourceContainer resources = new ResourceContainer();
   public GridEnvironment GridEnvironment;
 

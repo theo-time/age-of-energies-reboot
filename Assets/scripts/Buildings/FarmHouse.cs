@@ -10,7 +10,5 @@ public class FarmHouse : Building
   public override void Initialize(Tile tile)
   {
     base.Initialize(tile);
-    HousingCapacity = 1;
-    // Ajoutez ici logique spécifique à la ferme (production, habitants, etc.)
   }
 }

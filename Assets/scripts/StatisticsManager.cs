@@ -233,6 +233,7 @@ public class StatisticsManager : MonoBehaviour
       case TaskName.ChooseHomePosition:
       case TaskName.ChopWood:
       case TaskName.SetHome:
+      case TaskName.ClaimAbandonedHome:
         return "BuildHome";
 
       case TaskName.MoveToTile:

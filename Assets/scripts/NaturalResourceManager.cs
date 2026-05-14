@@ -184,6 +184,9 @@ public class NaturalResourceManager : MonoBehaviour
   /// </summary>
   private void TryReplenishResource(Tile tile, string resourceType)
   {
+    // Skip if cannot grow this resource type on this tile
+    if (!tile.GetCanGrowResource(resourceType))
+      return;
     // Get current resource amount
     int currentAmount = tile.GetResourceAmount(resourceType);
     int maxAmount = resourceMaxAmounts[resourceType];

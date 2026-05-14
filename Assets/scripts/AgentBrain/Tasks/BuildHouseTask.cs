@@ -15,6 +15,10 @@ public class BuildHouseTask : Task
   {
     context.Set("buildingData", buildingData);
 
+    // Try to claim an abandoned home first
+    subTasks.Enqueue(new ClaimAbandonedHomeTask(agent, context));
+
+    // If no abandoned home found, build a new one
     subTasks.Enqueue(new ChooseHomePositionTask(agent, context));
     subTasks.Enqueue(new MoveToHomePositionTask(agent, context));
     subTasks.Enqueue(new ChopWoodTask(agent, context));
@@ -41,6 +45,13 @@ public class BuildHouseTask : Task
       if (subtaskComplete)
       {
         subTasks.Dequeue();
+
+        // If agent now has a home (claimed abandoned or built new), skip remaining subtasks
+        if (agent.HasHome())
+        {
+          subTasks.Clear();
+          agent.logger?.LogInfo("Home acquired, completing BuildHouseTask");
+        }
       }
     }
   }

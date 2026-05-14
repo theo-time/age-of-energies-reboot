@@ -17,5 +17,6 @@ public enum TaskName
   SetConstructionSite,
   ConstructBuilding,
   BuildHouse,
-  SetHome
+  SetHome,
+  ClaimAbandonedHome
 }

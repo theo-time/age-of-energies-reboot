@@ -6,6 +6,8 @@ public class ChopWoodTask : Task
 {
   public override TaskName name => TaskName.ChopWood;
 
+  private int targetWoodAmount = Resources.Load<BuildingData>("Buildings/FarmHouse").GetCostDictionary()[ResourceType.Wood];
+
   public ChopWoodTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
     // Optionally, you can initialize or log something here
@@ -42,6 +44,6 @@ public class ChopWoodTask : Task
 
   protected override bool CheckIfComplete()
   {
-    return agent.resources.GetAmount(ResourceType.Wood) >= 100; // Check if the agent has enough wood
+    return agent.resources.GetAmount(ResourceType.Wood) >= targetWoodAmount; // Check if the agent has enough wood
   }
 }
