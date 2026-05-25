@@ -190,7 +190,7 @@ public class Agent : MonoBehaviour
     // If inside a building, get out of the building first 
     if (isResting || isInHome)
     {
-      Debug.LogError("Agent movement blocked because inside a building.");
+      Debug.LogError($"Agent {name} movement blocked because inside a building.");
       return;
     }
 
@@ -395,6 +395,16 @@ public class Agent : MonoBehaviour
   public void SetIsMoving(bool moving)
   {
     IsMoving = moving;
+    // Awake if resting 
+    if (isResting && moving)
+    {
+      RestAction.StopResting(this);
+    }
+    // Get out of building if moving while inside
+    if (isInHome && moving)
+    {
+      ExitBuildingAction.Execute(this, homeBuilding);
+    }
     animator.SetBool("isRunning", IsMoving);
   }
 

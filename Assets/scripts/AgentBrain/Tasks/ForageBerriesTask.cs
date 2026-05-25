@@ -8,10 +8,13 @@ public class ForageBerriesTask : Task
 {
   public override TaskName name => TaskName.ForageBerries;
 
-  private const float HungerReductionPerBerry = 4f;
-  private const int BerriesPerHarvest = 50;
+  private const float HungerReductionPerBerry = 1f;
+  private const int maxBerriesPerHarvest = 50;
 
   private const int minimumBerriesLeftOnTile = 5; // Minimum berries to leave on tile after harvesting
+
+  // Do not go toward a tile if there is not enough berries to harvest (considering minimum left on tile and hunger reduction)
+  private const int minimumBerriesPerHarvest = minimumBerriesLeftOnTile + 10; // Minimum berries required on a tile to consider harvesting from it
 
   public ForageBerriesTask(Agent agent, TaskContext context = null, Need fulfilledNeed = null) : base(agent, context, fulfilledNeed)
   {
@@ -33,9 +36,9 @@ public class ForageBerriesTask : Task
     }
 
     // Priority 2: If current tile has berries, collect them
-    if (agent.currentTile.GetResourceAmount(ResourceType.Berries) > (minimumBerriesLeftOnTile + BerriesPerHarvest))
+    if (agent.currentTile.GetResourceAmount(ResourceType.Berries) > minimumBerriesPerHarvest)
     {
-      int numberBerriesHarvested = Mathf.Min(BerriesPerHarvest, agent.currentTile.GetResourceAmount(ResourceType.Berries) - minimumBerriesLeftOnTile);
+      int numberBerriesHarvested = Mathf.Min(maxBerriesPerHarvest, agent.currentTile.GetResourceAmount(ResourceType.Berries) - minimumBerriesLeftOnTile);
       if (numberBerriesHarvested > 0)
       {
         agent.resources.Add(ResourceType.Berries, numberBerriesHarvested);
@@ -47,7 +50,7 @@ public class ForageBerriesTask : Task
     }
 
     // Priority 3: If target tile has berries, move toward it
-    if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > (minimumBerriesLeftOnTile + BerriesPerHarvest))
+    if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > minimumBerriesPerHarvest)
     {
       agent.moveTowardsTile(agent.targetTile);
       agent.logger?.LogInfo($"Moving towards target tile {agent.targetTile.name} with {agent.targetTile.GetResourceAmount(ResourceType.Berries)} berries..");
@@ -56,7 +59,7 @@ public class ForageBerriesTask : Task
 
     agent.logger?.LogInfo($"No berries on target tile {agent.targetTile?.name}. Searching for nearby berries.");
     // Priority 4: Find a new tile with berries
-    agent.Brain.FindResource(ResourceType.Berries, minimumBerriesLeftOnTile + BerriesPerHarvest);
+    agent.Brain.FindResource(ResourceType.Berries, minimumBerriesPerHarvest);
   }
 
   protected override bool CheckIfComplete()

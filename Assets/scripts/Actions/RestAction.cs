@@ -52,6 +52,7 @@ public static class RestAction
     {
       agent.isResting = false;
     }
+    agent.logger?.LogInfo($"Stopped resting. Current energy: {agent.energy:F2}");
   }
 
   /// <summary>

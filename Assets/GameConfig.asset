@@ -15,18 +15,24 @@ MonoBehaviour:
   agent:
     moveSpeed: 0.02
     buildingSpeed: 0.005
-    hungerIncreasePerTick: 0.05
+    hungerIncreasePerTick: 0.005
     startingHunger: 10
-    reproductionProbability: 0.0001
+    energyDecreasePerTick: 0.005
+    startingEnergy: 80
+    reproductionProbability: 0.00001
     reproductionHungerThreshold: 30
     brainTickRate: 5
     naturalDeathAge: 1000000
-    hungerThreshold: 80
+    hungerThreshold: 30
     maxHunger: 100
+    energyThreshold: 30
+    maxEnergy: 100
+    energyRestorePerTickOutside: 0.2
+    energyRestorePerTickInHome: 0.8
     enableDie: 1
     enableReproduce: 1
   population:
-    startingSize: 10
+    startingSize: 2
     spawnAreaMin: {x: 0, y: 0}
     spawnAreaMax: {x: 9, y: 9}
   environment:

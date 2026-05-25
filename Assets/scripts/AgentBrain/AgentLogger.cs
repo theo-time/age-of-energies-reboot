@@ -206,7 +206,7 @@ public class AgentLogger
     string explorationStatus = "idle";
     if (exploringSinceTick.HasValue)
     {
-      int explorationDuration = agent.age - exploringSinceTick.Value;
+      int explorationDuration = agent.Brain.brainTick - exploringSinceTick.Value;
       bool isDirectionLocked = explorationDuration < explorationDirectionLockTicks;
       explorationStatus = isDirectionLocked
         ? $"LOCKED ({explorationDuration}/{explorationDirectionLockTicks}t)"
@@ -219,13 +219,14 @@ public class AgentLogger
     string homeStatus = agent.isInHome ? "🏠" : "";
     string restingStatus = agent.isResting ? "💤" : "";
 
+    string brainTick = $"Tick={agent.Brain.brainTick}";
     string stats = $"H:{agent.hunger:F0}{hungerStatus} E:{agent.energy:F0}{energyStatus}{homeStatus}{restingStatus}";
     string needTask = $"Need={needName,-8} Task={taskName}";
     string position = $"Pos=({agent.gridPosition.x:F0},{agent.gridPosition.y:F0})";
     string exploration = explorationStatus != "idle" ? $"Exploring:{explorationStatus}" : "";
 
     // Build compact log line
-    string logLine = $"[STATE] {stats} | {needTask} | {position}";
+    string logLine = $"[STATE] {brainTick} | {stats} | {needTask} | {position}";
     if (exploration != "")
       logLine += $" | {exploration}";
 

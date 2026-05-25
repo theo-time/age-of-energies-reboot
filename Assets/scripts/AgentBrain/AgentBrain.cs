@@ -5,6 +5,9 @@ using UnityEngine;
 public class AgentBrain
 {
   private const int ExplorationDirectionLockTicks = 800;
+  private const int explorationCheckEachTick = 60;
+
+  public int brainTick { get; private set; } = 0;
 
   private readonly Agent agent;
   private readonly AgentLogger logger;
@@ -24,6 +27,7 @@ public class AgentBrain
   private Task currentTask;
 
   public int? exploringSinceTick { get; private set; }
+  public int? explorationLastCheckedTick { get; private set; }
   public Task CurrentTask => currentTask;
   public Need CurrentNeed => currentNeed;
 
@@ -55,6 +59,7 @@ public class AgentBrain
 
   public void Tick()
   {
+    brainTick++;
     if (config?.debug.enableAgentStateLogs ?? true)
     {
       logger?.LogStateIfChanged(agent, currentNeed, currentTask, exploringSinceTick, ExplorationDirectionLockTicks);
@@ -68,7 +73,9 @@ public class AgentBrain
       if (taskComplete)
       {
         logger?.LogInfo($"Task [{currentTask.name}] complete.");
-        activeTasks[currentTask.fulfilledNeed.Name] = null;
+        // Only clear from activeTasks if it was resumable
+        if (currentTask.isResumable)
+          activeTasks[currentTask.fulfilledNeed.Name] = null;
         currentTask = null;
         currentNeed = null;
         agent.stopMoving();
@@ -95,8 +102,9 @@ public class AgentBrain
   {
     Task taskToStart = null;
     exploringSinceTick = null; // Reset exploration state
+    explorationLastCheckedTick = null;
 
-    // Check if we have an active task for this need that we can resume
+    // Check if we have a resumable task for this need
     if (activeTasks.TryGetValue(need.Name, out Task existingTask) && existingTask != null)
     {
       logger?.LogInfo($"Resuming existing task [{existingTask.name}] for need [{need.Name}].");
@@ -109,7 +117,9 @@ public class AgentBrain
       {
         taskToStart = strategy.GetRootTask(agent, need);
         logger?.LogInfo($"Starting new task [{taskToStart.name}] for need [{need.Name}] using strategy [{strategy.GetType().Name}].");
-        activeTasks[need.Name] = taskToStart;
+        // Only track if resumable
+        if (taskToStart.isResumable)
+          activeTasks[need.Name] = taskToStart;
       }
       else
       {
@@ -139,12 +149,13 @@ public class AgentBrain
     return null;
   }
 
-  public Tile FindResource(string resourceName)
+  public Tile FindResource(string resourceName, int minAmount = 1)
   {
 
-    // If in explorationMode, only search each 60 ticks to avoid excessive pathfinding while wandering
-    if (exploringSinceTick.HasValue && (agent.age - exploringSinceTick.Value) % 60 != 0)
+    // If in explorationMode, only search every N ticks to avoid excessive pathfinding while wandering
+    if (explorationLastCheckedTick.HasValue && (agent.age - explorationLastCheckedTick.Value) <= explorationCheckEachTick)
     {
+      // agent.logger?.LogInfo($"Currently exploring. Skipping resource search for {resourceName} this tick {explorationLastCheckedTick}/{agent.age}.");
       // Ensure agent keeps moving during exploration (in case stopMoving was called elsewhere)
       agent.SetIsMoving(true);
       return null;
@@ -156,12 +167,14 @@ public class AgentBrain
       return null;
     }
 
+    logger?.LogInfo($"Searching for nearby tiles with at least {minAmount} {resourceName}. last checked at tick {explorationLastCheckedTick}, now tick {agent.age}.");
+    explorationLastCheckedTick = agent.age;
     List<Tile> neighboringTiles = GridEnvironment.Instance.GetNeighboringTiles(agent.currentTile, 4);
     List<Tile> tilesWithResource = new List<Tile>();
 
     foreach (Tile tile in neighboringTiles)
     {
-      if (tile.GetResourceAmount(resourceName) > 0)
+      if (tile.GetResourceAmount(resourceName) > minAmount)
       {
         tilesWithResource.Add(tile);
       }
@@ -169,14 +182,17 @@ public class AgentBrain
 
     if (tilesWithResource.Count == 0)
     {
+
+      logger?.LogInfo($"No nearby tiles with resource {resourceName} found. Exploring randomly.");
       if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
       {
         // Keep moving in current direction
         agent.SetIsMoving(true);
         return null;
       }
+      if (exploringSinceTick.HasValue)
+        logger?.LogInfo($"Changing exploration direction for resource {resourceName} after {(agent.age - exploringSinceTick.Value).ToString()} ticks of exploration.");
 
-      logger?.LogInfo($"No nearby tiles with resource {resourceName} found. Exploring randomly.");
       if (exploringSinceTick.HasValue)
         agent.SetMovementDirection(GetRandomExplorationDirectionInCone(agent.Direction));
       else
@@ -187,9 +203,10 @@ public class AgentBrain
     }
 
     Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
-    // agent.logger?.LogInfo($"Resetting target tile to {chosenTile.name} with {chosenTile.GetResourceAmount(resourceName)} {resourceName} on it.");
+    agent.logger?.LogInfo($"Resetting target tile to {chosenTile.name} with {chosenTile.GetResourceAmount(resourceName)} {resourceName} on it.");
     agent.setTargetTile(chosenTile);
     exploringSinceTick = null;
+    explorationLastCheckedTick = null;
     return chosenTile;
   }
 
@@ -218,11 +235,10 @@ public class AgentBrain
     if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
     {
       agent.SetMovementDirection(GetRandomExplorationDirection());
-      exploringSinceTick = agent.age;
     }
     else
     {
-      Debug.LogWarning($"Agent has hit a boundary outside of exploration mode");
+      Debug.LogWarning($"Agent has hit a boundary outside of exploration mode at tick {agent.age}");
     }
   }
 }
