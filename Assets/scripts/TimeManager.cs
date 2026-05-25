@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 
 [DefaultExecutionOrder(0)]
 public class TimeManager : MonoBehaviour
@@ -53,12 +54,27 @@ public class TimeManager : MonoBehaviour
   private int fpsSampleFrames;
   private int tpsSampleTicks;
 
+  private List<Agent> agents;
+
   void Awake()
   {
     if (Instance != null) Destroy(gameObject);
     else Instance = this;
 
     ApplyRenderCap();
+  }
+
+  void Start()
+  {
+    // Initialize agents after all Awake() calls have completed
+    if (Population.Instance != null)
+    {
+      agents = Population.Instance.GetAgents();
+    }
+    else
+    {
+      Debug.LogError("TimeManager: Population.Instance is null in Start(). Make sure Population MonoBehaviour exists in scene.");
+    }
   }
 
   void OnValidate()
@@ -91,6 +107,12 @@ public class TimeManager : MonoBehaviour
 
   void Update()
   {
+    // Safety check: don't run simulation if agents list not initialized yet
+    if (agents == null)
+    {
+      return;
+    }
+
     double updateStartTime = Time.realtimeSinceStartupAsDouble;
     float delta = Time.unscaledDeltaTime;
 
@@ -143,21 +165,12 @@ public class TimeManager : MonoBehaviour
     currentDay = (int)(totalTicks / ticksPerDay);
     dayProgress01 = (totalTicks % ticksPerDay) / (float)ticksPerDay;
 
-    if (Population.Instance != null)
+    for (int i = 0; i < agents.Count; i++)
     {
-      var agents = Population.Instance.GetAgents();
-      for (int i = agents.Count - 1; i >= 0; i--)
-      {
-        Agent agent = agents[i];
-        if (agent != null)
-        {
-          agent.SimTick();
-        }
-      }
+      agents[i].SimTick();
     }
 
     OnSimulationTick?.Invoke(totalTicks);
-
   }
 
   void OnGUI()

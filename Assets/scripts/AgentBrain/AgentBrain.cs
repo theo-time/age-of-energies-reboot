@@ -161,7 +161,8 @@ public class AgentBrain
       return null;
     }
 
-    if (agent.currentTile == null)
+    // Fast null check: cast to object to bypass Unity's operator overload
+    if ((object)agent.currentTile == null)
     {
       logger?.LogWarning($"cannot search resource [{resourceName}] because currentTile is null.");
       return null;
