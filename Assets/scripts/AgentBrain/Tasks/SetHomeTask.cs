@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Task to set the agent as an inhabitant of a completed building.
-/// Used after construction is complete.
+/// Task to set the agent as an inhabitant of a completed residential building.
+/// Used after construction is complete. For residential buildings (HousingCapacity > 0),
+/// this usually acts as a fallback since ConstructBuildingTask claims immediately.
 /// </summary>
 public class SetHomeTask : Task
 {
@@ -16,8 +17,12 @@ public class SetHomeTask : Task
 
   protected override void Perform()
   {
+    // Check if already complete (may have been set by ConstructBuildingTask)
     if (CheckIfComplete())
+    {
+      agent.logger?.LogInfo($"Home already set (claimed during construction). Skipping SetHomeTask.");
       return;
+    }
 
     // Get the building from context (set by ConstructBuildingTask)
     targetBuilding = context?.Get<Building>("CompletedBuilding");
@@ -28,7 +33,7 @@ public class SetHomeTask : Task
       return;
     }
 
-    // Execute the action
+    // Execute the action (fallback if not already set)
     bool success = SetHomeAction.Execute(agent, targetBuilding);
 
     if (success)

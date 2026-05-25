@@ -63,10 +63,25 @@ public class ConstructBuildingTask : Task
 
     bool isComplete = currentBuilding.GetBuildingData() == targetBuildingData;
 
-    // Store the completed building in context for use by subsequent tasks
     if (isComplete)
     {
+      // Store the completed building in context for use by subsequent tasks
       context.Set("CompletedBuilding", currentBuilding);
+
+      // CRITICAL: For residential buildings (HousingCapacity > 0), immediately claim to prevent race condition
+      // For non-residential buildings (farms, workshops, etc.), skip auto-claiming
+      if (currentBuilding.HousingCapacity > 0)
+      {
+        bool claimed = SetHomeAction.Execute(agent, currentBuilding);
+        if (claimed)
+        {
+          agent.logger?.LogInfo($"Immediately claimed newly constructed home at {currentBuilding.Tile.GridPosition}");
+        }
+        else
+        {
+          Debug.LogWarning($"Failed to immediately claim constructed home for agent {agent.name}. Another agent may have stolen it!");
+        }
+      }
     }
 
     return isComplete;
