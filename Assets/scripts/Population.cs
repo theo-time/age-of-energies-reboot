@@ -7,7 +7,7 @@ public class Population : MonoBehaviour
   public static Population Instance { get; private set; }
 
   [SerializeField] private GameConfig config;
-  public GameObject agentPrefab;
+  [SerializeField] private GameObject agentPrefab;
   public int populationSize = 0;
   public int deadAgents = 0;
   public Dictionary<string, int> causesOfDeathCount = new Dictionary<string, int>();
@@ -26,6 +26,16 @@ public class Population : MonoBehaviour
 
     // Initialize causes of death dictionary
     causesOfDeathCount.Clear();
+
+    // Load agent prefab from Resources if not assigned in Inspector
+    if (agentPrefab == null)
+    {
+      agentPrefab = Resources.Load<GameObject>("Prefabs/Blob");
+      if (agentPrefab == null)
+      {
+        Debug.LogError("Failed to load agent prefab from Resources/Prefabs/Blob. Make sure Blob.prefab exists in Assets/Resources/Prefabs/");
+      }
+    }
   }
 
   void Start()
