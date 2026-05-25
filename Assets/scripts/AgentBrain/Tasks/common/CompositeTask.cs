@@ -32,6 +32,9 @@ public abstract class CompositeTask : Task
 
       if (subtaskComplete)
       {
+        // Always stop moving when a subtask completes, to prevent unintended movement if the next subtask doesn't involve movement
+        if (agent.IsMoving)
+          agent.stopMoving();
         // agent.logger?.LogInfo($"subtask [{current.name}] completed.");
         subTasks.Dequeue();
         if (subTasks.Count > 0)

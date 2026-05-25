@@ -175,28 +175,20 @@ public class GridEnvironment : MonoBehaviour
     return neighbors;
   }
 
-
-  public List<Tile> GetAvailableTilesForHome(Agent agent)
+  // Find buildable tiles for home in a radius around the agents
+  public Tile GetAvailableTileForHome(Agent agent)
   {
-    List<Tile> available = new List<Tile>();
+    List<Tile> available = GetNeighboringTiles(agent.currentTile, 5);
 
-    int width = tileMap.GetLength(0);
-    int height = tileMap.GetLength(1);
-
-    for (int i = 0; i < width; i++)
+    for (int i = 0; i < available.Count; i++)
     {
-      for (int j = 0; j < height; j++)
-      {
-        Tile tile = tileMap[i, j];
-        if (tile != null && !tile.IsTarget && BuildingPlacementService.IsBuildableTile(tile))
-        {
-          available.Add(tile);
-        }
-      }
+      Tile tile = available[i];
+      if (BuildingPlacementService.IsBuildableTile(tile)) // !tile.IsTarget &&
+        return tile;
     }
-
-    return available;
+    return null;
   }
+
 
   public List<Tile> GetAllTiles()
   {

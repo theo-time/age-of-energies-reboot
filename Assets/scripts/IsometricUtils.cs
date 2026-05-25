@@ -35,6 +35,18 @@ public static class IsometricUtils
   }
 
   /// <summary>
+  /// Convert grid direction vector to isometric direction vector.
+  /// Use this for animation: convert movement direction for sprite facing.
+  /// Does NOT include origin offset (only rotates the vector).
+  /// </summary>
+  public static Vector2 GridDirToIsoDir(Vector2 gridDir)
+  {
+    float isoX = (gridDir.x - gridDir.y) * halfTileWidth;
+    float isoY = (gridDir.x + gridDir.y) * halfTileHeight;
+    return new Vector2(isoX, isoY); // No origin offset for directions
+  }
+
+  /// <summary>
   /// Convert isometric projected position back to grid position.
   /// Use this for tile detection: Vector2 grid = IsoToGrid(worldPosition)
   /// </summary>

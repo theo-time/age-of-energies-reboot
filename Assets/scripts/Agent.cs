@@ -22,7 +22,8 @@ public class Agent : MonoBehaviour
     set
     {
       // Remove from previous building if exists
-      if (_homeBuilding != null && _homeBuilding != value)
+      // Fast null check: cast to object to bypass Unity's operator overload
+      if ((object)_homeBuilding != null && _homeBuilding != value)
       {
         _homeBuilding.RemoveInhabitant(this);
       }
@@ -30,7 +31,7 @@ public class Agent : MonoBehaviour
     }
   }
 
-  public bool HasHome() => _homeBuilding != null;
+  public bool HasHome() => (object)_homeBuilding != null;
 
   private bool _isInHome = false;
   public bool isInHome
@@ -197,11 +198,17 @@ public class Agent : MonoBehaviour
     gridPosition += direction * config.agent.moveSpeed;
 
     // Clamp grid position to grid bounds
+    // Tiles are at integer positions (0, 1, ..., gridWidth-1) with centered pivots
+    // Each tile "owns" a 1x1 area centered on it: tile N covers (N-0.5) to (N+0.5)
+    // Valid range: -0.4 to (gridWidth-0.6) allows reaching near edges while staying on valid tiles
     Vector2 clampedGridPosition = gridPosition;
-    clampedGridPosition.x = Mathf.Clamp(gridPosition.x, 0, config.environment.gridWidth - 1);
-    clampedGridPosition.y = Mathf.Clamp(gridPosition.y, 0, config.environment.gridHeight - 1);
+    clampedGridPosition.x = Mathf.Clamp(gridPosition.x, -0.4f, config.environment.gridWidth - 0.6f);
+    clampedGridPosition.y = Mathf.Clamp(gridPosition.y, -0.4f, config.environment.gridHeight - 0.6f);
     if (clampedGridPosition != gridPosition)
+    {
+      // Debug.LogWarning($"Agent {name} attempted to move out of bounds. Clamping position from {gridPosition} to {clampedGridPosition}.");
       brain.OnHitBoundary();
+    }
     gridPosition = clampedGridPosition;
 
     if ((gridPosition - previousGridPosition).sqrMagnitude <= 0.000001f)
@@ -225,14 +232,16 @@ public class Agent : MonoBehaviour
   public void UpdateCurrentTile()
   {
     Tile newTile = gridEnvironmentRef.GetTileAtGridPos(gridPosition);
-    if (newTile == null)
+    // Fast null check: cast to object to bypass Unity's operator overload
+    if ((object)newTile == null)
     {
-      Debug.LogWarning($"Is on tile resolved to null at grid position ({gridPosition.x}, {gridPosition.y}) for agent {name}");
+      Debug.LogError($"Is on tile resolved to null at grid position ({gridPosition.x}, {gridPosition.y}) for agent {name}");
       return;
     }
     if (newTile != currentTile)
     {
-      if (currentTile != null)
+      // Fast null check
+      if ((object)currentTile != null)
         currentTile.SetHasAgentOnIt(false);
       currentTile = newTile;
       currentTile.SetHasAgentOnIt(true);
@@ -241,37 +250,16 @@ public class Agent : MonoBehaviour
 
   public void ChooseHomePosition()
   {
-    List<Tile> availableTiles = GridEnvironment.Instance.GetAvailableTilesForHome(this);
-
-    if (availableTiles == null || availableTiles.Count == 0)
-      return;
-
-    // Choisir une tile aléatoire dans les tile disponibles à proximité (par exemple, dans un rayon de 5 tiles)
-    List<Tile> nearbyTiles = new List<Tile>();
-    foreach (Tile tile in availableTiles)
-    {
-      if (Vector2.Distance(tile.GridPosition, gridPosition) <= 10f) // Adjust the radius as needed
-      {
-        nearbyTiles.Add(tile);
-      }
-    }
-    if (nearbyTiles.Count == 0)
-    {
-      Debug.LogWarning("No nearby tiles found for agent " + gameObject.name);
-      return;
-    }
-    Tile chosenTile = nearbyTiles[Random.Range(0, nearbyTiles.Count)];
-
-
     // Assigner et marquer
-    targetHomeTile = chosenTile;
+    targetHomeTile = GridEnvironment.Instance.GetAvailableTileForHome(this);
 
     // Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
   }
 
   public void moveTowardsTile(Tile targetTile)
   {
-    if (targetTile == null) return;
+    // Fast null check: cast to object to bypass Unity's operator overload
+    if ((object)targetTile == null) return;
 
     // Exit building first
     if (isInHome && !ExitBuildingAction.Execute(this, homeBuilding))
@@ -296,7 +284,8 @@ public class Agent : MonoBehaviour
   public void SetMovementDirection(Vector2 newDirection)
   {
     direction = newDirection.normalized;
-    Vector2 newIsoDirection = IsometricUtils.GridToIso(newDirection);
+    // Convert grid direction to isometric direction for animator (NOT a position conversion!)
+    Vector2 newIsoDirection = IsometricUtils.GridDirToIsoDir(direction);
 
     animator.SetFloat("MoveX", newIsoDirection.x);
     animator.SetFloat("MoveY", newIsoDirection.y);
@@ -324,7 +313,8 @@ public class Agent : MonoBehaviour
     }
 
     // Remove from home building's inhabitants
-    if (homeBuilding != null)
+    // Fast null check: cast to object to bypass Unity's operator overload
+    if ((object)homeBuilding != null)
     {
       homeBuilding.RemoveInhabitant(this);
 
@@ -335,7 +325,8 @@ public class Agent : MonoBehaviour
       }
     }
 
-    if (populationManager != null)
+    // Fast null check: cast to object to bypass Unity's operator overload
+    if ((object)populationManager != null)
     {
       populationManager.RemoveAgent(this, causeOfDeath);
     }
@@ -352,7 +343,8 @@ public class Agent : MonoBehaviour
 
   public void setTargetTile(Tile tile)
   {
-    if (tile == null)
+    // Fast null check: cast to object to bypass Unity's operator overload
+    if ((object)tile == null)
     {
       Debug.LogError("Attempted to set target tile to null for agent " + gameObject.name);
       return;
@@ -364,7 +356,8 @@ public class Agent : MonoBehaviour
 
   public void clearTargetTile()
   {
-    if (targetTile != null)
+    // Fast null check: cast to object to bypass Unity's operator overload
+    if ((object)targetTile != null)
     {
       targetTile.ClearTarget();
       targetTile = null;
@@ -373,8 +366,9 @@ public class Agent : MonoBehaviour
 
   public bool IsOnTile(Tile tile)
   {
-    if (tile == null) return false;
-    return currentTile != null && currentTile.GridPosition == tile.GridPosition;
+    // Fast null checks: cast to object to bypass Unity's operator overload
+    if ((object)tile == null) return false;
+    return (object)currentTile != null && currentTile.GridPosition == tile.GridPosition;
   }
 
   public void Reproduce()

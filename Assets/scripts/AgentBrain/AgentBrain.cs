@@ -233,13 +233,21 @@ public class AgentBrain
 
   public void OnHitBoundary()
   {
-    if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
+    if (exploringSinceTick.HasValue)
     {
       agent.SetMovementDirection(GetRandomExplorationDirection());
     }
     else
     {
-      Debug.LogWarning($"Agent has hit a boundary outside of exploration mode at tick {agent.age}");
+      Debug.LogWarning($"Agent {agent.name} has hit a boundary outside of exploration mode at tick {agent.age}");
+      Debug.LogWarning($"Agent position: {agent.transform.position}, current tile: {agent.currentTile?.name}, target tile: {agent.targetTile?.name}");
+      // Log agent direction, isMoving state, and current task for debugging
+      Debug.LogWarning($"Agent direction: {agent.Direction}, isMoving: {agent.IsMoving}");
+      if (currentTask != null)
+        Debug.LogError($"Current task: {currentTask.name}, fulfilled need: {currentTask.fulfilledNeed.Name}");
+      else
+        Debug.LogError("No current task.");
     }
   }
+
 }

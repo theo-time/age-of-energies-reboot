@@ -16,7 +16,7 @@ public static class SetConstructionSiteAction
     var validationResult = BuildingPlacementService.Validate(targetTile, buildingData, agent.resources);
     if (!validationResult.IsValid)
     {
-      Debug.LogWarning($"Cannot place construction site: {validationResult.FailureReason}");
+      // Debug.LogWarning($"Cannot place construction site: {validationResult.FailureReason}");
       return false;
     }
 

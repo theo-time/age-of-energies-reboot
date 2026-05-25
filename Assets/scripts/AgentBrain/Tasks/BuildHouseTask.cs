@@ -21,7 +21,7 @@ public class BuildHouseTask : CompositeTask
     subTasks.Enqueue(new ChopWoodTask(agent, this.context));
     subTasks.Enqueue(new SetConstructionSiteTask(agent, this.context));
     subTasks.Enqueue(new ConstructBuildingTask(agent, this.context));
-    subTasks.Enqueue(new SetHomeTask(agent, this.context));
+    // subTasks.Enqueue(new SetHomeTask(agent, this.context));
   }
 
   protected override bool CheckIfComplete()

@@ -19,7 +19,7 @@ MonoBehaviour:
     startingHunger: 10
     energyDecreasePerTick: 0.005
     startingEnergy: 80
-    reproductionProbability: 0.00001
+    reproductionProbability: 0.0001
     reproductionHungerThreshold: 30
     brainTickRate: 5
     naturalDeathAge: 1000000
@@ -33,8 +33,8 @@ MonoBehaviour:
     enableReproduce: 1
   population:
     startingSize: 2
-    spawnAreaMin: {x: 0, y: 0}
-    spawnAreaMax: {x: 9, y: 9}
+    spawnAreaMin: {x: 40, y: 40}
+    spawnAreaMax: {x: 60, y: 60}
   environment:
     gridWidth: 100
     gridHeight: 100

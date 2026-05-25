@@ -5,7 +5,7 @@ public class ConstructBuildingTask : Task
 {
   public override TaskName name => TaskName.ConstructBuilding;
 
-  private Tile targetTile;
+
   private bool isMoving = false;
 
   private float workAmountPerTick;
@@ -21,43 +21,50 @@ public class ConstructBuildingTask : Task
 
   protected override void Perform()
   {
-    this.targetTile = agent.targetHomeTile;
     this.targetBuildingData = context.Get<BuildingData>("buildingData");
     this.constructionSite = agent.targetHomeTile.GetBuilding() as ConstructionSite;
 
-    if (targetTile == null) return;
+    if (agent.targetHomeTile == null) return;
 
     // Vérifie si l'agent est déjà sur la bonne tile
-    if (!agent.IsOnTile(targetTile))
+    if (!agent.IsOnTile(agent.targetHomeTile))
     {
+      agent.logger?.LogInfo($"IsMoving: {agent.IsMoving}. Direction: {agent.Direction}. Target tile: {agent.targetHomeTile.GridPosition}");
+      agent.logger?.LogInfo($"Agent not on construction site tile. Moving towards {agent.targetHomeTile.GridPosition}");
       if (!isMoving)
       {
-        agent.moveTowardsTile(targetTile);
+        agent.moveTowardsTile(agent.targetHomeTile);
         isMoving = true;
       }
       return;
     }
+    agent.logger?.LogInfo($"Arrived at construction site on tile {agent.targetHomeTile.GridPosition} position {agent.gridPosition}");
 
-    // Agent is on the target tile - stop moving and work
+
+
+    if (this.constructionSite == null)
+    {
+      agent.logger?.LogInfo("No construction Site, cannot work on building construction");
+      Debug.LogError($"ConstructBuildingTask: No construction site found on target tile {agent.targetHomeTile.GridPosition} for agent {agent.name}");
+      return;
+    }
+
+    // Si déjà sur place, travailler
     if (isMoving)
     {
+      agent.logger?.LogInfo("Stop moving to start working on construction");
       agent.stopMoving();
       isMoving = false;
     }
-
-    if (this.constructionSite == null)
-      return;
-
-    // Si déjà sur place, travailler
     constructionSite.WorkOn(workAmountPerTick);
   }
 
   protected override bool CheckIfComplete()
   {
-    if (targetTile == null || targetBuildingData == null || !targetTile.HasBuilding())
+    if (agent.targetHomeTile == null || targetBuildingData == null || !agent.targetHomeTile.HasBuilding())
       return false;
 
-    Building currentBuilding = targetTile.GetBuilding();
+    Building currentBuilding = agent.targetHomeTile.GetBuilding();
     if (currentBuilding is ConstructionSite)
       return false;
 
