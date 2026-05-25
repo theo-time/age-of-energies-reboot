@@ -5,6 +5,7 @@ public class Agent : MonoBehaviour
 {
   public int age = 0;
   public float hunger = 0f; // Initialized from config
+  public float energy = 100f; // Initialized from config
 
   public Tile homeTile;
   public Tile targetHomeTile;
@@ -30,6 +31,22 @@ public class Agent : MonoBehaviour
   }
 
   public bool HasHome() => _homeBuilding != null;
+
+  private bool _isInHome = false;
+  public bool isInHome
+  {
+    get => _isInHome;
+    set
+    {
+      if (_isInHome != value)
+      {
+        _isInHome = value;
+        UpdateSpriteVisibility();
+      }
+    }
+  }
+
+  public bool isResting { get; set; } = false;
 
   public ResourceContainer resources = new ResourceContainer();
   public GridEnvironment GridEnvironment;
@@ -62,6 +79,7 @@ public class Agent : MonoBehaviour
 
   // Public config accessors
   public float HungerThreshold => config?.agent.hungerThreshold ?? 70f;
+  public float EnergyThreshold => config?.agent.energyThreshold ?? 30f;
   public AgentBrain Brain => brain;
 
   public void Initialize(Population manager, int id, GameConfig gameConfig)
@@ -77,6 +95,11 @@ public class Agent : MonoBehaviour
     float hungerVariation = gameConfig.agent.startingHunger * 0.2f;
     hunger = gameConfig.agent.startingHunger + Random.Range(-hungerVariation, hungerVariation);
     hunger = Mathf.Clamp(hunger, 0f, gameConfig.agent.maxHunger);
+
+    // Initialize energy with randomized starting value (±20%)
+    float energyVariation = gameConfig.agent.startingEnergy * 0.2f;
+    energy = gameConfig.agent.startingEnergy + Random.Range(-energyVariation, energyVariation);
+    energy = Mathf.Clamp(energy, 0f, gameConfig.agent.maxEnergy);
 
     // Random offset to distribute brain ticks across simulation ticks
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
@@ -100,6 +123,7 @@ public class Agent : MonoBehaviour
       Debug.LogError($"Animator not found for agent {name}");
 
     UpdateCurrentTile();
+    UpdateSpriteVisibility();
   }
 
   void Start()
@@ -122,6 +146,12 @@ public class Agent : MonoBehaviour
     age += 1;
     hunger += config.agent.hungerIncreasePerTick;
 
+    // Only decrease energy if not resting
+    if (!isResting)
+    {
+      energy -= config.agent.energyDecreasePerTick;
+    }
+
     // Log critical hunger state for debugging
     // if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
     // {
@@ -139,8 +169,8 @@ public class Agent : MonoBehaviour
     {
       brain.Tick();
     }
-    // CRITICAL: if hunger is near death, force brain tick regardless of schedule
-    else if (hunger >= config.agent.maxHunger * 0.9f)
+    // CRITICAL: if hunger or energy is critical, force brain tick regardless of schedule
+    else if (hunger >= config.agent.maxHunger * 0.9f || energy <= config.agent.maxEnergy * 0.1f)
     {
       brain.Tick();
     }
@@ -156,6 +186,13 @@ public class Agent : MonoBehaviour
     Vector2 previousGridPosition = gridPosition;
     if (!IsMoving)
       return;
+
+    // If inside a building, get out of the building first 
+    if (isResting || isInHome)
+    {
+      Debug.LogError("Agent movement blocked because inside a building.");
+      return;
+    }
 
     gridPosition += direction * config.agent.moveSpeed;
 
@@ -236,6 +273,19 @@ public class Agent : MonoBehaviour
   {
     if (targetTile == null) return;
 
+    // Exit building first
+    if (isInHome && !ExitBuildingAction.Execute(this, homeBuilding))
+    {
+      Debug.LogError($"Failed to exit building {homeBuilding.name} for agent {name}");
+      return;
+    }
+
+    // If is resting, stop resting first
+    if (isResting)
+    {
+      RestAction.StopResting(this);
+    }
+
     // Use grid position for direction calculation, not isometric projected position
     Vector2 targetGridPosition = targetTile.GridPosition;
 
@@ -254,25 +304,40 @@ public class Agent : MonoBehaviour
 
   void CheckDeath()
   {
-    if (config.agent.enableDie && (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger))
+    if (config.agent.enableDie && (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger || energy <= 0))
     {
       // Log critical info before death for debugging
-      logger?.LogWarning($"DEATH IMMINENT - Age: {age}, Hunger: {hunger:F2}");
-      Die();
+      string deathReason = age >= config.agent.naturalDeathAge ? "Old Age" :
+                          hunger >= config.agent.maxHunger ? "Starvation" :
+                          "Exhaustion";
+      logger?.LogWarning($"DEATH IMMINENT ({deathReason}) - Age: {age}, Hunger: {hunger:F2}, Energy: {energy:F2}");
+      Die(deathReason);
     }
   }
 
-  void Die()
+  void Die(string causeOfDeath = "Unknown")
   {
+    // Clear state flags using centralized action
+    if (isResting)
+    {
+      RestAction.StopResting(this);
+    }
+
     // Remove from home building's inhabitants
     if (homeBuilding != null)
     {
       homeBuilding.RemoveInhabitant(this);
+
+      // If agent was inside the building, remove them
+      if (isInHome)
+      {
+        homeBuilding.RemoveAgentInside(this);
+      }
     }
 
     if (populationManager != null)
     {
-      populationManager.RemoveAgent(this);
+      populationManager.RemoveAgent(this, causeOfDeath);
     }
     logger?.LogInfo($"has died. Age: {age}, Hunger: {hunger}");
     clearTargetTile();
@@ -327,10 +392,24 @@ public class Agent : MonoBehaviour
     return config.agent.buildingSpeed;
   }
 
-  private void SetIsMoving(bool moving)
+  public void SetIsMoving(bool moving)
   {
     IsMoving = moving;
     animator.SetBool("isRunning", IsMoving);
+  }
+
+  /// <summary>
+  /// Updates sprite and animator visibility based on whether agent is inside a building.
+  /// Hides sprite when inside, shows when outside.
+  /// </summary>
+  private void UpdateSpriteVisibility()
+  {
+    if (spriteRenderer != null && animator != null)
+    {
+      bool shouldBeVisible = !_isInHome;
+      spriteRenderer.enabled = shouldBeVisible;
+      animator.enabled = shouldBeVisible;
+    }
   }
 
 }

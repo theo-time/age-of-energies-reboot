@@ -775,7 +775,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: 2df29e6a05d0397479e8509c2f2f6c51, type: 2}
-  agentPrefab: {fileID: 2927508534405455860, guid: c4941231297fbaf4cb14542855f1120f, type: 3}
+  agentPrefab: {fileID: 882915514041316382, guid: c4941231297fbaf4cb14542855f1120f, type: 3}
   populationSize: 0
   deadAgents: 0
 --- !u!4 &1449118198

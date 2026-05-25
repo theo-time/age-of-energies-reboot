@@ -6,7 +6,7 @@ public class SetConstructionSiteTask : Task
   public override TaskName name => TaskName.SetConstructionSite;
 
   private BuildingData buildingData;
-  private Tile targetTile => context.Get<Tile>("TargetTile");
+  private Tile targetTile => agent.targetHomeTile;
 
   public SetConstructionSiteTask(Agent agent, TaskContext context = null) : base(agent, context)
   {
@@ -20,7 +20,7 @@ public class SetConstructionSiteTask : Task
 
     bool success = SetConstructionSiteAction.Execute(
       agent,
-      context.Get<Tile>("TargetTile"),
+      agent.targetHomeTile,
       buildingData
     );
 

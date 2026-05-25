@@ -6,13 +6,19 @@ public abstract class Task
   private bool hasStarted = false;
   private long taskStartTick = 0;
   protected TaskContext context;
+  public Need fulfilledNeed { get; private set; }  // The need this task fulfills
 
   public abstract TaskName name { get; }
 
-  public Task(Agent agent, TaskContext context = null)
+  // Whether this task can be interrupted and resumed later
+  // Override in subclasses that support resumption (e.g., composite tasks with stateful progress)
+  public virtual bool isResumable => false;
+
+  public Task(Agent agent, TaskContext context = null, Need fulfilledNeed = null)
   {
     this.agent = agent;
     this.context = context ?? new TaskContext();
+    this.fulfilledNeed = fulfilledNeed;
   }
 
   // NE PAS overrider : appelle Perform si la tâche n'est pas finie
@@ -58,4 +64,6 @@ public abstract class Task
   // À surcharger dans les sous-classes
   protected abstract void Perform();
   protected abstract bool CheckIfComplete();
+
+
 }

@@ -43,6 +43,12 @@ public class GameConfig : ScriptableObject
     [Tooltip("Starting hunger level (randomized ±20% at spawn)")]
     public float startingHunger = 30f;
 
+    [Tooltip("Energy decrease per tick")]
+    public float energyDecreasePerTick = 0.005f;
+
+    [Tooltip("Starting energy level (randomized ±20% at spawn)")]
+    public float startingEnergy = 80f;
+
     [FormerlySerializedAs("reproductionRate")]
     [Tooltip("Probability of reproduction per tick (0.001 = 0.1% chance per tick)")]
     public float reproductionProbability = 0.001f;
@@ -64,6 +70,18 @@ public class GameConfig : ScriptableObject
 
     [Tooltip("Maximum hunger before death")]
     public float maxHunger = 100f;
+
+    [Tooltip("Energy level below which rest is needed")]
+    public float energyThreshold = 30f;
+
+    [Tooltip("Maximum energy")]
+    public float maxEnergy = 100f;
+
+    [Tooltip("Energy restored per tick while resting outside")]
+    public float energyRestorePerTickOutside = 0.2f;
+
+    [Tooltip("Energy restored per tick while resting inside home")]
+    public float energyRestorePerTickInHome = 0.8f;
 
     [Tooltip("Enable agents dying from hunger")]
     public bool enableDie = true;

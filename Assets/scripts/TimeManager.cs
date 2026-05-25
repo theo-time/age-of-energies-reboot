@@ -172,7 +172,8 @@ public class TimeManager : MonoBehaviour
     GUIStyle sliderValueStyle = new GUIStyle(style);
     sliderValueStyle.alignment = TextAnchor.MiddleRight;
 
-    string[] lines =
+    // Build dynamic lines list including death causes
+    var linesList = new System.Collections.Generic.List<string>
     {
       $"Target TPS: {targetTicksPerSecond}",
       $"Actual TPS: {currentTicksPerSecond:F1}",
@@ -184,6 +185,17 @@ public class TimeManager : MonoBehaviour
       $"Population: {(Population.Instance == null ? 0 : Population.Instance.populationSize)}",
       $"Dead Agents: {(Population.Instance == null ? 0 : Population.Instance.deadAgents)}",
     };
+
+    // Add death causes breakdown if any agents have died
+    if (Population.Instance != null && Population.Instance.deadAgents > 0)
+    {
+      foreach (var kvp in Population.Instance.causesOfDeathCount)
+      {
+        linesList.Add($"  - {kvp.Key}: {kvp.Value}");
+      }
+    }
+
+    string[] lines = linesList.ToArray();
 
     float boxWidth = 280f;
     float boxHeight = 600f;

@@ -21,9 +21,9 @@ public class ConstructBuildingTask : Task
 
   protected override void Perform()
   {
-    this.targetTile = context.Get<Tile>("TargetTile");
+    this.targetTile = agent.targetHomeTile;
     this.targetBuildingData = context.Get<BuildingData>("buildingData");
-    this.constructionSite = context.Get<Tile>("TargetTile").GetBuilding() as ConstructionSite;
+    this.constructionSite = agent.targetHomeTile.GetBuilding() as ConstructionSite;
 
     if (targetTile == null) return;
 
@@ -62,13 +62,13 @@ public class ConstructBuildingTask : Task
       return false;
 
     bool isComplete = currentBuilding.GetBuildingData() == targetBuildingData;
-    
+
     // Store the completed building in context for use by subsequent tasks
     if (isComplete)
     {
       context.Set("CompletedBuilding", currentBuilding);
     }
-    
+
     return isComplete;
   }
 }

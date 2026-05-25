@@ -127,6 +127,8 @@ public class StatisticsManager : MonoBehaviour
         homelessnessAverage = 0,
         starvationTotal = 0,
         starvationAverage = 0,
+        exhaustionTotal = 0,
+        exhaustionAverage = 0,
         taskCounts = new Dictionary<string, int>(),
         taskPercentages = new Dictionary<string, float>(),
         exploringCount = 0,
@@ -136,12 +138,14 @@ public class StatisticsManager : MonoBehaviour
 
     float totalHomelessness = 0;
     float totalStarvation = 0;
+    float totalExhaustion = 0;
     int exploringCount = 0;
     Dictionary<string, int> taskCounts = new Dictionary<string, int>
     {
       { "Idle", 0 },
       { "Berries", 0 },
       { "BuildHome", 0 },
+      { "Rest", 0 },
       { "Moving", 0 },
       { "Exploration", 0 },
       { "Other", 0 }
@@ -156,6 +160,10 @@ public class StatisticsManager : MonoBehaviour
       // Starvation: normalized hunger (0 to 1)
       float maxHunger = agent.Brain != null ? 100f : 100f; // Could get from config
       totalStarvation += Mathf.Clamp01(agent.hunger / maxHunger);
+
+      // Exhaustion: normalized energy depletion (0 to 1, inverted since lower energy = more exhausted)
+      float maxEnergy = agent.Brain != null ? 100f : 100f; // Could get from config
+      totalExhaustion += Mathf.Clamp01(1f - (agent.energy / maxEnergy));
 
       // Task tracking
       if (agent.Brain != null)
@@ -196,6 +204,8 @@ public class StatisticsManager : MonoBehaviour
       homelessnessAverage = totalHomelessness / agentCount,
       starvationTotal = totalStarvation,
       starvationAverage = totalStarvation / agentCount,
+      exhaustionTotal = totalExhaustion,
+      exhaustionAverage = totalExhaustion / agentCount,
       taskCounts = taskCounts,
       taskPercentages = taskPercentages,
       exploringCount = exploringCount,
@@ -227,6 +237,12 @@ public class StatisticsManager : MonoBehaviour
       case TaskName.ForageBerries:
         return "Berries";
 
+      case TaskName.Rest:
+      case TaskName.EnterHome:
+      case TaskName.ExitHome:
+      case TaskName.PerformRest:
+        return "Rest";
+
       case TaskName.BuildHouse:
       case TaskName.ConstructBuilding:
       case TaskName.SetConstructionSite:
@@ -238,6 +254,7 @@ public class StatisticsManager : MonoBehaviour
 
       case TaskName.MoveToTile:
       case TaskName.MoveToHomePosition:
+      case TaskName.MoveToHome:
         return "Moving";
 
       default:
@@ -393,12 +410,16 @@ public class StatisticsManager : MonoBehaviour
       "Agents_HomelessnessAverage",
       "Agents_StarvationTotal",
       "Agents_StarvationAverage",
+      "Agents_ExhaustionTotal",
+      "Agents_ExhaustionAverage",
       "Agents_Task_Idle_Count",
       "Agents_Task_Idle_Percent",
       "Agents_Task_Berries_Count",
       "Agents_Task_Berries_Percent",
       "Agents_Task_BuildHome_Count",
       "Agents_Task_BuildHome_Percent",
+      "Agents_Task_Rest_Count",
+      "Agents_Task_Rest_Percent",
       "Agents_Task_Moving_Count",
       "Agents_Task_Moving_Percent",
       "Agents_Task_Exploration_Count",
@@ -441,6 +462,8 @@ public class StatisticsManager : MonoBehaviour
       row.Add(snapshot.agents.homelessnessAverage.ToString("F4"));
       row.Add(snapshot.agents.starvationTotal.ToString("F2"));
       row.Add(snapshot.agents.starvationAverage.ToString("F4"));
+      row.Add(snapshot.agents.exhaustionTotal.ToString("F2"));
+      row.Add(snapshot.agents.exhaustionAverage.ToString("F4"));
 
       // Task data
       row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Idle", 0).ToString());
@@ -449,6 +472,8 @@ public class StatisticsManager : MonoBehaviour
       row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Berries", 0f).ToString("F2"));
       row.Add(snapshot.agents.taskCounts.GetValueOrDefault("BuildHome", 0).ToString());
       row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("BuildHome", 0f).ToString("F2"));
+      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Rest", 0).ToString());
+      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Rest", 0f).ToString("F2"));
       row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Moving", 0).ToString());
       row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Moving", 0f).ToString("F2"));
       row.Add(snapshot.agents.exploringCount.ToString());
@@ -528,6 +553,7 @@ public class StatisticsManager : MonoBehaviour
     GUILayout.Label($"Count: {snapshot.agents.count}", style);
     GUILayout.Label($"Homelessness: {snapshot.agents.homelessnessTotal:F0} ({snapshot.agents.homelessnessAverage:F2} avg)", style);
     GUILayout.Label($"Starvation: {snapshot.agents.starvationTotal:F1} ({snapshot.agents.starvationAverage:F3} avg)", style);
+    GUILayout.Label($"Exhaustion: {snapshot.agents.exhaustionTotal:F1} ({snapshot.agents.exhaustionAverage:F3} avg)", style);
     GUILayout.Label($"Exploring: {snapshot.agents.exploringCount} ({snapshot.agents.exploringPercentage:F1}%)", style);
     GUILayout.Space(5);
 
@@ -598,6 +624,8 @@ public class AgentStatistics
   public float homelessnessAverage;
   public float starvationTotal;
   public float starvationAverage;
+  public float exhaustionTotal;
+  public float exhaustionAverage;
   public Dictionary<string, int> taskCounts;
   public Dictionary<string, float> taskPercentages;
   public int exploringCount;

@@ -10,6 +10,7 @@ public class Population : MonoBehaviour
   public GameObject agentPrefab;
   public int populationSize = 0;
   public int deadAgents = 0;
+  public Dictionary<string, int> causesOfDeathCount = new Dictionary<string, int>();
 
   private List<Agent> agents = new List<Agent>();
 
@@ -22,6 +23,9 @@ public class Population : MonoBehaviour
 
     // Reset agent ID counter for each play session
     agentId = 0;
+
+    // Initialize causes of death dictionary
+    causesOfDeathCount.Clear();
   }
 
   void Start()
@@ -49,11 +53,21 @@ public class Population : MonoBehaviour
     agentId++;
   }
 
-  public void RemoveAgent(Agent agent)
+  public void RemoveAgent(Agent agent, string causeOfDeath = "Unknown")
   {
     agents.Remove(agent);
     populationSize = agents.Count;
     deadAgents++;
+
+    // Track cause of death
+    if (causesOfDeathCount.ContainsKey(causeOfDeath))
+    {
+      causesOfDeathCount[causeOfDeath]++;
+    }
+    else
+    {
+      causesOfDeathCount[causeOfDeath] = 1;
+    }
   }
 
   public List<Agent> GetAgents()

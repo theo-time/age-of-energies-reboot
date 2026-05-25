@@ -13,14 +13,21 @@ public abstract class Building : MonoBehaviour
   private string name;
 
   private List<Agent> inhabitants = new List<Agent>();
-
   public IReadOnlyList<Agent> Inhabitants => inhabitants.AsReadOnly();
+
+  private List<Agent> agentsInside = new List<Agent>();
+  public IReadOnlyList<Agent> AgentsInside => agentsInside.AsReadOnly();
 
   private int remainingHousingCapacity;
   public int RemainingHousingCapacity => remainingHousingCapacity;
 
   public virtual void Initialize(Tile tile)
   {
+    if (tile == null)
+    {
+      Debug.LogError("Building initialization failed: tile is null.");
+      return;
+    }
     Tile = tile;
     ConstructionMaterials = new ResourceContainer();
     InitializeRenderer();
@@ -88,6 +95,27 @@ public abstract class Building : MonoBehaviour
       return true;
     }
     Debug.LogWarning($"Trying to remove inhabitant {agent.gameObject.name} from building {name} on tile {Tile.name} but not found.");
+    return false;
+  }
+
+  public bool AddAgentInside(Agent agent)
+  {
+    if (!agentsInside.Contains(agent))
+    {
+      agentsInside.Add(agent);
+      return true;
+    }
+    Debug.LogWarning($"Agent {agent.gameObject.name} is already inside building {name}");
+    return false;
+  }
+
+  public bool RemoveAgentInside(Agent agent)
+  {
+    if (agentsInside.Remove(agent))
+    {
+      return true;
+    }
+    Debug.LogWarning($"Trying to remove agent {agent.gameObject.name} from inside building {name} but not found.");
     return false;
   }
 }

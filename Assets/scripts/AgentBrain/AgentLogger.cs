@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -14,6 +16,17 @@ public class AgentLogger
   private readonly bool enableConsoleLogging;
   private readonly bool enableFileLogging;
   private StreamWriter logWriter;
+
+  // State tracking for change detection
+  private float lastLoggedHunger = -1;
+  private float lastLoggedEnergy = -1;
+  private string lastLoggedNeedName = null;
+  private string lastLoggedTaskName = null;
+  private Vector2 lastLoggedPosition = Vector2.negativeInfinity;
+  private int? lastLoggedExploringSinceTick = null;
+  private bool lastLoggedIsInHome = false;
+  private bool lastLoggedIsResting = false;
+  private Dictionary<string, int> lastLoggedResources = new Dictionary<string, int>();
 
   /// <summary>
   /// Initialize the run directory for this play session.
@@ -94,7 +107,7 @@ public class AgentLogger
   private void Log(string message, string level)
   {
     long tickTime = TimeManager.Instance.totalTicks;
-    string formattedMessage = $"[{tickTime}] [{agentName}] [{level}]: {message}";
+    string formattedMessage = $"[{tickTime}] [{level}]: {message}";
 
     if (enableConsoleLogging)
     {
@@ -131,6 +144,114 @@ public class AgentLogger
     {
       // Silently fail to avoid log spam
       Debug.LogError($"Failed to write to log file: {e.Message}");
+    }
+  }
+
+  /// <summary>
+  /// Log agent state only if something has changed since last log.
+  /// </summary>
+  public void LogStateIfChanged(Agent agent, Need currentNeed, Task currentTask, int? exploringSinceTick, int explorationDirectionLockTicks)
+  {
+    if (!HasStateChanged(agent, currentNeed, currentTask, exploringSinceTick))
+      return;
+
+    LogState(agent, currentNeed, currentTask, exploringSinceTick, explorationDirectionLockTicks);
+  }
+
+  private bool HasStateChanged(Agent agent, Need currentNeed, Task currentTask, int? exploringSinceTick)
+  {
+    // Round values to match display precision
+    float currentHunger = Mathf.Round(agent.hunger);
+    float currentEnergy = Mathf.Round(agent.energy);
+    string currentNeedName = currentNeed != null ? currentNeed.Name : "none";
+    string currentTaskName = currentTask != null ? currentTask.name.ToString() : "none";
+    Vector2 currentPos = new Vector2(Mathf.Round(agent.gridPosition.x), Mathf.Round(agent.gridPosition.y));
+
+    // Check if any state variable has changed
+    bool changed =
+      currentHunger != lastLoggedHunger ||
+      currentEnergy != lastLoggedEnergy ||
+      currentNeedName != lastLoggedNeedName ||
+      currentTaskName != lastLoggedTaskName ||
+      currentPos != lastLoggedPosition ||
+      exploringSinceTick != lastLoggedExploringSinceTick ||
+      agent.isInHome != lastLoggedIsInHome ||
+      agent.isResting != lastLoggedIsResting;
+
+    // Check resources
+    var currentResources = agent.resources.getResources();
+    if (currentResources.Count != lastLoggedResources.Count)
+    {
+      changed = true;
+    }
+    else
+    {
+      foreach (var kvp in currentResources)
+      {
+        if (!lastLoggedResources.TryGetValue(kvp.Key, out int lastAmount) || lastAmount != kvp.Value)
+        {
+          changed = true;
+          break;
+        }
+      }
+    }
+
+    return changed;
+  }
+
+  private void LogState(Agent agent, Need currentNeed, Task currentTask, int? exploringSinceTick, int explorationDirectionLockTicks)
+  {
+    string needName = currentNeed != null ? currentNeed.Name : "none";
+    string taskName = currentTask != null ? currentTask.name.ToString() : "none";
+    string explorationStatus = "idle";
+    if (exploringSinceTick.HasValue)
+    {
+      int explorationDuration = agent.age - exploringSinceTick.Value;
+      bool isDirectionLocked = explorationDuration < explorationDirectionLockTicks;
+      explorationStatus = isDirectionLocked
+        ? $"LOCKED ({explorationDuration}/{explorationDirectionLockTicks}t)"
+        : $"REFRESH ({explorationDuration}/{explorationDirectionLockTicks}t)";
+    }
+
+    // Format key stats with fixed width for easier scanning
+    string hungerStatus = agent.hunger < 30 ? "✓" : agent.hunger > 80 ? "!" : " ";
+    string energyStatus = agent.energy > 70 ? "✓" : agent.energy < 30 ? "!" : " ";
+    string homeStatus = agent.isInHome ? "🏠" : "";
+    string restingStatus = agent.isResting ? "💤" : "";
+
+    string stats = $"H:{agent.hunger:F0}{hungerStatus} E:{agent.energy:F0}{energyStatus}{homeStatus}{restingStatus}";
+    string needTask = $"Need={needName,-8} Task={taskName}";
+    string position = $"Pos=({agent.gridPosition.x:F0},{agent.gridPosition.y:F0})";
+    string exploration = explorationStatus != "idle" ? $"Exploring:{explorationStatus}" : "";
+
+    // Build compact log line
+    string logLine = $"[STATE] {stats} | {needTask} | {position}";
+    if (exploration != "")
+      logLine += $" | {exploration}";
+
+    LogInfo(logLine);
+
+    // Log resources if agent has any
+    var resources = agent.resources.getResources();
+    if (resources.Count > 0)
+    {
+      string resourcesStr = string.Join(", ", resources.Select(kvp => $"{kvp.Key}:{kvp.Value}"));
+      LogInfo($"       └─ Inventory: {resourcesStr}");
+    }
+
+    // Store current state for next comparison
+    lastLoggedHunger = Mathf.Round(agent.hunger);
+    lastLoggedEnergy = Mathf.Round(agent.energy);
+    lastLoggedNeedName = needName;
+    lastLoggedTaskName = taskName;
+    lastLoggedPosition = new Vector2(Mathf.Round(agent.gridPosition.x), Mathf.Round(agent.gridPosition.y));
+    lastLoggedExploringSinceTick = exploringSinceTick;
+    lastLoggedIsInHome = agent.isInHome;
+    lastLoggedIsResting = agent.isResting;
+    lastLoggedResources.Clear();
+    foreach (var kvp in resources)
+    {
+      lastLoggedResources[kvp.Key] = kvp.Value;
     }
   }
 }

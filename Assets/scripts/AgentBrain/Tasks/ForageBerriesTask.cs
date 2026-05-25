@@ -9,11 +9,11 @@ public class ForageBerriesTask : Task
   public override TaskName name => TaskName.ForageBerries;
 
   private const float HungerReductionPerBerry = 4f;
-  private const int BerriesPerHarvest = 30;
+  private const int BerriesPerHarvest = 50;
 
   private const int minimumBerriesLeftOnTile = 5; // Minimum berries to leave on tile after harvesting
 
-  public ForageBerriesTask(Agent agent, TaskContext context = null) : base(agent, context)
+  public ForageBerriesTask(Agent agent, TaskContext context = null, Need fulfilledNeed = null) : base(agent, context, fulfilledNeed)
   {
   }
 
@@ -27,7 +27,7 @@ public class ForageBerriesTask : Task
       agent.resources.Remove(ResourceType.Berries, berriesToEat);
       agent.hunger = Mathf.Max(0, agent.hunger - berriesToEat * HungerReductionPerBerry);
       agent.stopMoving();
-      // agent.logger?.LogInfo($" Ate {berriesToEat} berries to reduce hunger to {agent.hunger}.");
+      agent.logger?.LogInfo($" Ate {berriesToEat} berries to reduce hunger to {agent.hunger}.");
 
       return;
     }
@@ -42,7 +42,7 @@ public class ForageBerriesTask : Task
         agent.currentTile.RemoveResource(ResourceType.Berries, numberBerriesHarvested);
       }
       agent.stopMoving();
-      // agent.logger?.LogInfo($" Harvested {numberBerriesHarvested} berries from current tile. Remaining hunger: {agent.hunger}.");
+      agent.logger?.LogInfo($" Harvested {numberBerriesHarvested} berries from current tile. Remaining hunger: {agent.hunger}.");
       return;
     }
 
@@ -50,13 +50,13 @@ public class ForageBerriesTask : Task
     if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > (minimumBerriesLeftOnTile + BerriesPerHarvest))
     {
       agent.moveTowardsTile(agent.targetTile);
-      // agent.logger?.LogInfo($"Moving towards target tile {agent.targetTile.name} with {agent.targetTile.GetResourceAmount(ResourceType.Berries)} berries..");
+      agent.logger?.LogInfo($"Moving towards target tile {agent.targetTile.name} with {agent.targetTile.GetResourceAmount(ResourceType.Berries)} berries..");
       return;
     }
 
-    // agent.logger?.LogInfo($"No berries on target tile {agent.targetTile?.name}. Searching for nearby berries.");
+    agent.logger?.LogInfo($"No berries on target tile {agent.targetTile?.name}. Searching for nearby berries.");
     // Priority 4: Find a new tile with berries
-    agent.Brain.FindResource(ResourceType.Berries);
+    agent.Brain.FindResource(ResourceType.Berries, minimumBerriesLeftOnTile + BerriesPerHarvest);
   }
 
   protected override bool CheckIfComplete()
