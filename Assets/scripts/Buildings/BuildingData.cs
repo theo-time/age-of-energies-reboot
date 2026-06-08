@@ -10,12 +10,12 @@ public class BuildingData : ScriptableObject
   public List<ResourceAmount> constructionCost;
   public int HousingCapacity;
 
-  public Dictionary<string, int> GetCostDictionary()
+  public Dictionary<ResourceType, int> GetCostDictionary()
   {
-    Dictionary<string, int> dict = new Dictionary<string, int>();
+    Dictionary<ResourceType, int> dict = new Dictionary<ResourceType, int>();
     foreach (var entry in constructionCost)
     {
-      dict[entry.resourceName] = entry.amount;
+      dict[entry.resourceType] = entry.amount;
     }
     return dict;
   }

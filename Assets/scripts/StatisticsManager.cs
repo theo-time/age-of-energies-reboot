@@ -31,7 +31,7 @@ public class StatisticsManager : MonoBehaviour
   private NaturalResourceManager naturalResourceManager;
 
   // Cached resource types for iteration
-  private static readonly string[] resourceTypes = { ResourceType.Wood, ResourceType.Berries };
+  private static readonly ResourceType[] resourceTypes = { ResourceType.Wood, ResourceType.Berries };
 
   public StatisticsSnapshot LatestSnapshot => snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
   public List<StatisticsSnapshot> AllSnapshots => new List<StatisticsSnapshot>(snapshots);
@@ -309,7 +309,7 @@ public class StatisticsManager : MonoBehaviour
       return new ResourceStatistics();
 
     var allTiles = gridEnvironment.GetAllTiles();
-    var resourceData = new Dictionary<string, ResourceData>();
+    var resourceData = new Dictionary<ResourceType, ResourceData>();
 
     // Initialize resource data for each resource type
     foreach (var resourceType in resourceTypes)
@@ -650,7 +650,7 @@ public class BuildingStatistics
 [System.Serializable]
 public class ResourceStatistics
 {
-  public Dictionary<string, ResourceData> resourceData;
+  public Dictionary<ResourceType, ResourceData> resourceData;
 }
 
 /// <summary>

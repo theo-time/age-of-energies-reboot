@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 
 [DefaultExecutionOrder(-100)]
 public class GridEnvironment : MonoBehaviour
@@ -10,6 +11,10 @@ public class GridEnvironment : MonoBehaviour
   private Tile[,] tileMap;
 
   public static GridEnvironment Instance { get; private set; }
+
+  // Pre-computed distance masks for efficient distance-ordered neighbor lookups
+  // Key: radius, Value: list of offset vectors sorted by distance from origin
+  private static Dictionary<int, List<Vector2Int>> distanceMaskCache = new Dictionary<int, List<Vector2Int>>();
 
   void Awake()
   {
@@ -63,7 +68,7 @@ public class GridEnvironment : MonoBehaviour
   /// Populates a specific resource across the entire grid using Perlin noise.
   /// Generates random offsets internally to create distinct patterns for each resource type.
   /// </summary>
-  private void PopulateResourceAcrossGrid(string resourceType, float threshold, int amount)
+  private void PopulateResourceAcrossGrid(ResourceType resourceType, float threshold, int amount)
   {
     if (tileMap == null)
     {
@@ -94,7 +99,7 @@ public class GridEnvironment : MonoBehaviour
   /// <summary>
   /// Populates a tile with a resource based on Perlin noise evaluation.
   /// </summary>
-  private void PopulateResourceWithPerlin(Tile tile, int x, int y, string resourceType,
+  private void PopulateResourceWithPerlin(Tile tile, int x, int y, ResourceType resourceType,
                                           float offsetX, float offsetY, float threshold, int amount)
   {
     if (tile == null)
@@ -175,18 +180,123 @@ public class GridEnvironment : MonoBehaviour
     return neighbors;
   }
 
+  /// <summary>
+  /// Generates or retrieves pre-computed distance mask for a given radius.
+  /// The mask contains offset vectors sorted by Euclidean distance from origin.
+  /// This is cached to avoid recomputing the same radius multiple times.
+  /// </summary>
+  private static List<Vector2Int> GetOrCreateDistanceMask(int radius)
+  {
+    if (distanceMaskCache.TryGetValue(radius, out List<Vector2Int> cachedMask))
+    {
+      return cachedMask;
+    }
+
+    // Build list of all offsets within the square radius
+    List<(Vector2Int offset, float distance)> offsetsWithDistance = new List<(Vector2Int, float)>();
+
+    for (int dx = -radius; dx <= radius; dx++)
+    {
+      for (int dy = -radius; dy <= radius; dy++)
+      {
+        if (dx == 0 && dy == 0) continue; // Skip center
+
+        Vector2Int offset = new Vector2Int(dx, dy);
+        float distance = Mathf.Sqrt(dx * dx + dy * dy);
+        offsetsWithDistance.Add((offset, distance));
+      }
+    }
+
+    // Sort by distance (closest first)
+    offsetsWithDistance.Sort((a, b) => a.distance.CompareTo(b.distance));
+
+    // Extract just the offsets
+    List<Vector2Int> sortedOffsets = offsetsWithDistance.Select(x => x.offset).ToList();
+
+    // Cache for future use
+    distanceMaskCache[radius] = sortedOffsets;
+
+    return sortedOffsets;
+  }
+
+  /// <summary>
+  /// Get neighboring tiles sorted by Euclidean distance (closest first).
+  /// Uses pre-computed distance mask for optimal performance - avoid recomputing distances.
+  /// Ideal for pathfinding and resource searches where closest tiles should be checked first.
+  /// </summary>
+  public List<Tile> GetNeighboringTilesSorted(Tile centerTile, int radius = 1)
+  {
+    List<Tile> neighbors = new List<Tile>();
+
+    int centerX = centerTile.GridPosition.x;
+    int centerY = centerTile.GridPosition.y;
+
+    int width = tileMap.GetLength(0);
+    int height = tileMap.GetLength(1);
+
+    // Get pre-computed distance-sorted offsets
+    List<Vector2Int> sortedOffsets = GetOrCreateDistanceMask(radius);
+
+    // Apply offsets in distance order
+    foreach (Vector2Int offset in sortedOffsets)
+    {
+      int neighborX = centerX + offset.x;
+      int neighborY = centerY + offset.y;
+
+      // Bounds check
+      if (neighborX >= 0 && neighborX < width && neighborY >= 0 && neighborY < height)
+        neighbors.Add(tileMap[neighborX, neighborY]);
+    }
+
+    return neighbors;
+  }
+
+  /// <summary>
+  /// Finds the closest tile satisfying a given condition within a specified radius.
+  /// Uses distance-sorted search for optimal performance - stops as soon as a match is found.
+  /// </summary>
+  /// <param name="centerTile">The tile to search around</param>
+  /// <param name="radius">Maximum search radius in tiles</param>
+  /// <param name="condition">Predicate function (Tile -> bool) that returns true if tile satisfies the condition</param>
+  /// <returns>The closest tile satisfying the condition, or null if none found</returns>
+  public Tile FindClosestTile(Tile centerTile, int radius, System.Func<Tile, bool> condition)
+  {
+    if (centerTile == null || condition == null) return null;
+
+    int centerX = centerTile.GridPosition.x;
+    int centerY = centerTile.GridPosition.y;
+
+    int width = tileMap.GetLength(0);
+    int height = tileMap.GetLength(1);
+
+    // Get pre-computed distance-sorted offsets
+    List<Vector2Int> sortedOffsets = GetOrCreateDistanceMask(radius);
+
+    // Check tiles in distance order - first match is guaranteed to be closest
+    foreach (Vector2Int offset in sortedOffsets)
+    {
+      int neighborX = centerX + offset.x;
+      int neighborY = centerY + offset.y;
+
+      // Bounds check
+      if (neighborX >= 0 && neighborX < width && neighborY >= 0 && neighborY < height)
+      {
+        Tile candidateTile = tileMap[neighborX, neighborY];
+        if (condition(candidateTile))
+          return candidateTile;
+      }
+    }
+
+    return null; // No tile found satisfying condition
+  }
+
   // Find buildable tiles for home in a radius around the agents
   public Tile GetAvailableTileForHome(Agent agent)
   {
-    List<Tile> available = GetNeighboringTiles(agent.currentTile, 5);
+    if (agent?.currentTile == null) return null;
 
-    for (int i = 0; i < available.Count; i++)
-    {
-      Tile tile = available[i];
-      if (BuildingPlacementService.IsBuildableTile(tile)) // !tile.IsTarget &&
-        return tile;
-    }
-    return null;
+    // Use the generic FindClosestTile with a lambda condition
+    return FindClosestTile(agent.currentTile, 5, tile => BuildingPlacementService.IsBuildableTile(tile));
   }
 
 
@@ -221,34 +331,16 @@ public class GridEnvironment : MonoBehaviour
   {
     if (centerTile == null) return null;
 
-    Vector2Int agentGridPos = centerTile.GridPosition;
-    List<Tile> nearbyTiles = GetNeighboringTiles(centerTile, maxRange);
-
-    Building closestAbandoned = null;
-    float closestDistance = float.MaxValue;
-
-    foreach (Tile tile in nearbyTiles)
+    // Use FindClosestTile with condition for abandoned buildings
+    Tile foundTile = FindClosestTile(centerTile, maxRange, tile =>
     {
-      if (tile.HasBuilding())
-      {
-        Building building = tile.GetBuilding();
+      if (!tile.HasBuilding()) return false;
 
-        // Check if building is abandoned (completed, has housing capacity, but no inhabitants)
-        if (!(building is ConstructionSite) &&
-            building.RemainingHousingCapacity > 0)
-        {
-          // Calculate distance
-          float distance = Vector2Int.Distance(agentGridPos, tile.GridPosition);
-          if (distance < closestDistance)
-          {
-            closestDistance = distance;
-            closestAbandoned = building;
-          }
-        }
-      }
-    }
+      Building building = tile.GetBuilding();
+      return !(building is ConstructionSite) && building.RemainingHousingCapacity > 0;
+    });
 
-    return closestAbandoned;
+    return foundTile?.GetBuilding();
   }
 
 }

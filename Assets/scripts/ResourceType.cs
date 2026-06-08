@@ -1,9 +1,9 @@
 /// <summary>
-/// Centralized resource type constants to avoid string literals throughout the codebase.
-/// Use these constants whenever referencing resource names.
+/// Centralized resource type enum for type-safe, high-performance resource access.
+/// Using enum eliminates string lookups and enables pre-population for zero-check dictionary access.
 /// </summary>
-public static class ResourceType
+public enum ResourceType
 {
-  public const string Wood = "Wood";
-  public const string Berries = "Berries"; // Forageable food resource
+  Wood,
+  Berries // Forageable food resource
 }

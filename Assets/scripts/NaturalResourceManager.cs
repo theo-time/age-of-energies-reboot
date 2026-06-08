@@ -19,7 +19,7 @@ public class NaturalResourceManager : MonoBehaviour
   private int replenishmentInterval;
 
   // Cache of resource types and their max amounts
-  private Dictionary<string, int> resourceMaxAmounts;
+  private Dictionary<ResourceType, int> resourceMaxAmounts;
 
   void Awake()
   {
@@ -83,7 +83,7 @@ public class NaturalResourceManager : MonoBehaviour
   /// </summary>
   private void InitializeResourceMaxAmounts()
   {
-    resourceMaxAmounts = new Dictionary<string, int>
+    resourceMaxAmounts = new Dictionary<ResourceType, int>
     {
       { ResourceType.Wood, config.environment.woodAmount },
       { ResourceType.Berries, config.environment.berriesAmount }
@@ -182,7 +182,7 @@ public class NaturalResourceManager : MonoBehaviour
   /// <summary>
   /// Attempt to replenish a specific resource on a tile based on neighboring tile density.
   /// </summary>
-  private void TryReplenishResource(Tile tile, string resourceType)
+  private void TryReplenishResource(Tile tile, ResourceType resourceType)
   {
     // Skip if cannot grow this resource type on this tile
     if (!tile.GetCanGrowResource(resourceType))
@@ -228,7 +228,7 @@ public class NaturalResourceManager : MonoBehaviour
     }
   }
 
-  private bool isTileSuitableForResource(Tile tile, string resourceType)
+  private bool isTileSuitableForResource(Tile tile, ResourceType resourceType)
   {
     if (tile.GetBuilding() != null)
     {

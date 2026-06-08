@@ -149,7 +149,7 @@ public class AgentBrain
     return null;
   }
 
-  public Tile FindResource(string resourceName, int minAmount = 1)
+  public Tile FindResource(ResourceType resourceName, int minAmount = 1)
   {
 
     // If in explorationMode, only search every N ticks to avoid excessive pathfinding while wandering
@@ -161,54 +161,36 @@ public class AgentBrain
       return null;
     }
 
-    // Fast null check: cast to object to bypass Unity's operator overload
-    if ((object)agent.currentTile == null)
-    {
-      logger?.LogWarning($"cannot search resource [{resourceName}] because currentTile is null.");
-      return null;
-    }
-
-    logger?.LogInfo($"Searching for nearby tiles with at least {minAmount} {resourceName}. last checked at tick {explorationLastCheckedTick}, now tick {agent.age}.");
+    // logger?.LogInfo($"Searching for nearby tiles with at least {minAmount} {resourceName}. last checked at tick {explorationLastCheckedTick}, now tick {agent.age}.");
     explorationLastCheckedTick = agent.age;
-    List<Tile> neighboringTiles = GridEnvironment.Instance.GetNeighboringTiles(agent.currentTile, 4);
-    List<Tile> tilesWithResource = new List<Tile>();
 
-    foreach (Tile tile in neighboringTiles)
+    Tile tileWithResource = GridEnvironment.Instance.FindClosestTile(agent.currentTile, 4, tile => tile.GetResourceAmount(resourceName) > minAmount);
+    if (tileWithResource != null)
     {
-      if (tile.GetResourceAmount(resourceName) > minAmount)
-      {
-        tilesWithResource.Add(tile);
-      }
+      // agent.logger?.LogInfo($"Resetting target tile to {tileWithResource.name} with {tileWithResource.GetResourceAmount(resourceName)} {resourceName} on it.");
+      agent.setTargetTile(tileWithResource);
+      exploringSinceTick = null;
+      explorationLastCheckedTick = null;
+      return tileWithResource;
     }
 
-    if (tilesWithResource.Count == 0)
+    // logger?.LogInfo($"No nearby tiles with resource {resourceName} found. Exploring randomly.");
+    if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
     {
-
-      logger?.LogInfo($"No nearby tiles with resource {resourceName} found. Exploring randomly.");
-      if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
-      {
-        // Keep moving in current direction
-        agent.SetIsMoving(true);
-        return null;
-      }
-      if (exploringSinceTick.HasValue)
-        logger?.LogInfo($"Changing exploration direction for resource {resourceName} after {(agent.age - exploringSinceTick.Value).ToString()} ticks of exploration.");
-
-      if (exploringSinceTick.HasValue)
-        agent.SetMovementDirection(GetRandomExplorationDirectionInCone(agent.Direction));
-      else
-        agent.SetMovementDirection(GetRandomExplorationDirection());
-      agent.SetIsMoving(true);  // Start moving in the exploration direction
-      exploringSinceTick = agent.age;
+      // Keep moving in current direction
+      agent.SetIsMoving(true);
       return null;
     }
+    if (exploringSinceTick.HasValue)
+      logger?.LogInfo($"Changing exploration direction for resource {resourceName} after {(agent.age - exploringSinceTick.Value).ToString()} ticks of exploration.");
 
-    Tile chosenTile = tilesWithResource[Random.Range(0, tilesWithResource.Count)];
-    agent.logger?.LogInfo($"Resetting target tile to {chosenTile.name} with {chosenTile.GetResourceAmount(resourceName)} {resourceName} on it.");
-    agent.setTargetTile(chosenTile);
-    exploringSinceTick = null;
-    explorationLastCheckedTick = null;
-    return chosenTile;
+    if (exploringSinceTick.HasValue)
+      agent.SetMovementDirection(GetRandomExplorationDirectionInCone(agent.Direction));
+    else
+      agent.SetMovementDirection(GetRandomExplorationDirection());
+    agent.SetIsMoving(true);  // Start moving in the exploration direction
+    exploringSinceTick = agent.age;
+    return null;
   }
 
   private Vector2 GetRandomExplorationDirection()
@@ -243,10 +225,6 @@ public class AgentBrain
       Debug.LogWarning($"Agent position: {agent.transform.position}, current tile: {agent.currentTile?.name}, target tile: {agent.targetTile?.name}");
       // Log agent direction, isMoving state, and current task for debugging
       Debug.LogWarning($"Agent direction: {agent.Direction}, isMoving: {agent.IsMoving}");
-      if (currentTask != null)
-        Debug.LogError($"Current task: {currentTask.name}, fulfilled need: {currentTask.fulfilledNeed.Name}");
-      else
-        Debug.LogError("No current task.");
     }
   }
 

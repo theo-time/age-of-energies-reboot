@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 public class Tile : MonoBehaviour
@@ -6,7 +7,8 @@ public class Tile : MonoBehaviour
   public Vector2Int GridPosition { get; private set; }
   private ResourceContainer Resources { get; set; } = new ResourceContainer();
 
-  private Dictionary<string, bool> canGrowResource = new Dictionary<string, bool>();
+  // Pre-populate canGrowResource for zero-check access
+  private Dictionary<ResourceType, bool> canGrowResource = new Dictionary<ResourceType, bool>();
 
   private bool isTarget { get; set; }
   private bool isHovered { get; set; }
@@ -97,13 +99,16 @@ public class Tile : MonoBehaviour
       }
 
       // Enable one random tree variant
-      int randomIndex = Random.Range(0, treeParent.childCount);
+      int randomIndex = UnityEngine.Random.Range(0, treeParent.childCount);
       treeParent.GetChild(randomIndex).gameObject.SetActive(true);
       woodAssetRenderer = treeParent.GetChild(randomIndex).GetComponent<SpriteRenderer>();
     }
 
-    canGrowResource[ResourceType.Wood] = false;
-    canGrowResource[ResourceType.Berries] = false;
+    // Pre-populate all resource types for zero-check access
+    foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
+    {
+      canGrowResource[resourceType] = false;
+    }
 
     // Set sorting order for isometric rendering (must be called after renderers are initialized)
     UpdateSortingOrder();
@@ -246,17 +251,17 @@ public class Tile : MonoBehaviour
     return Resources;
   }
 
-  public int GetResourceAmount(string resourceType)
+  public int GetResourceAmount(ResourceType resourceType)
   {
     return Resources.GetAmount(resourceType);
   }
 
-  public void AddResource(string resourceType, int amount)
+  public void AddResource(ResourceType resourceType, int amount)
   {
     Resources.Add(resourceType, amount);
   }
 
-  public bool RemoveResource(string resourceType, int amount)
+  public bool RemoveResource(ResourceType resourceType, int amount)
   {
     return Resources.Remove(resourceType, amount);
   }
@@ -347,21 +352,13 @@ public class Tile : MonoBehaviour
     }
   }
 
-  public void SetCanGrowResource(string resourceType, bool canGrow)
+  public void SetCanGrowResource(ResourceType resourceType, bool canGrow)
   {
-    canGrowResource[resourceType] = canGrow;
+    canGrowResource[resourceType] = canGrow; // Direct access, no check needed
   }
 
-  public bool GetCanGrowResource(string resourceType)
+  public bool GetCanGrowResource(ResourceType resourceType)
   {
-    if (canGrowResource.TryGetValue(resourceType, out bool canGrow))
-    {
-      return canGrow;
-    }
-    else
-    {
-      Debug.LogWarning($"CanGrowResource not found for resource type {resourceType} on tile {name}");
-      return false;
-    }
+    return canGrowResource[resourceType]; // Direct access, guaranteed safe
   }
 }

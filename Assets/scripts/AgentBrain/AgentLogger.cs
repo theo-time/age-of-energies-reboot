@@ -26,7 +26,7 @@ public class AgentLogger
   private int? lastLoggedExploringSinceTick = null;
   private bool lastLoggedIsInHome = false;
   private bool lastLoggedIsResting = false;
-  private Dictionary<string, int> lastLoggedResources = new Dictionary<string, int>();
+  private Dictionary<ResourceType, int> lastLoggedResources = new Dictionary<ResourceType, int>();
 
   /// <summary>
   /// Initialize the run directory for this play session.

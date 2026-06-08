@@ -4,12 +4,20 @@ using System;
 
 public class ResourceContainer
 {
-  private Dictionary<string, int> resources = new Dictionary<string, int>();
+  // Pre-populate all resources with 0 for zero-check direct access
+  private Dictionary<ResourceType, int> resources = new Dictionary<ResourceType, int>();
   public event Action OnChanged;
 
   // Constructor to initialize with a dictionary of resources
-  public ResourceContainer(Dictionary<string, int> initialResources = null)
+  public ResourceContainer(Dictionary<ResourceType, int> initialResources = null)
   {
+    // Pre-populate ALL resource types with 0 to avoid any checks later
+    foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
+    {
+      resources[resourceType] = 0;
+    }
+
+    // Apply initial values if provided
     if (initialResources != null)
     {
       foreach (var kvp in initialResources)
@@ -19,61 +27,55 @@ public class ResourceContainer
     }
   }
 
-  public int GetAmount(string resource)
+  /// <summary>
+  /// Get resource amount with ZERO checks - direct dictionary access.
+  /// Guaranteed safe because all ResourceType enum values are pre-populated.
+  /// </summary>
+  public int GetAmount(ResourceType resource)
   {
-    return resources.ContainsKey(resource) ? resources[resource] : 0;
+    return resources[resource];
   }
 
-  public Dictionary<string, int> getResources()
+  public Dictionary<ResourceType, int> getResources()
   {
-    return new Dictionary<string, int>(resources);
+    return new Dictionary<ResourceType, int>(resources);
   }
 
-  public void Add(string resource, int amount)
+  public void Add(ResourceType resource, int amount)
   {
-    if (!resources.ContainsKey(resource))
-      resources[resource] = 0;
     resources[resource] += amount;
     OnChanged?.Invoke();
   }
 
-  public bool Remove(string resource, int amount)
+  public bool Remove(ResourceType resource, int amount)
   {
-    if (GetAmount(resource) >= amount)
+    int currentAmount = resources[resource];
+    if (currentAmount >= amount)
     {
-      resources[resource] -= amount;
-      if (resources[resource] <= 0)
-      {
-        resources.Remove(resource);
-      }
+      resources[resource] = currentAmount - amount;
       OnChanged?.Invoke();
       return true;
     }
     return false;
   }
 
-  public bool HasResources(Dictionary<string, int> requiredResources)
+  public bool HasResources(Dictionary<ResourceType, int> requiredResources)
   {
     foreach (var kvp in requiredResources)
     {
-      if (!resources.ContainsKey(kvp.Key) || resources[kvp.Key] < kvp.Value)
+      if (resources[kvp.Key] < kvp.Value)
         return false;
     }
     return true;
   }
 
-  public void Consume(Dictionary<string, int> requiredResources)
+  public void Consume(Dictionary<ResourceType, int> requiredResources)
   {
     bool changed = false;
     foreach (var kvp in requiredResources)
     {
-      if (resources.ContainsKey(kvp.Key))
-      {
-        resources[kvp.Key] -= kvp.Value;
-        changed = true;
-        if (resources[kvp.Key] <= 0)
-          resources.Remove(kvp.Key);
-      }
+      resources[kvp.Key] -= kvp.Value;
+      changed = true;
     }
     if (changed)
     {
@@ -81,5 +83,5 @@ public class ResourceContainer
     }
   }
 
-  public Dictionary<string, int> GetAll() => new Dictionary<string, int>(resources);
+  public Dictionary<ResourceType, int> GetAll() => new Dictionary<ResourceType, int>(resources);
 }
