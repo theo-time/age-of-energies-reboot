@@ -14,6 +14,9 @@ public class PublicWorks
   private readonly List<Workplace> workplaces = new List<Workplace>();
   public IReadOnlyList<Workplace> Workplaces => workplaces;
 
+  /// <summary>Raised when villagers have finished a public building.</summary>
+  public event System.Action<BuildingData> Finished;
+
   public PublicWorks(CommonStore store)
   {
     this.store = store;
@@ -52,6 +55,7 @@ public class PublicWorks
       workplace.Open(store);
       workplaces.Add(workplace);
     }
+    Finished?.Invoke(site.TargetData);
   }
 
   /// <summary>The open site closest to a villager, or null if there is nothing to build.</summary>

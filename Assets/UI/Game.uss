@@ -115,3 +115,22 @@
 .chart { flex-grow: 1; }
 .chart__label { position: absolute; font-size: var(--size-caption); color: var(--text-dim); margin: 0; padding: 0; }
 .chart__hover { left: 36px; top: 0; }
+
+/* Village log */
+.log { position: absolute; right: 24px; bottom: 24px; width: 380px; max-height: 320px; justify-content: flex-end; align-items: flex-end; overflow: hidden; }
+.log__entry {
+    flex-shrink: 0;
+    margin: 4px 0 0 0;
+    padding: 4px 12px;
+    font-size: var(--size-caption);
+    color: var(--text);
+    background-color: var(--panel);
+    border-radius: 4px;
+    white-space: normal;
+    opacity: 1;
+    transition-property: opacity, translate;
+    transition-duration: 2s;
+}
+.log__entry--good { color: var(--good); }
+.log__entry--bad { color: var(--danger); }
+.log__entry--fading { opacity: 0; translate: 0 -24px; }

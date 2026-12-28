@@ -13,6 +13,11 @@ public class Population : MonoBehaviour
   public int deadAgents = 0;
   public int departedAgents = 0;
   public int births = 0;
+
+  // For whoever tells or records the story of the village
+  public event System.Action<Agent> Born;
+  public event System.Action<Agent, string> Died; // With the cause of death
+  public event System.Action<Agent> Departed;
   public Dictionary<string, int> causesOfDeathCount = new Dictionary<string, int>();
 
   private List<Agent> agents = new List<Agent>();
@@ -56,7 +61,14 @@ public class Population : MonoBehaviour
     }
   }
 
-  public void SpawnAgent(Vector3 position)
+  /// <summary>A villager is born in the village, unlike the first ones who only appear.</summary>
+  public void RecordBirth(Vector3 position)
+  {
+    births++;
+    Born?.Invoke(SpawnAgent(position));
+  }
+
+  public Agent SpawnAgent(Vector3 position)
   {
     GameObject newAgentObj = Instantiate(agentPrefab, position, Quaternion.identity);
     Agent newAgent = newAgentObj.GetComponent<Agent>();
@@ -64,6 +76,7 @@ public class Population : MonoBehaviour
     agents.Add(newAgent);
     populationSize = agents.Count;
     agentId++;
+    return newAgent;
   }
 
   /// <summary>An agent has left the map alive.</summary>
@@ -71,6 +84,7 @@ public class Population : MonoBehaviour
   {
     Remove(agent);
     departedAgents++;
+    Departed?.Invoke(agent);
   }
 
   private void Remove(Agent agent)
@@ -93,6 +107,7 @@ public class Population : MonoBehaviour
     {
       causesOfDeathCount[causeOfDeath] = 1;
     }
+    Died?.Invoke(agent, causeOfDeath);
   }
 
   /// <summary>Average loyalty of the villagers, 0 when nobody is left.</summary>

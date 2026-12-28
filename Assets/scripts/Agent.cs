@@ -456,8 +456,7 @@ public class Agent : MonoBehaviour
     {
       // Spawn offspring at current grid position (will be projected to isometric by new agent)
       Vector2 spawnIsoPos = IsometricUtils.GridToIso(gridPosition);
-      populationManager.SpawnAgent(new Vector3(spawnIsoPos.x, spawnIsoPos.y, renderZ));
-      populationManager.births++;
+      populationManager.RecordBirth(new Vector3(spawnIsoPos.x, spawnIsoPos.y, renderZ));
     }
   }
 

@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Game.uss" />
+    <ui:VisualElement name="village-screen" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="log" class="log" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>
