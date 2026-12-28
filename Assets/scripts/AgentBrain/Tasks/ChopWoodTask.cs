@@ -17,8 +17,7 @@ public class ChopWoodTask : Task
   {
     if (agent.currentTile != null && agent.currentTile.GetResourceAmount(ResourceType.Wood) > 0)
     {
-      agent.resources.Add(ResourceType.Wood, 1); // Simulate chopping wood
-      agent.currentTile.RemoveResource(ResourceType.Wood, 1); // Remove wood from the tile
+      GatherAction.Execute(agent, agent.currentTile, ResourceType.Wood, 1);
       agent.stopMoving(); // Also clears the target flag
     }
     else if ((object)agent.targetTile != null && agent.targetTile.GetResourceAmount(ResourceType.Wood) > 0)

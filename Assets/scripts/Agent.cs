@@ -57,6 +57,10 @@ public class Agent : MonoBehaviour
   public ResourceContainer resources = new ResourceContainer();
   public GridEnvironment GridEnvironment;
 
+  // The village this agent belongs to: its policy, its common store
+  public Village Village { get; private set; }
+  public TaxAccount TaxAccount { get; } = new TaxAccount();
+
   // Grid position (simulation space - square grid)
   public Vector2 gridPosition;
 
@@ -90,12 +94,14 @@ public class Agent : MonoBehaviour
 
   // Public config accessors
   public float HungerThreshold => config?.agent.hungerThreshold ?? 70f;
+  public float StoreMealHungerThreshold => config.village.storeMealHungerThreshold;
   public float EnergyThreshold => config?.agent.energyThreshold ?? 30f;
   public AgentBrain Brain => brain;
 
   public void Initialize(Population manager, int id, GameConfig gameConfig)
   {
     populationManager = manager;
+    Village = Village.Instance;
     gameObject.name = "Agent_" + id;
     config = gameConfig;
     cachedTransform = transform;

@@ -24,6 +24,9 @@ public class GameConfig : ScriptableObject
   [Header("Calendar Configuration")]
   public CalendarConfig calendar = new CalendarConfig();
 
+  [Header("Village Configuration")]
+  public VillageConfig village = new VillageConfig();
+
   [Header("Cold Configuration")]
   public ColdConfig cold = new ColdConfig();
 
@@ -200,6 +203,31 @@ public class GameConfig : ScriptableObject
         default: return winterRegrowth;
       }
     }
+  }
+
+  [System.Serializable]
+  public class VillageConfig
+  {
+    [Header("Tax")]
+    [Range(0f, 1f)]
+    [Tooltip("Share of everything gathered that goes to the common store at the start of the game")]
+    public float startingTaxRate = 0.2f;
+
+    [Range(0f, 1f)]
+    [Tooltip("Highest tax a ruler can set")]
+    public float maxTaxRate = 0.5f;
+
+    [Header("Common store")]
+    [Min(0)]
+    [Tooltip("Food the common store can hold without a granary. Wood is unlimited.")]
+    public int foodCapacity = 500;
+
+    [Min(0)] public int startingFood = 0;
+    [Min(0)] public int startingWood = 0;
+
+    [Tooltip("A villager who finds no berries nearby eats from the common store from this hunger on. " +
+             "Higher than the hunger that sends them out to forage, so that they search for a while first.")]
+    public float storeMealHungerThreshold = 50f;
   }
 
   [System.Serializable]

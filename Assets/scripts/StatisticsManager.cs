@@ -366,7 +366,9 @@ public class StatisticsManager : MonoBehaviour
     foreach (var resourceType in resourceTypes)
     {
       var data = resourceData[resourceType];
-      data.totalOnMap = data.totalInTiles + data.totalInAgents;
+      if (Village.Instance != null)
+        data.totalInStore = Village.Instance.Store.GetAmount(resourceType);
+      data.totalOnMap = data.totalInTiles + data.totalInAgents + data.totalInStore;
 
       if (data.totalOnMap > 0)
       {
@@ -442,6 +444,7 @@ public class StatisticsManager : MonoBehaviour
         $"Resource_{resourceType}_TotalOnMap",
         $"Resource_{resourceType}_TotalInAgents",
         $"Resource_{resourceType}_TotalInTiles",
+        $"Resource_{resourceType}_TotalInStore",
         $"Resource_{resourceType}_PercentInAgents",
         $"Resource_{resourceType}_PercentInTiles",
         $"Resource_{resourceType}_AveragePerTile"
@@ -487,6 +490,7 @@ public class StatisticsManager : MonoBehaviour
         row.Add(resourceData.totalOnMap.ToString());
         row.Add(resourceData.totalInAgents.ToString());
         row.Add(resourceData.totalInTiles.ToString());
+        row.Add(resourceData.totalInStore.ToString());
         row.Add(resourceData.percentageInAgents.ToString("F2"));
         row.Add(resourceData.percentageInTiles.ToString("F2"));
         row.Add(resourceData.averagePerTile.ToString("F2"));
@@ -582,6 +586,7 @@ public class StatisticsManager : MonoBehaviour
           GUILayout.Label($"  Total: {data.totalOnMap}", style);
           GUILayout.Label($"  In Agents: {data.totalInAgents} ({data.percentageInAgents:F1}%)", style);
           GUILayout.Label($"  In Tiles: {data.totalInTiles} ({data.percentageInTiles:F1}%)", style);
+          GUILayout.Label($"  In Store: {data.totalInStore}", style);
           GUILayout.Label($"  Avg/Tile: {data.averagePerTile:F2}", style);
           GUILayout.Space(5);
         }
@@ -658,6 +663,7 @@ public class ResourceData
   public int totalOnMap;
   public int totalInAgents;
   public int totalInTiles;
+  public int totalInStore;
   public float percentageInAgents;
   public float percentageInTiles;
   public float averagePerTile;

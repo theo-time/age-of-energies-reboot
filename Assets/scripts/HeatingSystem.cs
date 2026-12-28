@@ -55,7 +55,10 @@ public class HeatingSystem : MonoBehaviour
   // Who pays for the fire, in order
   private int TakeWood(Building house, int amount)
   {
-    return house.TakeFromInhabitants(ResourceType.Wood, amount);
+    int taken = house.TakeFromInhabitants(ResourceType.Wood, amount);
+    if (taken < amount)
+      taken += house.Inhabitants[0].Village.Store.Withdraw(ResourceType.Wood, amount - taken);
+    return taken;
   }
 
   private void ExtinguishAll()

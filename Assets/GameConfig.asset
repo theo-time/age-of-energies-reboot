@@ -58,6 +58,13 @@ MonoBehaviour:
     summerRegrowth: 1
     autumnRegrowth: 1
     winterRegrowth: 0
+  village:
+    startingTaxRate: 0.2
+    maxTaxRate: 0.5
+    foodCapacity: 500
+    startingFood: 0
+    startingWood: 0
+    storeMealHungerThreshold: 50
   cold:
     heatingWoodPerWinter: 150
     heatingTickInterval: 30
