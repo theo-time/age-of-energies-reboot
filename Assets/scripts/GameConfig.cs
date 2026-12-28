@@ -37,6 +37,9 @@ public class GameConfig : ScriptableObject
   [Header("Loyalty Configuration")]
   public LoyaltyConfig loyalty = new LoyaltyConfig();
 
+  [Header("Session Configuration")]
+  public SessionConfig session = new SessionConfig();
+
   [Header("Debug Configuration")]
   public DebugConfig debug = new DebugConfig();
 
@@ -317,6 +320,17 @@ public class GameConfig : ScriptableObject
     [Range(0f, 100f)]
     [Tooltip("Below this, villagers leave the map for good")]
     public float leaveBelow = 20f;
+  }
+
+  [System.Serializable]
+  public class SessionConfig
+  {
+    [Min(1)]
+    [Tooltip("The game is won at the end of this year if anyone still lives in the village")]
+    public int yearsToSurvive = 10;
+
+    [Tooltip("Sandbox: the game never ends")]
+    public bool endless = false;
   }
 
   [System.Serializable]

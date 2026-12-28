@@ -88,6 +88,9 @@ MonoBehaviour:
     lossPerTaxPoint: 0.05
     disobeyBelow: 40
     leaveBelow: 20
+  session:
+    yearsToSurvive: 10
+    endless: 0
   debug:
     enableAgentConsoleLogs: 0
     enableAgentFileLogs: 0

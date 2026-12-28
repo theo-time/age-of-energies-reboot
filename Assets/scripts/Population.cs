@@ -12,6 +12,7 @@ public class Population : MonoBehaviour
   public int populationSize = 0;
   public int deadAgents = 0;
   public int departedAgents = 0;
+  public int births = 0;
   public Dictionary<string, int> causesOfDeathCount = new Dictionary<string, int>();
 
   private List<Agent> agents = new List<Agent>();

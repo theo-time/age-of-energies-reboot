@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Game.uss" />
+    <ui:VisualElement name="end-screen" class="screen end-screen hidden">
+        <ui:VisualElement class="panel end-screen__panel">
+            <ui:Label name="outcome" class="end-screen__title" text="The village lived through 10 years" />
+            <ui:Label name="summary" class="end-screen__summary" text="24 villagers live there today." />
+            <ui:VisualElement name="chart" class="end-screen__chart" />
+            <ui:VisualElement class="end-screen__facts">
+                <ui:VisualElement class="fact">
+                    <ui:Label class="caption" text="Deaths" />
+                    <ui:Label name="deaths" class="value" text="0" />
+                    <ui:Label name="causes" class="caption" text="" />
+                </ui:VisualElement>
+                <ui:VisualElement class="fact">
+                    <ui:Label class="caption" text="Left the village" />
+                    <ui:Label name="departures" class="value" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="fact">
+                    <ui:Label class="caption" text="Births" />
+                    <ui:Label name="births" class="value" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="fact">
+                    <ui:Label class="caption" text="Forest left" />
+                    <ui:Label name="forest" class="value" text="100%" />
+                    <ui:Label class="caption" text="of the first day" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Button name="restart" class="button button--on button--last end-screen__restart" text="Start a new village" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
