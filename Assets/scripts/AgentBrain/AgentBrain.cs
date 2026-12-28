@@ -41,6 +41,7 @@ public class AgentBrain
     {
             new HungerNeed(config),
             new RestNeed(config),
+            new WarmthNeed(config),
             new ShelterNeed(),
     };
 
@@ -49,7 +50,8 @@ public class AgentBrain
     {
             new ForageStrategy(),
             new SedentaryStrategy(),
-            new RestStrategy()
+            new RestStrategy(),
+            new WarmthStrategy(),
     };
 
     strategies = new Dictionary<string, Strategy>();

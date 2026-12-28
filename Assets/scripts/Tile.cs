@@ -201,6 +201,7 @@ public class Tile : MonoBehaviour
     {
       currentBuilding.Initialize(this);
     }
+    GridEnvironment.Instance.RegisterBuilding(currentBuilding);
     UpdatebuildingSortingOrder();
   }
 
@@ -208,6 +209,7 @@ public class Tile : MonoBehaviour
   {
     if (currentBuilding != null)
     {
+      GridEnvironment.Instance.UnregisterBuilding(currentBuilding);
       Destroy(currentBuilding.gameObject);
     }
     currentBuilding = newBuilding;
@@ -215,6 +217,7 @@ public class Tile : MonoBehaviour
     {
       currentBuilding.Initialize(this);
     }
+    GridEnvironment.Instance.RegisterBuilding(currentBuilding);
     UpdatebuildingSortingOrder();
   }
 

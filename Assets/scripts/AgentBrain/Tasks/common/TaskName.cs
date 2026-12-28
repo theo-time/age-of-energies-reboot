@@ -12,6 +12,7 @@ public enum TaskName
   Forage,
   ForageBerries,
   ChopWood,
+  GatherHeatingWood,
 
   // Rest and recovery tasks
   Rest,

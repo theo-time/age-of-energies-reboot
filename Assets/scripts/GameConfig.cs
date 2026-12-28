@@ -24,6 +24,9 @@ public class GameConfig : ScriptableObject
   [Header("Calendar Configuration")]
   public CalendarConfig calendar = new CalendarConfig();
 
+  [Header("Cold Configuration")]
+  public ColdConfig cold = new ColdConfig();
+
   [Header("Debug Configuration")]
   public DebugConfig debug = new DebugConfig();
 
@@ -197,6 +200,35 @@ public class GameConfig : ScriptableObject
         default: return winterRegrowth;
       }
     }
+  }
+
+  [System.Serializable]
+  public class ColdConfig
+  {
+    [Min(0)]
+    [Tooltip("Wood a lived-in house burns over the whole winter")]
+    public int heatingWoodPerWinter = 150;
+
+    [Min(1)]
+    [Tooltip("Houses burn wood every N ticks")]
+    public int heatingTickInterval = 30;
+
+    [Min(0f)]
+    [Tooltip("In winter, villagers go out for wood when their pile lasts less than this many days")]
+    public float lowWoodPileDays = 5f;
+
+    [Tooltip("Warmth of a villager who is not cold at all. Death at 0.")]
+    public float maxWarmth = 100f;
+
+    [Min(0.1f)]
+    [Tooltip("Winter days without a fire before a villager dies of cold")]
+    public float daysToFreeze = 11f;
+
+    [Min(0.1f)]
+    [Tooltip("Days to warm up completely by the fire, or once winter is over")]
+    public float daysToWarmUp = 2f;
+
+    public bool IsCold(Season season) => season == Season.Winter;
   }
 
   [System.Serializable]

@@ -13,6 +13,13 @@ public class GridEnvironment : MonoBehaviour
 
   public static GridEnvironment Instance { get; private set; }
 
+  // Every building and construction site on the map, kept up to date by Tile
+  private readonly List<Building> buildings = new List<Building>();
+  public IReadOnlyList<Building> Buildings => buildings;
+
+  public void RegisterBuilding(Building building) => buildings.Add(building);
+  public void UnregisterBuilding(Building building) => buildings.Remove(building);
+
   // Pre-computed distance masks for efficient distance-ordered neighbor lookups
   // Key: radius, Value: list of offset vectors sorted by distance from origin
   private static Dictionary<int, List<Vector2Int>> distanceMaskCache = new Dictionary<int, List<Vector2Int>>();

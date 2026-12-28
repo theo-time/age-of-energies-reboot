@@ -58,6 +58,13 @@ MonoBehaviour:
     summerRegrowth: 1
     autumnRegrowth: 1
     winterRegrowth: 0
+  cold:
+    heatingWoodPerWinter: 150
+    heatingTickInterval: 30
+    lowWoodPileDays: 5
+    maxWarmth: 100
+    daysToFreeze: 11
+    daysToWarmUp: 2
   debug:
     enableAgentConsoleLogs: 0
     enableAgentFileLogs: 0

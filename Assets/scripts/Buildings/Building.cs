@@ -18,6 +18,9 @@ public abstract class Building : MonoBehaviour
   private List<Agent> agentsInside = new List<Agent>();
   public IReadOnlyList<Agent> AgentsInside => agentsInside.AsReadOnly();
 
+  // Only houses have one
+  public Hearth Hearth { get; private set; }
+
   private int remainingHousingCapacity;
   public int RemainingHousingCapacity => remainingHousingCapacity;
 
@@ -39,6 +42,8 @@ public abstract class Building : MonoBehaviour
     name = buildingData.name;
     HousingCapacity = buildingData.HousingCapacity;
     remainingHousingCapacity = HousingCapacity;
+    if (HousingCapacity > 0)
+      Hearth = new Hearth();
     Tile = tile;
     ConstructionMaterials = new ResourceContainer(buildingData.GetCostDictionary());
     InitializeRenderer();
@@ -96,6 +101,34 @@ public abstract class Building : MonoBehaviour
     }
     Debug.LogWarning($"Trying to remove inhabitant {agent.gameObject.name} from building {name} on tile {Tile.name} but not found.");
     return false;
+  }
+
+  /// <summary>
+  /// How much of a resource the people living here carry in total.
+  /// </summary>
+  public int CountInhabitantsResource(ResourceType resourceType)
+  {
+    int total = 0;
+    foreach (Agent inhabitant in inhabitants)
+      total += inhabitant.resources.GetAmount(resourceType);
+    return total;
+  }
+
+  /// <summary>
+  /// Takes up to the given amount from what the people living here carry. Returns what was taken.
+  /// </summary>
+  public int TakeFromInhabitants(ResourceType resourceType, int amount)
+  {
+    int missing = amount;
+    foreach (Agent inhabitant in inhabitants)
+    {
+      if (missing == 0)
+        break;
+      int taken = Mathf.Min(missing, inhabitant.resources.GetAmount(resourceType));
+      if (taken > 0 && inhabitant.resources.Remove(resourceType, taken))
+        missing -= taken;
+    }
+    return amount - missing;
   }
 
   public bool AddAgentInside(Agent agent)

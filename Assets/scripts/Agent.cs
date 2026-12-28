@@ -6,6 +6,7 @@ public class Agent : MonoBehaviour
   public int age = 0;
   public float hunger = 0f; // Initialized from config
   public float energy = 100f; // Initialized from config
+  public float warmth = 100f; // Initialized from config. Only drops in winter, without a fire.
 
   public Tile homeTile;
   public Tile targetHomeTile;
@@ -83,6 +84,10 @@ public class Agent : MonoBehaviour
   // Config reference
   private GameConfig config;
 
+  private GameCalendar calendar;
+  private float warmthLossPerTick;
+  private float warmthGainPerTick;
+
   // Public config accessors
   public float HungerThreshold => config?.agent.hungerThreshold ?? 70f;
   public float EnergyThreshold => config?.agent.energyThreshold ?? 30f;
@@ -106,6 +111,11 @@ public class Agent : MonoBehaviour
     float energyVariation = gameConfig.agent.startingEnergy * 0.2f;
     energy = gameConfig.agent.startingEnergy + Random.Range(-energyVariation, energyVariation);
     energy = Mathf.Clamp(energy, 0f, gameConfig.agent.maxEnergy);
+
+    warmth = gameConfig.cold.maxWarmth;
+    calendar = TimeManager.Instance.Calendar;
+    warmthLossPerTick = gameConfig.cold.maxWarmth / (gameConfig.cold.daysToFreeze * calendar.TicksPerDay);
+    warmthGainPerTick = gameConfig.cold.maxWarmth / (gameConfig.cold.daysToWarmUp * calendar.TicksPerDay);
 
     // Random offset to distribute brain ticks across simulation ticks
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
@@ -156,6 +166,11 @@ public class Agent : MonoBehaviour
       energy -= config.agent.energyDecreasePerTick;
     }
 
+    if (IsInTheCold())
+      warmth -= warmthLossPerTick;
+    else if (warmth < config.cold.maxWarmth)
+      warmth = Mathf.Min(warmth + warmthGainPerTick, config.cold.maxWarmth);
+
     // Log critical hunger state for debugging
     // if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
     // {
@@ -182,6 +197,14 @@ public class Agent : MonoBehaviour
 
     Move();
     CheckDeath();
+  }
+
+  /// <summary>
+  /// A fire at home keeps its people warm wherever they are: going out for food or wood is not deadly by itself.
+  /// </summary>
+  public bool IsInTheCold()
+  {
+    return config.cold.IsCold(calendar.Season) && !(HasHome() && _homeBuilding.Hearth != null && _homeBuilding.Hearth.IsLit);
   }
 
   public void Move()
@@ -296,13 +319,14 @@ public class Agent : MonoBehaviour
 
   void CheckDeath()
   {
-    if (config.agent.enableDie && (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger || energy <= 0))
+    if (config.agent.enableDie && (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger || warmth <= 0 || energy <= 0))
     {
       // Log critical info before death for debugging
       string deathReason = age >= config.agent.naturalDeathAge ? "Old Age" :
                           hunger >= config.agent.maxHunger ? "Starvation" :
+                          warmth <= 0 ? "Cold" :
                           "Exhaustion";
-      logger?.LogWarning($"DEATH IMMINENT ({deathReason}) - Age: {age}, Hunger: {hunger:F2}, Energy: {energy:F2}");
+      logger?.LogWarning($"DEATH IMMINENT ({deathReason}) - Age: {age}, Hunger: {hunger:F2}, Warmth: {warmth:F2}, Energy: {energy:F2}");
       Die(deathReason);
     }
   }

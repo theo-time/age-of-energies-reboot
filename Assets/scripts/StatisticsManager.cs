@@ -33,6 +33,9 @@ public class StatisticsManager : MonoBehaviour
   // Cached resource types for iteration
   private static readonly ResourceType[] resourceTypes = { ResourceType.Wood, ResourceType.Berries };
 
+  // Task groups shown in the panel and exported to CSV, see GetTaskCategory
+  private static readonly string[] taskCategories = { "Idle", "Berries", "BuildHome", "Heating", "Rest", "Moving", "Exploration", "Other" };
+
   public StatisticsSnapshot LatestSnapshot => snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
   public List<StatisticsSnapshot> AllSnapshots => new List<StatisticsSnapshot>(snapshots);
   public int SnapshotCount => snapshots.Count;
@@ -140,16 +143,10 @@ public class StatisticsManager : MonoBehaviour
     float totalStarvation = 0;
     float totalExhaustion = 0;
     int exploringCount = 0;
-    Dictionary<string, int> taskCounts = new Dictionary<string, int>
-    {
-      { "Idle", 0 },
-      { "Berries", 0 },
-      { "BuildHome", 0 },
-      { "Rest", 0 },
-      { "Moving", 0 },
-      { "Exploration", 0 },
-      { "Other", 0 }
-    };
+    float totalCold = 0;
+    var taskCounts = new Dictionary<string, int>();
+    foreach (string category in taskCategories)
+      taskCounts[category] = 0;
 
     foreach (var agent in agents)
     {
@@ -164,6 +161,9 @@ public class StatisticsManager : MonoBehaviour
       // Exhaustion: normalized energy depletion (0 to 1, inverted since lower energy = more exhausted)
       float maxEnergy = agent.Brain != null ? 100f : 100f; // Could get from config
       totalExhaustion += Mathf.Clamp01(1f - (agent.energy / maxEnergy));
+
+      // Cold: 0 when warm, 1 at death
+      totalCold += Mathf.Clamp01(1f - agent.warmth / 100f);
 
       // Task tracking
       if (agent.Brain != null)
@@ -206,6 +206,8 @@ public class StatisticsManager : MonoBehaviour
       starvationAverage = totalStarvation / agentCount,
       exhaustionTotal = totalExhaustion,
       exhaustionAverage = totalExhaustion / agentCount,
+      coldTotal = totalCold,
+      coldAverage = totalCold / agentCount,
       taskCounts = taskCounts,
       taskPercentages = taskPercentages,
       exploringCount = exploringCount,
@@ -251,6 +253,9 @@ public class StatisticsManager : MonoBehaviour
       case TaskName.SetHome:
       case TaskName.ClaimAbandonedHome:
         return "BuildHome";
+
+      case TaskName.GatherHeatingWood:
+        return "Heating";
 
       case TaskName.MoveToTile:
       case TaskName.MoveToHomePosition:
@@ -412,21 +417,15 @@ public class StatisticsManager : MonoBehaviour
       "Agents_StarvationAverage",
       "Agents_ExhaustionTotal",
       "Agents_ExhaustionAverage",
-      "Agents_Task_Idle_Count",
-      "Agents_Task_Idle_Percent",
-      "Agents_Task_Berries_Count",
-      "Agents_Task_Berries_Percent",
-      "Agents_Task_BuildHome_Count",
-      "Agents_Task_BuildHome_Percent",
-      "Agents_Task_Rest_Count",
-      "Agents_Task_Rest_Percent",
-      "Agents_Task_Moving_Count",
-      "Agents_Task_Moving_Percent",
-      "Agents_Task_Exploration_Count",
-      "Agents_Task_Exploration_Percent",
-      "Agents_Task_Other_Count",
-      "Agents_Task_Other_Percent"
+      "Agents_ColdTotal",
+      "Agents_ColdAverage"
     });
+
+    foreach (string category in taskCategories)
+    {
+      headers.Add($"Agents_Task_{category}_Count");
+      headers.Add($"Agents_Task_{category}_Percent");
+    }
 
     // Building headers
     headers.AddRange(new[] {
@@ -465,21 +464,15 @@ public class StatisticsManager : MonoBehaviour
       row.Add(snapshot.agents.exhaustionTotal.ToString("F2"));
       row.Add(snapshot.agents.exhaustionAverage.ToString("F4"));
 
+      row.Add(snapshot.agents.coldTotal.ToString("F2"));
+      row.Add(snapshot.agents.coldAverage.ToString("F4"));
+
       // Task data
-      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Idle", 0).ToString());
-      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Idle", 0f).ToString("F2"));
-      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Berries", 0).ToString());
-      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Berries", 0f).ToString("F2"));
-      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("BuildHome", 0).ToString());
-      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("BuildHome", 0f).ToString("F2"));
-      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Rest", 0).ToString());
-      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Rest", 0f).ToString("F2"));
-      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Moving", 0).ToString());
-      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Moving", 0f).ToString("F2"));
-      row.Add(snapshot.agents.exploringCount.ToString());
-      row.Add(snapshot.agents.exploringPercentage.ToString("F2"));
-      row.Add(snapshot.agents.taskCounts.GetValueOrDefault("Other", 0).ToString());
-      row.Add(snapshot.agents.taskPercentages.GetValueOrDefault("Other", 0f).ToString("F2"));
+      foreach (string category in taskCategories)
+      {
+        row.Add(snapshot.agents.taskCounts.GetValueOrDefault(category, 0).ToString());
+        row.Add(snapshot.agents.taskPercentages.GetValueOrDefault(category, 0f).ToString("F2"));
+      }
 
       // Building data
       row.Add(snapshot.buildings.houseCount.ToString());
@@ -554,6 +547,7 @@ public class StatisticsManager : MonoBehaviour
     GUILayout.Label($"Homelessness: {snapshot.agents.homelessnessTotal:F0} ({snapshot.agents.homelessnessAverage:F2} avg)", style);
     GUILayout.Label($"Starvation: {snapshot.agents.starvationTotal:F1} ({snapshot.agents.starvationAverage:F3} avg)", style);
     GUILayout.Label($"Exhaustion: {snapshot.agents.exhaustionTotal:F1} ({snapshot.agents.exhaustionAverage:F3} avg)", style);
+    GUILayout.Label($"Cold: {snapshot.agents.coldTotal:F1} ({snapshot.agents.coldAverage:F3} avg)", style);
     GUILayout.Label($"Exploring: {snapshot.agents.exploringCount} ({snapshot.agents.exploringPercentage:F1}%)", style);
     GUILayout.Space(5);
 
@@ -626,6 +620,8 @@ public class AgentStatistics
   public float starvationAverage;
   public float exhaustionTotal;
   public float exhaustionAverage;
+  public float coldTotal;
+  public float coldAverage;
   public Dictionary<string, int> taskCounts;
   public Dictionary<string, float> taskPercentages;
   public int exploringCount;

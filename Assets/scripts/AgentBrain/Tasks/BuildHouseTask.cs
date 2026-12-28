@@ -18,9 +18,9 @@ public class BuildHouseTask : CompositeTask
       return; // Straight to construction, see Perform
 
     subTasks.Enqueue(new ClaimAbandonedHomeTask(agent, this.context));
-    subTasks.Enqueue(new ChooseHomePositionTask(agent, this.context));
-    subTasks.Enqueue(new MoveToHomePositionTask(agent, this.context));
+    // Wood first: choosing the tile before would mean walking there, back to the trees, and there again
     subTasks.Enqueue(new ChopWoodTask(agent, house.GetCost(ResourceType.Wood), this.context));
+    subTasks.Enqueue(new ChooseHomePositionTask(agent, this.context));
     subTasks.Enqueue(new SetConstructionSiteTask(agent, this.context));
   }
 
