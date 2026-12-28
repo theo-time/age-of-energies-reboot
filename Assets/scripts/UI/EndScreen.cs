@@ -42,7 +42,10 @@ public class EndScreen : MonoBehaviour
 
     VisualElement chart = screen.Q("chart");
     chart.Clear();
-    chart.Add(new PopulationChart(report.PopulationBySeason));
+    var lines = new LineChart(GameCalendar.SeasonsPerYear, DescribeSeason);
+    lines.Show("Villagers at the end of each season", new[] { new LineChart.Series {
+      Name = "Villagers", Color = LineChart.Amber, Values = report.PopulationBySeason.Select(count => (float)count).ToList() } });
+    chart.Add(lines);
 
     int deaths = report.DeathsByCause.Values.Sum();
     screen.Q<Label>("deaths").text = deaths.ToString();
@@ -52,6 +55,15 @@ public class EndScreen : MonoBehaviour
     screen.Q<Label>("forest").text = $"{Mathf.RoundToInt(report.ForestLeft * 100f)}%";
 
     screen.RemoveFromClassList("hidden");
+  }
+
+  // The first value is the population at the start, the others are taken at the end of each season
+  private static string DescribeSeason(int index)
+  {
+    if (index == 0)
+      return "First day";
+    int season = index - 1;
+    return $"{(Season)(season % GameCalendar.SeasonsPerYear)}, year {season / GameCalendar.SeasonsPerYear + 1}";
   }
 
   private static string DescribeCauses(Dictionary<string, int> deathsByCause)

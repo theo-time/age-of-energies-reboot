@@ -10,6 +10,8 @@ public static class GatherAction
     if (amount <= 0 || !tile.RemoveResource(resourceType, amount))
       return false;
 
+    agent.Village.Production.Record(resourceType, amount);
+
     // Villagers who no longer obey keep everything
     float taxRate = agent.Loyalty.Obeys ? agent.Village.Policy.TaxRate : 0f;
     int taxDue = agent.TaxAccount.GetTaxDue(resourceType, amount, taxRate);

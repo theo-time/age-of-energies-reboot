@@ -14,6 +14,7 @@ public class Village : MonoBehaviour
   private VillagePolicy policy;
   public IVillagePolicy Policy => policy;
   public CommonStore Store { get; private set; }
+  public Production Production { get; } = new Production();
   public PublicWorks Works { get; private set; }
   public VillageOrders Orders { get; private set; }
 
@@ -32,7 +33,7 @@ public class Village : MonoBehaviour
     Store.Deposit(ResourceType.Wood, config.village.startingWood);
 
     policy = new VillagePolicy();
-    Works = new PublicWorks(Store);
+    Works = new PublicWorks(Store, Production);
     Orders = new VillageOrders(policy, Works, config);
     Orders.SetTaxRate(config.village.startingTaxRate);
   }

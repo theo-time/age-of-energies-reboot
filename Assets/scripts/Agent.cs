@@ -104,6 +104,12 @@ public class Agent : MonoBehaviour
   private float warmthLossPerTick;
   private float warmthGainPerTick;
 
+  /// <summary>1 = fine, 0 = dead: the worse of hunger and cold. Tiredness is told apart by energy.</summary>
+  public float Health01 => Mathf.Clamp01(Mathf.Min(1f - hunger / config.agent.maxHunger, warmth / config.cold.maxWarmth));
+
+  /// <summary>Whether this villager eats enough to have children.</summary>
+  public bool IsFertile => hunger < config.agent.reproductionHungerThreshold;
+
   // Public config accessors
   public float HungerThreshold => config?.agent.hungerThreshold ?? 70f;
   public float StoreMealHungerThreshold => config.village.storeMealHungerThreshold;
@@ -204,7 +210,7 @@ public class Agent : MonoBehaviour
     // }
 
     // Reproduce with probability (only if hunger is below threshold)
-    if (hunger < config.agent.reproductionHungerThreshold && Random.value < config.agent.reproductionProbability && config.agent.enableReproduce)
+    if (IsFertile && Random.value < config.agent.reproductionProbability && config.agent.enableReproduce)
     {
       Reproduce();
     }

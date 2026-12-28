@@ -11,7 +11,7 @@ public abstract class Workplace : Building
   public bool HasFreePlace => WorkerCount < Places;
 
   /// <summary>Called once by the village when the building is finished.</summary>
-  public abstract void Open(CommonStore store);
+  public abstract void Open(CommonStore store, Production production);
 
   /// <summary>Whether somebody holding this place has something to do now.</summary>
   protected abstract bool HasWork(int place);

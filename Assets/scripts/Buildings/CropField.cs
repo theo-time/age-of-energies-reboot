@@ -22,6 +22,7 @@ public class CropField : Workplace
   private Crop crop;
   private GameCalendar calendar;
   private CommonStore store;
+  private Production production;
   private float workPerBrainTick;
 
   private List<Tile> land;
@@ -39,9 +40,10 @@ public class CropField : Workplace
       landRenderers.Add(CreateLandRenderer(landTile));
   }
 
-  public override void Open(CommonStore store)
+  public override void Open(CommonStore store, Production production)
   {
     this.store = store;
+    this.production = production;
     crop = new Crop(config.farm.foodPerHarvest, config.farm.workers);
     SetPlaces(config.farm.workers);
 
@@ -79,8 +81,15 @@ public class CropField : Workplace
   {
     // Spread over the season, so that a full store has time to make room
     if (calendar.Season == Season.Autumn)
-      crop.BringIn((float)calendar.DayOfSeason / calendar.DaysPerSeason, food => store.Deposit(ResourceType.Berries, food));
+      crop.BringIn((float)calendar.DayOfSeason / calendar.DaysPerSeason, StoreHarvest);
     UpdateLook();
+  }
+
+  private int StoreHarvest(int food)
+  {
+    int accepted = store.Deposit(ResourceType.Berries, food);
+    production.Record(ResourceType.Berries, accepted);
+    return accepted;
   }
 
   private void UpdateLook()

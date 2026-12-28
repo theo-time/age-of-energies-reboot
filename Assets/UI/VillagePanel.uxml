@@ -1,6 +1,16 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Game.uss" />
     <ui:VisualElement name="village-screen" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="village" class="panel village">
+            <ui:VisualElement class="section section--first">
+                <ui:Label text="Villagers" class="title" />
+                <ui:VisualElement name="bars" />
+                <ui:Label name="births-hint" class="caption" />
+            </ui:VisualElement>
+            <ui:VisualElement name="history" class="section">
+                <ui:VisualElement name="tabs" class="tabs" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="log" class="log" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

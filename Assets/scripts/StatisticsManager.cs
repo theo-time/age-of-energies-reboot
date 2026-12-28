@@ -40,6 +40,9 @@ public class StatisticsManager : MonoBehaviour
   public List<StatisticsSnapshot> AllSnapshots => new List<StatisticsSnapshot>(snapshots);
   public int SnapshotCount => snapshots.Count;
 
+  /// <summary>One record per day since the start of the game, for the charts. Never trimmed.</summary>
+  public VillageHistory History { get; } = new VillageHistory();
+
   void Awake()
   {
     if (Instance != null && Instance != this)
@@ -87,11 +90,38 @@ public class StatisticsManager : MonoBehaviour
 
   private void OnSimulationTick(long currentTick)
   {
+    if (TimeManager.Instance.Calendar.Day >= History.DayCount)
+      RecordDay();
+
     // Only collect at specified intervals
     if (currentTick % collectionInterval != 0)
       return;
 
     CollectStatistics(currentTick);
+  }
+
+  private void RecordDay()
+  {
+    AgentStatistics agents = CollectAgentStatistics();
+    Dictionary<ResourceType, ResourceData> resources = CollectResourceStatistics().resourceData;
+    ResourceData food = resources[ResourceType.Berries];
+    ResourceData wood = resources[ResourceType.Wood];
+    Production production = Village.Instance.Production;
+    History.Record(new VillageDay
+    {
+      Villagers = agents.count,
+      TotalBirths = population.births,
+      TotalLosses = population.causesOfDeathCount.Values.Sum() + population.departedAgents,
+      Energy01 = agents.count > 0 ? 1f - agents.exhaustionAverage : 0f,
+      Health01 = agents.healthAverage,
+      Homeless01 = agents.homelessnessAverage,
+      TotalFoodProduced = production.GetTotal(ResourceType.Berries),
+      TotalWoodProduced = production.GetTotal(ResourceType.Wood),
+      FoodStored = food.totalInStore,
+      WoodStored = wood.totalInStore,
+      FoodOnLand = food.totalInTiles,
+      WoodOnLand = wood.totalInTiles
+    });
   }
 
   private void CollectStatistics(long tick)
@@ -145,6 +175,8 @@ public class StatisticsManager : MonoBehaviour
     float totalExhaustion = 0;
     int exploringCount = 0;
     float totalCold = 0;
+    float totalHealth = 0;
+    int fertileCount = 0;
     var taskCounts = new Dictionary<string, int>();
     foreach (string category in taskCategories)
       taskCounts[category] = 0;
@@ -165,6 +197,10 @@ public class StatisticsManager : MonoBehaviour
 
       // Cold: 0 when warm, 1 at death
       totalCold += Mathf.Clamp01(1f - agent.warmth / 100f);
+
+      totalHealth += agent.Health01;
+      if (agent.IsFertile)
+        fertileCount++;
 
       // Task tracking
       if (agent.Brain != null)
@@ -209,6 +245,8 @@ public class StatisticsManager : MonoBehaviour
       exhaustionAverage = totalExhaustion / agentCount,
       coldTotal = totalCold,
       coldAverage = totalCold / agentCount,
+      healthAverage = totalHealth / agentCount,
+      fertileCount = fertileCount,
       loyaltyAverage = population.GetAverageLoyalty(),
       departedTotal = population.departedAgents,
       taskCounts = taskCounts,
@@ -438,6 +476,8 @@ public class StatisticsManager : MonoBehaviour
       "Agents_ExhaustionAverage",
       "Agents_ColdTotal",
       "Agents_ColdAverage",
+      "Agents_HealthAverage",
+      "Agents_FertileCount",
       "Agents_LoyaltyAverage",
       "Agents_DepartedTotal"
     });
@@ -489,6 +529,8 @@ public class StatisticsManager : MonoBehaviour
 
       row.Add(snapshot.agents.coldTotal.ToString("F2"));
       row.Add(snapshot.agents.coldAverage.ToString("F4"));
+      row.Add(snapshot.agents.healthAverage.ToString("F4"));
+      row.Add(snapshot.agents.fertileCount.ToString());
       row.Add(snapshot.agents.loyaltyAverage.ToString("F2"));
       row.Add(snapshot.agents.departedTotal.ToString());
 
@@ -652,6 +694,8 @@ public class AgentStatistics
   public float exhaustionAverage;
   public float coldTotal;
   public float coldAverage;
+  public float healthAverage; // 1 = fine, see Agent.Health01
+  public int fertileCount; // Fed enough to have children
   public float loyaltyAverage;
   public int departedTotal; // Since the start of the game
   public Dictionary<string, int> taskCounts;

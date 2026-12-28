@@ -6,6 +6,7 @@ using System.Collections.Generic;
 public class PublicWorks
 {
   private readonly CommonStore store;
+  private readonly Production production;
   private readonly List<ConstructionSite> openSites = new List<ConstructionSite>();
 
   /// <summary>Sites waiting for builders, oldest first.</summary>
@@ -17,9 +18,10 @@ public class PublicWorks
   /// <summary>Raised when villagers have finished a public building.</summary>
   public event System.Action<BuildingData> Finished;
 
-  public PublicWorks(CommonStore store)
+  public PublicWorks(CommonStore store, Production production)
   {
     this.store = store;
+    this.production = production;
   }
 
   /// <summary>Whether the building could be placed here now, and if not, why.</summary>
@@ -52,7 +54,7 @@ public class PublicWorks
       store.AddCapacity(ResourceType.Berries, site.TargetData.FoodStorage);
     if (building is Workplace workplace)
     {
-      workplace.Open(store);
+      workplace.Open(store, production);
       workplaces.Add(workplace);
     }
     Finished?.Invoke(site.TargetData);

@@ -113,8 +113,26 @@
 .fact { flex-grow: 1; flex-basis: 0; }
 
 .chart { flex-grow: 1; }
+.chart__plot { flex-grow: 1; }
+.chart__legend { flex-direction: row; flex-wrap: wrap; margin-top: 2px; }
+.chart__entry { flex-direction: row; align-items: center; margin-right: 14px; }
+.chart__key { width: 12px; height: 12px; border-radius: 6px; margin-right: 6px; }
+.chart__value { font-size: var(--size-caption); color: var(--text); margin: 0; padding: 0; }
+.chart__scale { left: 0; width: 40px; -unity-text-align: upper-right; }
 .chart__label { position: absolute; font-size: var(--size-caption); color: var(--text-dim); margin: 0; padding: 0; }
-.chart__hover { left: 36px; top: 0; }
+
+/* Village panel */
+.village { position: absolute; right: 24px; top: 150px; width: 420px; }
+.bar { flex-direction: row; align-items: center; margin-top: 6px; }
+.bar__name { width: 100px; margin: 0; padding: 0; }
+.bar__track { flex-grow: 1; height: 14px; background-color: var(--panel-edge); border-radius: 4px; overflow: hidden; }
+.bar__fill { height: 100%; width: 0; border-radius: 4px; background-color: var(--good); }
+.bar__fill--danger { background-color: var(--danger); }
+.bar__value { width: 58px; margin: 0; padding: 0; -unity-text-align: middle-right; -unity-font-style: bold; }
+#births-hint { margin-top: 8px; }
+.tabs { flex-direction: row; margin-bottom: 8px; }
+.tab { flex-grow: 1; flex-basis: 0; margin-right: 4px; padding: 4px 0; min-height: 34px; font-size: var(--size-caption); }
+#history .chart { height: 250px; }
 
 /* Village log */
 .log { position: absolute; right: 24px; bottom: 24px; width: 380px; max-height: 320px; justify-content: flex-end; align-items: flex-end; overflow: hidden; }
