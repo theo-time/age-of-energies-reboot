@@ -24,6 +24,32 @@ public class PublicWorks
     this.production = production;
   }
 
+  /// <summary>The heart of the village, or null as long as nobody has founded it.</summary>
+  public Building Center { get; private set; }
+
+  public BuildingPlacementResult CanFound(BuildingData data, Tile tile)
+  {
+    return Center != null
+      ? BuildingPlacementResult.Failure(BuildingPlacementFailureReason.AlreadyFounded)
+      : BuildingPlacementService.Validate(tile, data);
+  }
+
+  /// <summary>Founds the village: its centre is free and stands at once.</summary>
+  public BuildingPlacementResult Found(BuildingData data, Tile tile)
+  {
+    BuildingPlacementResult placement = CanFound(data, tile);
+    if (!placement.IsValid)
+      return placement;
+
+    foreach (Tile covered in GridEnvironment.Instance.GetFootprint(tile, data.FootprintRadius))
+      covered.Cover(data.ClearsLand);
+    Building center = UnityEngine.Object.Instantiate(data.prefab, tile.transform.position, UnityEngine.Quaternion.identity, tile.transform).GetComponent<Building>();
+    center.Initialize(tile, data);
+    tile.SetBuilding(center);
+    Center = center;
+    return placement;
+  }
+
   /// <summary>Whether the building could be placed here now, and if not, why.</summary>
   public BuildingPlacementResult CanPlace(BuildingData data, Tile tile)
   {

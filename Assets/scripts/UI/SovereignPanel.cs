@@ -31,6 +31,9 @@ public class SovereignPanel : MonoBehaviour
   private PaintClosedAreaTool closeTool, openTool;
 
   private readonly Dictionary<PlaceBuildingTool, Button> buildButtons = new Dictionary<PlaceBuildingTool, Button>();
+  private PlaceBuildingTool centerTool;
+  private Button centerButton;
+  private bool wasFounded;
   private Label works;
 
   private static readonly DistributionRule[] rules = { DistributionRule.Nobody, DistributionRule.Needy, DistributionRule.Everyone };
@@ -86,9 +89,29 @@ public class SovereignPanel : MonoBehaviour
     // The camera uses the keyboard: without this, WASD would also move the last control clicked
     screen.Query<VisualElement>().ForEach(element => element.focusable = false);
 
-    MapToolController.Instance.ToolChanged += Refresh;
+    MapToolController.Instance.ToolChanged += OnToolChanged;
     PointerOverUI.Register(IsPointerOver);
     screen.schedule.Execute(Refresh).Every(RefreshIntervalMs);
+    AskForCenter();
+    Refresh();
+  }
+
+  // Time waits for the ruler to choose where the village will grow. They can also cancel and let it start without a centre.
+  private void AskForCenter()
+  {
+    if (village.Orders.VillageCenter == null || village.Orders.IsFounded)
+      return;
+    TimeManager.Instance.IsPaused = true;
+    MapToolController.Instance.Select(centerTool);
+  }
+
+  private void OnToolChanged()
+  {
+    if (!wasFounded && village.Orders.IsFounded)
+    {
+      wasFounded = true;
+      TimeManager.Instance.IsPaused = false;
+    }
     Refresh();
   }
 
@@ -96,7 +119,7 @@ public class SovereignPanel : MonoBehaviour
   {
     PointerOverUI.Unregister(IsPointerOver);
     if (MapToolController.Instance != null)
-      MapToolController.Instance.ToolChanged -= Refresh;
+      MapToolController.Instance.ToolChanged -= OnToolChanged;
   }
 
   private void CreateSpeedButtons(VisualElement container)
@@ -167,6 +190,11 @@ public class SovereignPanel : MonoBehaviour
 
   private void CreateBuildButtons(VisualElement container)
   {
+    centerTool = new PlaceBuildingTool(village.Orders, village.Orders.VillageCenter);
+    centerButton = AddButton(container, "Village centre", () => ToggleTool(centerTool));
+    centerButton.AddToClassList("button--last");
+    centerButton.AddToClassList("build-row");
+
     foreach (BuildingData building in village.Orders.AvailableBuildings)
     {
       var tool = new PlaceBuildingTool(village.Orders, building);
@@ -231,6 +259,8 @@ public class SovereignPanel : MonoBehaviour
       entry.Value.EnableInClassList("button--on", activeTool == entry.Key);
       entry.Value.SetEnabled(activeTool == entry.Key || village.Store.HasResources(entry.Key.Building.GetCostDictionary()));
     }
+    centerButton.EnableInClassList("button--on", activeTool == centerTool);
+    centerButton.EnableInClassList("hidden", village.Orders.IsFounded);
     storeRows.ForEach(RefreshStoreRow);
     works.text = DescribeWorks();
     works.EnableInClassList("hidden", works.text == "");

@@ -28,6 +28,9 @@ public class GameConfig : ScriptableObject
   [Header("Village Configuration")]
   public VillageConfig village = new VillageConfig();
 
+  [Header("Settlement Configuration")]
+  public SettlementConfig settlement = new SettlementConfig();
+
   [Header("Gift Configuration")]
   public GiftConfig gifts = new GiftConfig();
 
@@ -187,6 +190,9 @@ public class GameConfig : ScriptableObject
     [Tooltip("The home villagers build for themselves")]
     public BuildingData house;
 
+    [Tooltip("The heart of the village, placed once by the ruler. Free, and villagers settle around it.")]
+    public BuildingData villageCenter;
+
     [Tooltip("What the ruler can have built, paid by the common store")]
     public List<BuildingData> publicBuildings = new List<BuildingData>();
   }
@@ -264,6 +270,30 @@ public class GameConfig : ScriptableObject
     [Min(1)]
     [Tooltip("Days before trying again after giving up")]
     public int reserveRetryDays = 5;
+  }
+
+  [System.Serializable]
+  public class SettlementConfig
+  {
+    [Min(1)]
+    [Tooltip("Villagers look for a home site up to this many tiles from the village centre")]
+    public int radius = 12;
+
+    [Range(0, 8)]
+    [Tooltip("Built tiles around a house that bother nobody")]
+    public int comfortableNeighbours = 2;
+
+    [Min(0f)]
+    [Tooltip("Tiles a villager would rather walk than have one neighbour too many")]
+    public float crowdingCost = 2f;
+
+    [Min(0f)]
+    [Tooltip("Tiles a villager would rather walk than build on trees or berries")]
+    public float wildLandCost = 3f;
+
+    [Min(0f)]
+    [Tooltip("Randomness of the choice, in tiles. 0 gives a very regular village.")]
+    public float scatter = 1.5f;
   }
 
   [System.Serializable]

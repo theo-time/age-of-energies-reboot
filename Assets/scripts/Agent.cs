@@ -323,8 +323,11 @@ public class Agent : MonoBehaviour, IGiftReceiver
 
   public void ChooseHomePosition()
   {
-    // Assigner et marquer
-    targetHomeTile = GridEnvironment.Instance.GetAvailableTileForHome(this);
+    Building center = Village.Works.Center;
+    targetHomeTile = center != null ? HomeSiteChooser.Choose(this, center.Tile, config.settlement) : null;
+    // No centre, or no room left around it: settle close to where they are
+    if (targetHomeTile == null)
+      targetHomeTile = GridEnvironment.Instance.GetAvailableTileForHome(this);
 
     // Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
   }

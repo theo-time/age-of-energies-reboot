@@ -8,7 +8,8 @@ public enum BuildingPlacementFailureReason
   NotConstructible,
   AlreadyOccupied,
   TreeBlocking,
-  MissingResources
+  MissingResources,
+  AlreadyFounded
 }
 
 public struct BuildingPlacementResult

@@ -4,8 +4,8 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 
 - Unity **6000.4.5f1**, URP 2D (17.4.0), C#. Packages: `Packages/manifest.json`.
 - One assembly (`Assembly-CSharp`), no asmdefs, no namespaces. EditMode tests in `Assets/Editor/Tests/` cover the plain classes (calendar, hearth, store, policy, crop, loyalty, end of game).
-- Input: both backends are enabled; game code uses the legacy `Input` API. The game interface is UI Toolkit (`Assets/UI/`); the IMGUI debug panels are hidden, F1 shows them.
-- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`.
+- Input: both backends are enabled; game code uses the legacy `Input` API. The game interface is UI Toolkit (`Assets/UI/`); the IMGUI debug panels are hidden, F1 or the "Stats" button shows them.
+- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`, `feat/statistics-shortcut`, `feat/store-distribution`, `feat/village-centre`.
 
 ## Read this first
 
@@ -24,18 +24,18 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 | World | `GridEnvironment.cs`, `Tile.cs`, `IsometricUtils.cs` | Tile grid, resources, closest-tile search, footprints, list of buildings, projection |
 | Regrowth | `NaturalResourceManager.cs` | Batched wood and berry replenishment, scaled by season |
 | Resources | `ResourceType.cs`, `ResourceContainer.cs`, `ResourceAmount.cs` | `Wood`, `Berries` (shown as "food"); inventories |
-| Village | `Village/` | Policy, orders, common store, public works, tax, loyalty, production totals |
+| Village | `Village/` | Policy, orders, common store and its distribution, gifts, public works, tax, loyalty, production totals |
 | Agents | `Population.cs`, `Agent.cs` | Spawning, deaths and departures; body state, movement, life cycle |
 | AI | `AgentBrain/` | Needs, strategies, tasks, per-agent logger |
 | Actions | `Actions/` | Static one-shot state changes (gather, eat, enter, rest, set home, place site) |
-| Buildings | `Buildings/`, `HeatingSystem.cs` | `Building` base, sites, `FarmHouse` (home), `PublicBuilding` (granary), `Workplace` and `CropField` (farm), `Hearth`, placement rules |
+| Buildings | `Buildings/`, `HeatingSystem.cs` | `Building` base, sites, `FarmHouse` (home), `PublicBuilding` (granary), `Workplace` and `CropField` (farm), `VillageCenter`, `HomeSiteChooser`, `Hearth`, placement rules |
 | Interface | `UI/` | `SovereignPanel` (left and top), `VillagePanel` (bars and charts, right), `VillageLog` (bottom right), `EndScreen`, `LineChart`, map tools, closed land overlay |
 | Stats | `StatisticsManager.cs`, `VillageHistory.cs` | Snapshots every 60 ticks, one record per day for the charts, right debug panel, CSV export (`SaveCSV` has no caller) |
 | Season look | `SnowCover.cs` | Snow on the ground in winter, rendering only |
 | Input | `CameraController.cs`, `DragGesture.cs`, `TileSelectionManager.cs` | Pan and zoom; tile hover (its `Update` is commented out) |
 | Debug | `GridToIsoTester.cs`, `Assets/script.cs` | Projection markers; `script.cs` is an unused experiment |
 
-Data: `Assets/GameConfig.asset`, `Assets/Resources/Buildings/`: `FarmHouse.asset` (the villagers' home: 500 wood, houses 2), `Granary.asset` (500 wood, +2,000 food storage), `CropField.asset` (the farm: 300 wood, 3x3 cleared tiles). `GameConfig.buildings` lists them.
+Data: `Assets/GameConfig.asset`, `Assets/Resources/Buildings/`: `FarmHouse.asset` (the villagers' home: 500 wood, houses 2), `Granary.asset` (500 wood, +2,000 food storage), `CropField.asset` (the farm: 300 wood, 3x3 cleared tiles), `VillageCenter.asset` (free, 3x3, set in `GameConfig.buildings.villageCenter`). `GameConfig.buildings` lists them.
 Loaded by path from `Resources/`: `Prefabs/Blob` (the agent). Renaming it breaks the game.
 
 ## Simulation loop
@@ -61,9 +61,11 @@ A day is 300 ticks, a season 15 days, a year 60 days (18,000 ticks). Subscribe t
 
 ## Village and ruler
 
-- **`VillageOrders` is the only way to change a village** (`SetTaxRate`, `SetClosed`, `PlaceBuilding`). The player interface calls it; an AI ruler would call the same methods; a sandbox calls nothing (`GameConfig.session.endless` removes win and loss). Checks belong there, not in the interface.
+- **`VillageOrders` is the only way to change a village** (`SetTaxRate`, `SetClosed`, `SetDistribution`, `Give`, `PlaceBuilding`). The player interface calls it; an AI ruler would call the same methods; a sandbox calls nothing (`GameConfig.session.endless` removes win and loss). Checks belong there, not in the interface.
 - Villagers only see the read-only `IVillagePolicy`, and reach their village through `agent.Village`, never `Village.Instance`.
 - `GatherAction` is the only way to take resources from the land: it pays the tax into `CommonStore`. A full store leaves the rest to the villager.
+- The common store is the ruler's. Villagers only take from it what the `DistributionRule` of the resource allows (Nobody by default, Needy, Everyone): `EatAction.EatFromStore` and `HeatingSystem` check it. `Gifts` gives a share to everybody and raises loyalty, once per 15 days and resource.
+- The village centre (`PublicWorks.Center`) is placed once through `PlaceBuilding`, free and at once. `SovereignPanel` pauses the game at the start until it is placed. `HomeSiteChooser` scores home sites around it; without a centre, villagers settle near where they stand.
 - `PublicWorks` holds the open sites and the `Workplace`s. Building effects come from `BuildingData` (`FoodStorage`, `FootprintRadius`, `ClearsLand`) or from a `Workplace` subclass.
 - `Loyalty` moves once a day. Below 40 a villager ignores closed land and pays no tax; below 20 they walk off the map (counted as a departure, not a death). `agent.MayUseTile` and `GatherAction` are the two places that check it.
 - Whatever tells the story of the village listens to `Population.Born`, `Died`, `Departed`, `PublicWorks.Finished` and the calendar events, as `VillageLog` does.
@@ -81,10 +83,11 @@ A day is 300 ticks, a season 15 days, a year 60 days (18,000 ticks). Subscribe t
 | Need | Unmet when (current config) | Root task |
 |---|---|---|
 | Departure | loyalty < 20 | `LeaveMapTask`: walk to the closest edge and leave for good |
-| Hunger | hunger ≥ 30 | `ForageBerriesTask`: eat, else harvest, else go to target, else search; eats from the store from hunger 50 when nothing is near |
+| Hunger | hunger ≥ 30 | `ForageBerriesTask`: eat, else harvest, else go to target, else search; eats from the store first (rule Everyone), or from hunger 50 when nothing is near (rule Needy) |
 | Rest | energy < 30 | `RestTask`: go home and sleep inside, or rest on the spot if homeless |
 | Warmth | not enough heating wood at home (autumn, winter) | `GatherHeatingWoodTask` |
 | Shelter | no `homeBuilding` | `BuildHouseTask`: go back to own site, else claim a house or orphan site within 10 tiles, else chop 500 wood, choose a tile, place site, construct |
+| FoodReserve | autumn, carries less than 90 food (15 days) | `StockFoodTask`: gather; after a day of fruitless search, give up for 5 days |
 | Job | own workplace has work, or one is hiring | `WorkAtWorkplaceTask` |
 | PublicWork | the village has an open site | `ConstructBuildingTask` on the closest site |
 
@@ -104,7 +107,8 @@ First guesses, to be tuned by playing.
 - Hunger +0.02 and energy -0.005 per tick. Death at hunger 100, energy 0, warmth 0, or age 1,000,000 ticks.
 - Reproduction: one agent, 0.000015 chance per tick while hunger < 30. No parents, cost, age limit or population cap.
 - Regrowth: each tile is checked every 6,000 ticks; it refills to max with probability equal to the 3×3 neighbourhood's fill ratio, times the season multiplier (0 in winter). Only tiles seeded at world generation regrow, and not under buildings.
-- Winter: a lived-in house burns 150 wood over the season, from its people's inventories, then from the store. 11 days without a fire kill.
+- Winter: a lived-in house burns 150 wood over the season, from its people's inventories, and from the store as the distribution rule allows. 11 days without a fire kill.
+- Gifts: 20 food or 25 wood each, +5 loyalty. Homes: within 12 tiles of the centre.
 - Store: 500 food, wood unlimited. Tax starts at 20%, 50% at most.
 - Farm: 2 workers, 12 days of work each in spring and summer, up to 1,440 food over the autumn. What the store has no room for by winter is lost.
 - Loyalty: starts at 70; +1 a day fed, warm and housed; -2 when hunger > 60; -0.05 per tax point above 20%.

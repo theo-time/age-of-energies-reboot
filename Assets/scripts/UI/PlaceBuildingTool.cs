@@ -20,7 +20,9 @@ public class PlaceBuildingTool : MapTool
   {
     get
     {
-      string help = $"Click to place the {Building.buildingName.ToLower()}. Right click or Esc to cancel.";
+      string help = Building == orders.VillageCenter
+        ? "Choose the centre of your village: villagers will build their homes around it. Time starts when you click."
+        : $"Click to place the {Building.buildingName.ToLower()}. Right click or Esc to cancel.";
       if (hoveredTile == null)
         return help;
       BuildingPlacementResult placement = orders.CanPlaceBuilding(Building, hoveredTile);
@@ -47,6 +49,7 @@ public class PlaceBuildingTool : MapTool
       case BuildingPlacementFailureReason.AlreadyOccupied: return "Something is already built here.";
       case BuildingPlacementFailureReason.OutOfMap: return "Too close to the edge of the map.";
       case BuildingPlacementFailureReason.MissingResources: return "Not enough wood in the store.";
+      case BuildingPlacementFailureReason.AlreadyFounded: return "Your village already has a centre.";
       default: return "This building can't go here.";
     }
   }

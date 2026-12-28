@@ -15,6 +15,7 @@ public class Tile : MonoBehaviour
 
   private SpriteRenderer tileRenderer;
   private Sprite ordinaryGround;
+  private Sprite groundOverride;
 
   private Building currentBuilding;
 
@@ -189,7 +190,20 @@ public class Tile : MonoBehaviour
   /// <summary>Shows another ground, such as snow, or the ordinary one again with null.</summary>
   public void SetGroundOverride(Sprite ground)
   {
-    tileRenderer.sprite = ground != null ? ground : ordinaryGround;
+    groundOverride = ground;
+    UpdateGround();
+  }
+
+  /// <summary>Changes the ground for good, such as paving. Snow still covers it.</summary>
+  public void SetOrdinaryGround(Sprite ground)
+  {
+    ordinaryGround = ground;
+    UpdateGround();
+  }
+
+  private void UpdateGround()
+  {
+    tileRenderer.sprite = groundOverride != null ? groundOverride : ordinaryGround;
   }
 
   public Building GetBuilding()

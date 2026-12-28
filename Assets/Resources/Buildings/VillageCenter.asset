@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3b7d19da5161194bb4ca394db90ea08, type: 3}
+  m_Name: VillageCenter
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingData
+  buildingName: Village centre
+  prefab: {fileID: 1983750221782362177, guid: b4482a5c62065124a9fd9efb57f8dce1, type: 3}
+  constructionSitePrefab: {fileID: 0}
+  constructionCost: []
+  HousingCapacity: 0
+  FootprintRadius: 1
+  ClearsLand: 1
+  FoodStorage: 0

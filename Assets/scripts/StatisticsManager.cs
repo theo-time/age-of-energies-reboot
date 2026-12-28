@@ -88,6 +88,16 @@ public class StatisticsManager : MonoBehaviour
     }
   }
 
+  // The game can wait for the player before its first tick, with the interface already on screen
+  void Update()
+  {
+    if (snapshots.Count > 0)
+      return;
+    CollectStatistics(0);
+    if (History.DayCount == 0)
+      RecordDay();
+  }
+
   private void OnSimulationTick(long currentTick)
   {
     if (TimeManager.Instance.Calendar.Day >= History.DayCount)

@@ -53,8 +53,18 @@ public class VillageOrders
   /// <summary>What a ruler can have built.</summary>
   public IReadOnlyList<BuildingData> AvailableBuildings => config.buildings.publicBuildings;
 
-  public BuildingPlacementResult CanPlaceBuilding(BuildingData building, Tile tile) => works.CanPlace(building, tile);
+  /// <summary>The centre of the village, to place once. Villagers settle around it; without one they settle anywhere.</summary>
+  public BuildingData VillageCenter => config.buildings.villageCenter;
+  public bool IsFounded => works.Center != null;
+
+  public BuildingPlacementResult CanPlaceBuilding(BuildingData building, Tile tile)
+  {
+    return building == VillageCenter ? works.CanFound(building, tile) : works.CanPlace(building, tile);
+  }
 
   /// <summary>Pays for a public building from the common store and opens its site. Villagers build it in their free time.</summary>
-  public BuildingPlacementResult PlaceBuilding(BuildingData building, Tile tile) => works.Place(building, tile);
+  public BuildingPlacementResult PlaceBuilding(BuildingData building, Tile tile)
+  {
+    return building == VillageCenter ? works.Found(building, tile) : works.Place(building, tile);
+  }
 }

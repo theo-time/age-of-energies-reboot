@@ -91,6 +91,7 @@
 .works { margin-top: 8px; color: var(--accent); }
 
 .store__header { margin-top: 10px; }
+.store__header .caption { white-space: nowrap; }
 
 .tool-hint {
     position: absolute;
