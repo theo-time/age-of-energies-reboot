@@ -1,11 +1,11 @@
 # Age of Energies Reboot
 
-Agent-based strategy/simulation game in Unity. Autonomous agents forage, rest, build homes, reproduce and die on a procedurally generated isometric grid. Today it is a simulation with debug panels: there are no player actions yet beyond moving the camera and changing the speed.
+Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest, build homes, keep warm, work, reproduce, die or leave on a procedurally generated isometric grid. The player is the sovereign: they set the tax, close land and place public buildings, but never control a villager. Win: someone still lives in the village after year 10. Loss: nobody is left.
 
 - Unity **6000.4.5f1**, URP 2D (17.4.0), C#. Packages: `Packages/manifest.json`.
-- One assembly (`Assembly-CSharp`), no asmdefs, no namespaces, no automated tests.
-- Input: both backends are enabled; game code uses the legacy `Input` API and IMGUI (`OnGUI`).
-- Last documented 2026-12-28, after the `feat/opti-move-2` performance work was merged into `main`.
+- One assembly (`Assembly-CSharp`), no asmdefs, no namespaces. EditMode tests in `Assets/Editor/Tests/` cover the plain classes (calendar, hearth, store, policy, crop, loyalty, end of game).
+- Input: both backends are enabled; game code uses the legacy `Input` API. The game interface is UI Toolkit (`Assets/UI/`); the IMGUI debug panels are hidden, F1 shows them.
+- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`.
 
 ## Read this first
 
@@ -19,32 +19,35 @@ Agent-based strategy/simulation game in Unity. Autonomous agents forage, rest, b
 
 | Area | Files | Role |
 |---|---|---|
-| Time | `TimeManager.cs` | Fixed-tick loop, speed slider, `OnSimulationTick`, left debug panel |
-| World | `GridEnvironment.cs`, `Tile.cs`, `IsometricUtils.cs` | Tile grid, Perlin resources, closest-tile search, projection |
-| Regrowth | `NaturalResourceManager.cs` | Batched wood and berry replenishment |
-| Resources | `ResourceType.cs`, `ResourceContainer.cs`, `ResourceAmount.cs` | `Wood`, `Berries`; inventories for tiles and agents |
-| Agents | `Population.cs`, `Agent.cs` | Spawning and deaths; body state, movement, life cycle |
+| Time | `TimeManager.cs`, `GameCalendar.cs` | Fixed-tick loop, pause, `OnSimulationTick`; days, seasons, years and their events |
+| Session | `GameSession.cs`, `GameReport.cs` | Win, loss, restart, story of the game for the end screen |
+| World | `GridEnvironment.cs`, `Tile.cs`, `IsometricUtils.cs` | Tile grid, resources, closest-tile search, footprints, list of buildings, projection |
+| Regrowth | `NaturalResourceManager.cs` | Batched wood and berry replenishment, scaled by season |
+| Resources | `ResourceType.cs`, `ResourceContainer.cs`, `ResourceAmount.cs` | `Wood`, `Berries` (shown as "food"); inventories |
+| Village | `Village/` | Policy, orders, common store, public works, tax, loyalty |
+| Agents | `Population.cs`, `Agent.cs` | Spawning, deaths and departures; body state, movement, life cycle |
 | AI | `AgentBrain/` | Needs, strategies, tasks, per-agent logger |
-| Actions | `Actions/` | Static one-shot state changes (enter, exit, rest, set home, place site) |
-| Buildings | `Buildings/` | `Building` base, `ConstructionSite`, `FarmHouse`, `BuildingData`, placement rules |
+| Actions | `Actions/` | Static one-shot state changes (gather, eat, enter, rest, set home, place site) |
+| Buildings | `Buildings/`, `HeatingSystem.cs` | `Building` base, sites, `FarmHouse` (home), `PublicBuilding` (granary), `Workplace` and `CropField` (farm), `Hearth`, placement rules |
+| Interface | `UI/` | `SovereignPanel`, `EndScreen`, map tools, closed land overlay |
 | Stats | `StatisticsManager.cs` | Snapshots every 60 ticks, right debug panel, CSV export (`SaveCSV` has no caller) |
 | Input | `CameraController.cs`, `TileSelectionManager.cs` | Pan and zoom; tile hover (its `Update` is commented out) |
 | Debug | `GridToIsoTester.cs`, `Assets/script.cs` | Projection markers; `script.cs` is an unused experiment |
 
-Data: `Assets/GameConfig.asset`, `Assets/Resources/Buildings/FarmHouse.asset` (500 wood, houses 2).
-Loaded by path from `Resources/`: `Prefabs/Blob` (the agent) and `Buildings/FarmHouse`. Renaming either breaks the game.
+Data: `Assets/GameConfig.asset`, `Assets/Resources/Buildings/`: `FarmHouse.asset` (the villagers' home: 500 wood, houses 2), `Granary.asset` (500 wood, +2,000 food storage), `CropField.asset` (the farm: 300 wood, 3x3 cleared tiles). `GameConfig.buildings` lists them.
+Loaded by path from `Resources/`: `Prefabs/Blob` (the agent). Renaming it breaks the game.
 
 ## Simulation loop
 
-1. `TimeManager.Update` runs ticks until the target for the frame or 80% of the frame budget is reached. Each tick calls `SimTick()` on every agent, then `OnSimulationTick` (regrowth, statistics).
-2. `Agent.SimTick`: age, hunger and energy, reproduction roll, brain tick if due, `Move()`, death check.
+1. `TimeManager.Update` runs ticks until the target for the frame or 80% of the frame budget is reached. Each tick advances the calendar (its events fire first), calls `SimTick()` on every agent, then `OnSimulationTick` (regrowth, heating, statistics, end of game). `TimeManager.RunTicks(n)` runs ticks at once, for tests and balance runs.
+2. `Agent.SimTick`: age, hunger, energy and warmth, daily loyalty, reproduction roll, brain tick if due, `Move()`, death check.
 3. `Agent.LateUpdate` does rendering only: grid to iso position and sorting order.
 
 Simulation logic belongs in ticks, never in `Update` or `Time.deltaTime`, or it will not scale with game speed (1 to 10,000 ticks/s).
 
 **Brain ticks**: `AgentBrain.Tick()` runs every `brainTickRate` (5) simulation ticks with a random offset per agent, and on every tick when hunger is at least 90% of max or energy at most 10%. Work inside `Task.Perform()` therefore happens per *brain* tick. `buildingSpeed` and the `energyRestorePerTick*` settings are labelled "per tick" but apply per brain tick, as does chopping (1 wood).
 
-A day is 300 ticks and is only displayed; nothing depends on it.
+A day is 300 ticks, a season 15 days, a year 60 days (18,000 ticks). Subscribe to `TimeManager.Instance.Calendar` events for anything seasonal.
 
 ## Grid and rendering
 
@@ -55,9 +58,18 @@ A day is 300 ticks and is only displayed; nothing depends on it.
 - For searches use `GridEnvironment.FindClosestTile(center, radius, predicate)`. It skips the center tile. `GetTileAtGridPos*` throws when out of bounds.
 - Script order: `GridEnvironment` -100, `NaturalResourceManager` -50, `TimeManager` 0, `Population` and `StatisticsManager` 100. Managers are singletons via `Instance`.
 
+## Village and ruler
+
+- **`VillageOrders` is the only way to change a village** (`SetTaxRate`, `SetClosed`, `PlaceBuilding`). The player interface calls it; an AI ruler would call the same methods; a sandbox calls nothing (`GameConfig.session.endless` removes win and loss). Checks belong there, not in the interface.
+- Villagers only see the read-only `IVillagePolicy`, and reach their village through `agent.Village`, never `Village.Instance`.
+- `GatherAction` is the only way to take resources from the land: it pays the tax into `CommonStore`. A full store leaves the rest to the villager.
+- `PublicWorks` holds the open sites and the `Workplace`s. Building effects come from `BuildingData` (`FoodStorage`, `FootprintRadius`, `ClearsLand`) or from a `Workplace` subclass.
+- `Loyalty` moves once a day. Below 40 a villager ignores closed land and pays no tax; below 20 they walk off the map (counted as a departure, not a death). `agent.MayUseTile` and `GatherAction` are the two places that check it.
+- Map tools: subclass `MapTool` and give it to `MapToolController.Select`. Register anything that blocks the mouse with `PointerOverUI`.
+
 ## Agent AI: Need → Strategy → Task → Action
 
-- **Need**: `IsFulfilled(agent)`. Intended order: Hunger, Rest, Shelter.
+- **Need**: `IsFulfilled(agent)`. The order is the `NeedPriority` enum; pass it to the `Need` constructor and never redeclare it.
 - **Strategy**: maps one need (matched by the string `FulfilledNeedName`) to a root task.
 - **Task**: `Execute()` checks completion, calls `Perform()`, checks again. Override `Perform` and `CheckIfComplete`, not `Execute`.
 - **CompositeTask**: queue of subtasks sharing a `TaskContext`; its own `CheckIfComplete` is the goal and can end it early.
@@ -65,24 +77,34 @@ A day is 300 ticks and is only displayed; nothing depends on it.
 
 | Need | Unmet when (current config) | Root task |
 |---|---|---|
-| Hunger | hunger ≥ 30 | `ForageBerriesTask`: eat, else harvest, else go to target, else search |
+| Departure | loyalty < 20 | `LeaveMapTask`: walk to the closest edge and leave for good |
+| Hunger | hunger ≥ 30 | `ForageBerriesTask`: eat, else harvest, else go to target, else search; eats from the store from hunger 50 when nothing is near |
 | Rest | energy < 30 | `RestTask`: go home and sleep inside, or rest on the spot if homeless |
-| Shelter | no `homeBuilding` | `BuildHouseTask`: claim a house with a free slot within 10 tiles, else choose a tile within 5, walk, chop 500 wood, place site, construct |
+| Warmth | not enough heating wood at home (autumn, winter) | `GatherHeatingWoodTask` |
+| Shelter | no `homeBuilding` | `BuildHouseTask`: go back to own site, else claim a house or orphan site within 10 tiles, else chop 500 wood, choose a tile, place site, construct |
+| Job | own workplace has work, or one is hiring | `WorkAtWorkplaceTask` |
+| PublicWork | the village has an open site | `ConstructBuildingTask` on the closest site |
 
 - Search is `AgentBrain.FindResource`: radius 4, otherwise random exploration that re-checks every 60 ticks and turns after 800.
-- Interrupted tasks restart from scratch, because no task overrides `isResumable`. Collected wood stays in the inventory.
+- Interrupted tasks restart from scratch, because no task overrides `isResumable`. Collected wood stays in the inventory, and an unfinished home stays linked to its builder (`agent.homeSite`).
 - `ForageTask` (stub), `SetHomeTask` and `MoveToHome` are not used by any strategy.
 
-**To add a behaviour**: add a `TaskName`, write the task, add a `Need` and `Strategy` if required and register both in the `AgentBrain` constructor, then map the name in `StatisticsManager.GetTaskCategory`.
+**To add a behaviour**: add a `TaskName`, write the task, add a `Need` (at its place in `NeedPriority`) and `Strategy` if required and register both in the `AgentBrain` constructor, then map the name in `StatisticsManager.GetTaskCategory`.
 **To add a resource**: extend `ResourceType` at the end (values are serialized as integers), then update `GridEnvironment.GenerateEnvironment`, `NaturalResourceManager.InitializeResourceMaxAmounts`, `StatisticsManager.resourceTypes` and `Tile` visuals.
-**To add a building**: subclass `Building`, create a `BuildingData` asset, and give both prefabs a child named `asset` with a `SpriteRenderer`. `BuildHouseTask` and `ChopWoodTask` are hard-coded to `FarmHouse`.
+**To add a public building**: create a `BuildingData` asset, use `PublicBuilding` on the prefab (or subclass `Workplace` if it needs workers), give both prefabs a child named `asset` with a `SpriteRenderer`, and add the asset to `GameConfig.buildings.publicBuildings`. The panel shows its button by itself.
 
 ## Current model values (`GameConfig.asset`)
 
-- Map 100×100, 10 starting agents in tiles 40 to 60. Wood 50 and berries 100 per tile where Perlin noise > 0.5.
-- Hunger and energy both change by 0.005/tick. Death at hunger 100, energy 0, or age 1,000,000 ticks.
-- Reproduction: one agent, 0.0001 chance per tick while hunger < 30. No parents, cost, age limit or population cap.
-- Regrowth: each tile is checked every 6,000 ticks; it refills to max with probability equal to the 3×3 neighbourhood's fill ratio. Only tiles seeded at world generation regrow, and not under buildings.
+First guesses, to be tuned by playing.
+
+- Map 50×50, 20 starting villagers in tiles 20 to 30. 400 tiles with wood (50) and 400 with berries (100), on the densest noise.
+- Hunger +0.02 and energy -0.005 per tick. Death at hunger 100, energy 0, warmth 0, or age 1,000,000 ticks.
+- Reproduction: one agent, 0.000015 chance per tick while hunger < 30. No parents, cost, age limit or population cap.
+- Regrowth: each tile is checked every 6,000 ticks; it refills to max with probability equal to the 3×3 neighbourhood's fill ratio, times the season multiplier (0 in winter). Only tiles seeded at world generation regrow, and not under buildings.
+- Winter: a lived-in house burns 150 wood over the season, from its people's inventories, then from the store. 11 days without a fire kill.
+- Store: 500 food, wood unlimited. Tax starts at 20%, 50% at most.
+- Farm: 2 workers, 12 days of work each in spring and summer, up to 1,440 food over the autumn. What the store has no room for by winter is lost.
+- Loyalty: starts at 70; +1 a day fed, warm and housed; -2 when hunger > 60; -0.05 per tax point above 20%.
 
 ## Assets
 
@@ -94,18 +116,19 @@ A day is 300 ticks and is only displayed; nothing depends on it.
 ## Conventions
 
 - Two-space indent, braces on their own line. PascalCase types and methods, camelCase fields. Comments are mixed French and English.
+- Rules that can live without a scene go in plain classes (`GameCalendar`, `Crop`, `Loyalty`, `CommonStore`) with an EditMode test.
 - Tunable numbers go in `GameConfig`. Some still sit in tasks and `AgentBrain` as constants.
 - Hot paths use `(object)x == null` to skip Unity's null check. That does not detect destroyed objects, so use it only where that cannot happen.
 - Agent logs: `agent.logger?.LogInfo(...)`. Switch on file logs in `GameConfig > debug`; each run writes `Assets/Logs/Runs/<timestamp>/Agent_N.txt`. File logs grow very fast.
 - Commits: `feat:`, `fix:`, `opti:`, `refacto:`, `improve:`.
 
-## Known issues (found by reading the code, not by running it; 2026-12-28)
+## Known issues (2026-12-28)
 
-1. Fixed 2026-12-28: needs did not interrupt each other because each subclass redeclared `_priority`. Priority is now set only through the `Need` constructor; never redeclare it in a subclass.
-2. **An agent can get stuck building.** If another agent finishes a house on the chosen tile first, `SetConstructionSiteTask` can neither place a site nor complete. Hunger and rest interrupt it, but it then returns to the same tile.
-3. `ConstructBuildingTask.Perform` reads `agent.targetHomeTile.GetBuilding()` before its null check on `targetHomeTile`.
-4. `AgentBrain.currentNeed` is never set, so state logs always show `Need=none`.
-5. `TimeManager` backlog fields (`tickAccumulator`, `droppedTicks`) are never updated.
-6. `FarmHouse.asset` still stores the cost as `resourceName: Wood`. The field is now `resourceType`, so it only works because `Wood` is enum value 0. Re-save the asset.
+1. About half of the deaths in ten-year runs are "Exhaustion": hunger outranks rest, so a villager who searches a long time for food has no energy left to walk home.
+2. `AgentBrain.currentNeed` is never set, so state logs always show `Need=none`.
+3. `TimeManager` backlog fields (`tickAccumulator`, `droppedTicks`) are never updated.
+4. Harmless warnings now and then: "already inside a building" and "hit a boundary outside of exploration mode".
+5. When an agent dies or leaves, the next one in the list misses one tick (`TimeManager.RunSimulationTick` iterates while the list shrinks).
+6. Sorting orders are 16-bit: a map wider than about 65 tiles overflows them.
 
 The owner's own backlog is `Assets/todo.txt`.
