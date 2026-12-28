@@ -43,6 +43,7 @@ public class AgentBrain
             new RestNeed(config),
             new WarmthNeed(config),
             new ShelterNeed(),
+            new PublicWorkNeed(),
     };
 
     // Each strategy self-declares the need it fulfils via FulfilledNeedName
@@ -52,6 +53,7 @@ public class AgentBrain
             new SedentaryStrategy(),
             new RestStrategy(),
             new WarmthStrategy(),
+            new PublicWorkStrategy(),
     };
 
     strategies = new Dictionary<string, Strategy>();

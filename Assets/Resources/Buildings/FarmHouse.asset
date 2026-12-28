@@ -19,3 +19,4 @@ MonoBehaviour:
   - resourceType: 0
     amount: 500
   HousingCapacity: 2
+  FoodStorage: 0

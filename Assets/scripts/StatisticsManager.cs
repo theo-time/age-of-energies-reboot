@@ -34,7 +34,7 @@ public class StatisticsManager : MonoBehaviour
   private static readonly ResourceType[] resourceTypes = { ResourceType.Wood, ResourceType.Berries };
 
   // Task groups shown in the panel and exported to CSV, see GetTaskCategory
-  private static readonly string[] taskCategories = { "Idle", "Berries", "BuildHome", "Heating", "Rest", "Moving", "Exploration", "Other" };
+  private static readonly string[] taskCategories = { "Idle", "Berries", "BuildHome", "PublicWork", "Heating", "Rest", "Moving", "Exploration", "Other" };
 
   public StatisticsSnapshot LatestSnapshot => snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
   public List<StatisticsSnapshot> AllSnapshots => new List<StatisticsSnapshot>(snapshots);
@@ -246,13 +246,15 @@ public class StatisticsManager : MonoBehaviour
         return "Rest";
 
       case TaskName.BuildHouse:
-      case TaskName.ConstructBuilding:
       case TaskName.SetConstructionSite:
       case TaskName.ChooseHomePosition:
       case TaskName.ChopWood:
       case TaskName.SetHome:
       case TaskName.ClaimAbandonedHome:
         return "BuildHome";
+
+      case TaskName.ConstructBuilding: // Only a root task on public sites, BuildHouse covers homes
+        return "PublicWork";
 
       case TaskName.GatherHeatingWood:
         return "Heating";
@@ -275,6 +277,7 @@ public class StatisticsManager : MonoBehaviour
     var allTiles = gridEnvironment.GetAllTiles();
     int houseCount = 0;
     int constructionSiteCount = 0;
+    int publicBuildingCount = 0;
     int inhabitedHouseCount = 0;
     int abandonedHouseCount = 0;
 
@@ -286,6 +289,10 @@ public class StatisticsManager : MonoBehaviour
         if (building is ConstructionSite)
         {
           constructionSiteCount++;
+        }
+        else if (building.HousingCapacity == 0)
+        {
+          publicBuildingCount++;
         }
         else
         {
@@ -303,6 +310,7 @@ public class StatisticsManager : MonoBehaviour
     {
       houseCount = houseCount,
       constructionSiteCount = constructionSiteCount,
+      publicBuildingCount = publicBuildingCount,
       inhabitedHouseCount = inhabitedHouseCount,
       abandonedHouseCount = abandonedHouseCount
     };
@@ -433,6 +441,7 @@ public class StatisticsManager : MonoBehaviour
     headers.AddRange(new[] {
       "Buildings_HouseCount",
       "Buildings_ConstructionSiteCount",
+      "Buildings_PublicCount",
       "Buildings_InhabitedCount",
       "Buildings_AbandonedCount"
     });
@@ -480,6 +489,7 @@ public class StatisticsManager : MonoBehaviour
       // Building data
       row.Add(snapshot.buildings.houseCount.ToString());
       row.Add(snapshot.buildings.constructionSiteCount.ToString());
+      row.Add(snapshot.buildings.publicBuildingCount.ToString());
       row.Add(snapshot.buildings.inhabitedHouseCount.ToString());
       row.Add(snapshot.buildings.abandonedHouseCount.ToString());
 
@@ -572,6 +582,7 @@ public class StatisticsManager : MonoBehaviour
     GUILayout.Label($"  Inhabited: {snapshot.buildings.inhabitedHouseCount}", style);
     GUILayout.Label($"  Abandoned: {snapshot.buildings.abandonedHouseCount}", style);
     GUILayout.Label($"Construction Sites: {snapshot.buildings.constructionSiteCount}", style);
+    GUILayout.Label($"Public Buildings: {snapshot.buildings.publicBuildingCount}", style);
     GUILayout.Space(10);
 
     // Resource Statistics
@@ -641,6 +652,7 @@ public class BuildingStatistics
 {
   public int houseCount;
   public int constructionSiteCount;
+  public int publicBuildingCount;
   public int inhabitedHouseCount;
   public int abandonedHouseCount;
 }

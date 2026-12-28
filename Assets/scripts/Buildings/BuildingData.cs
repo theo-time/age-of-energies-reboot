@@ -10,6 +10,10 @@ public class BuildingData : ScriptableObject
   public List<ResourceAmount> constructionCost;
   public int HousingCapacity;
 
+  [Min(0)]
+  [Tooltip("Food the common store can hold in addition once this is built")]
+  public int FoodStorage;
+
   public int GetCost(ResourceType resourceType)
   {
     int total = 0;

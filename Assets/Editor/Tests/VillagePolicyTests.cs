@@ -12,7 +12,7 @@ public class VillagePolicyTests
   {
     config = ScriptableObject.CreateInstance<GameConfig>();
     policy = new VillagePolicy();
-    orders = new VillageOrders(policy, config);
+    orders = new VillageOrders(policy, new PublicWorks(new CommonStore()), config);
   }
 
   [TearDown]

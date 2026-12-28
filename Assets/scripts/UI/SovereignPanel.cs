@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -27,6 +29,9 @@ public class SovereignPanel : MonoBehaviour
 
   private PaintClosedAreaTool closeTool, openTool;
 
+  private readonly Dictionary<PlaceBuildingTool, Button> buildButtons = new Dictionary<PlaceBuildingTool, Button>();
+  private Label works;
+
   void Start()
   {
     village = Village.Instance;
@@ -54,6 +59,8 @@ public class SovereignPanel : MonoBehaviour
     closeArea.clicked += () => ToggleTool(closeTool);
     openArea.clicked += () => ToggleTool(openTool);
 
+    works = screen.Q<Label>("works");
+    CreateBuildButtons(screen.Q("buildings"));
     CreateSpeedButtons(screen.Q("speed"));
 
     // The camera uses the keyboard: without this, WASD would also move the last control clicked
@@ -87,6 +94,22 @@ public class SovereignPanel : MonoBehaviour
       });
     }
     speedButtons[speeds.Length - 1].AddToClassList("button--last");
+  }
+
+  private void CreateBuildButtons(VisualElement container)
+  {
+    foreach (BuildingData building in village.Orders.AvailableBuildings)
+    {
+      var tool = new PlaceBuildingTool(village.Orders, building);
+      var row = new VisualElement();
+      row.AddToClassList("build-row");
+      buildButtons[tool] = AddButton(row, building.buildingName, () => ToggleTool(tool));
+
+      var cost = new Label($"{building.GetCost(ResourceType.Wood)} wood");
+      cost.AddToClassList("caption");
+      row.Add(cost);
+      container.Add(row);
+    }
   }
 
   private Button AddButton(VisualElement container, string text, System.Action onClick)
@@ -130,6 +153,15 @@ public class SovereignPanel : MonoBehaviour
     MapTool activeTool = MapToolController.Instance.ActiveTool;
     closeArea.EnableInClassList("button--on", activeTool == closeTool);
     openArea.EnableInClassList("button--on", activeTool == openTool);
+    foreach (var entry in buildButtons)
+    {
+      entry.Value.EnableInClassList("button--on", activeTool == entry.Key);
+      entry.Value.SetEnabled(activeTool == entry.Key || village.Store.HasResources(entry.Key.Building.GetCostDictionary()));
+    }
+    works.text = string.Join("\n", village.Works.OpenSites.Select(
+      site => $"{site.TargetData.buildingName} under construction: {Mathf.FloorToInt(site.Progress * 100f)}%"));
+    works.EnableInClassList("hidden", village.Works.OpenSites.Count == 0);
+
     toolHint.EnableInClassList("hidden", activeTool == null);
     toolHintText.text = activeTool?.Hint ?? "";
 

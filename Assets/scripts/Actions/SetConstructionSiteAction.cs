@@ -23,12 +23,7 @@ public static class SetConstructionSiteAction
     // Consume resources
     agent.resources.Consume(buildingData.GetCostDictionary());
 
-    // Create ConstructionSite as child of tile
-    GameObject siteGO = Object.Instantiate(buildingData.constructionSitePrefab, targetTile.transform.position, Quaternion.identity, targetTile.transform);
-    ConstructionSite site = siteGO.GetComponent<ConstructionSite>();
-    site.Setup(buildingData, agent);
-
-    targetTile.SetBuilding(site);
+    ConstructionSite.Create(buildingData, targetTile, agent);
     return true;
   }
 }

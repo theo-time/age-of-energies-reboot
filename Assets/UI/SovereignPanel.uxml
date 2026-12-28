@@ -46,6 +46,12 @@
                     <ui:Button name="open-area" class="button button--last" text="Reopen" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="section">
+                <ui:Label class="title" text="Build" />
+                <ui:Label class="caption" text="Paid by the common store. Villagers build in their free time." />
+                <ui:VisualElement name="buildings" />
+                <ui:Label name="works" class="caption works" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="tool-hint" class="tool-hint hidden" picking-mode="Ignore">

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -173,6 +174,9 @@ public class GameConfig : ScriptableObject
   {
     [Tooltip("The home villagers build for themselves")]
     public BuildingData house;
+
+    [Tooltip("What the ruler can have built, paid by the common store")]
+    public List<BuildingData> publicBuildings = new List<BuildingData>();
   }
 
   [System.Serializable]

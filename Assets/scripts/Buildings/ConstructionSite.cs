@@ -9,12 +9,22 @@ public class ConstructionSite : Building
   // The agent this home is being built for. Null when nobody claims it (public building, or owner gone).
   public Agent Owner { get; private set; }
 
+  /// <summary>Raised once, with the finished building.</summary>
+  public event System.Action<ConstructionSite, Building> Completed;
+
   public override bool IsOperational() => false;
 
-  public void Setup(BuildingData targetData, Agent owner)
+  /// <summary>
+  /// Opens a site on a tile that has already been checked and paid for. No owner = public building.
+  /// </summary>
+  public static ConstructionSite Create(BuildingData targetData, Tile tile, Agent owner)
   {
-    TargetData = targetData;
-    SetOwner(owner);
+    GameObject siteObject = Instantiate(targetData.constructionSitePrefab, tile.transform.position, Quaternion.identity, tile.transform);
+    ConstructionSite site = siteObject.GetComponent<ConstructionSite>();
+    site.TargetData = targetData;
+    site.SetOwner(owner);
+    tile.SetBuilding(site);
+    return site;
   }
 
   /// <summary>
@@ -53,5 +63,7 @@ public class ConstructionSite : Building
     // The owner moves in at once, so nobody else can take the house first
     if ((object)owner != null && newBuilding.HousingCapacity > 0 && !owner.HasHome())
       SetHomeAction.Execute(owner, newBuilding);
+
+    Completed?.Invoke(this, newBuilding);
   }
 }

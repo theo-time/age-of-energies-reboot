@@ -51,6 +51,8 @@ MonoBehaviour:
     replenishmentBatchCount: 10
   buildings:
     house: {fileID: 11400000, guid: 7b896bc2909b6da4c8890635bfcceac5, type: 2}
+    publicBuildings:
+    - {fileID: 11400000, guid: 36ea651bd7b298449857d47d686fddf8, type: 2}
   calendar:
     ticksPerDay: 300
     daysPerSeason: 15

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -8,13 +9,15 @@ using UnityEngine;
 public class VillageOrders
 {
   private readonly VillagePolicy policy;
+  private readonly PublicWorks works;
   private readonly GameConfig config;
 
   public float MaxTaxRate => config.village.maxTaxRate;
 
-  public VillageOrders(VillagePolicy policy, GameConfig config)
+  public VillageOrders(VillagePolicy policy, PublicWorks works, GameConfig config)
   {
     this.policy = policy;
+    this.works = works;
     this.config = config;
   }
 
@@ -28,4 +31,12 @@ public class VillageOrders
   {
     policy.SetClosed(gridPosition, closed);
   }
+
+  /// <summary>What a ruler can have built.</summary>
+  public IReadOnlyList<BuildingData> AvailableBuildings => config.buildings.publicBuildings;
+
+  public BuildingPlacementResult CanPlaceBuilding(BuildingData building, Tile tile) => works.CanPlace(building, tile);
+
+  /// <summary>Pays for a public building from the common store and opens its site. Villagers build it in their free time.</summary>
+  public BuildingPlacementResult PlaceBuilding(BuildingData building, Tile tile) => works.Place(building, tile);
 }
