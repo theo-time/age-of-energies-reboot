@@ -27,6 +27,7 @@
                     <ui:Label name="wood" class="value" text="0" />
                 </ui:VisualElement>
                 <ui:VisualElement name="speed" class="row speed" />
+                <ui:VisualElement name="developer" class="row developer" />
             </ui:VisualElement>
         </ui:VisualElement>
 

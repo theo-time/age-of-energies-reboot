@@ -33,7 +33,7 @@ public class VillagePanel : MonoBehaviour
   private ChartPage shown;
   private int shownDays;
 
-  private VisualElement screen;
+  private VisualElement screen, village;
   private LineChart chart;
   private Bar energy, health, homeless;
   private Label births;
@@ -41,6 +41,7 @@ public class VillagePanel : MonoBehaviour
   void Start()
   {
     screen = GetComponent<UIDocument>().rootVisualElement.Q("village-screen");
+    village = screen.Q("village");
     births = screen.Q<Label>("births-hint");
 
     VisualElement bars = screen.Q("bars");
@@ -145,6 +146,9 @@ public class VillagePanel : MonoBehaviour
 
   private void Refresh()
   {
+    // The developer statistics take the same place on screen
+    village.EnableInClassList("hidden", TimeManager.ShowDebugPanels);
+
     AgentStatistics villagers = StatisticsManager.Instance.LatestSnapshot?.agents;
     if (villagers != null)
     {

@@ -23,7 +23,8 @@ public class SovereignPanel : MonoBehaviour
   private VisualElement screen;
   private Label season, seasonDay, population, loyalty, food, wood, taxValue, closedCount, toolHintText;
   private VisualElement seasonFill, toolHint;
-  private Button closeArea, openArea, pauseButton;
+  private VisualElement rule;
+  private Button closeArea, openArea, pauseButton, statisticsButton;
   private Button[] speedButtons;
   private SliderInt tax;
 
@@ -63,6 +64,9 @@ public class SovereignPanel : MonoBehaviour
     works = screen.Q<Label>("works");
     CreateBuildButtons(screen.Q("buildings"));
     CreateSpeedButtons(screen.Q("speed"));
+    rule = screen.Q("rule");
+    statisticsButton = AddButton(screen.Q("developer"), "Stats (F1)", TimeManager.ToggleDebugPanels);
+    statisticsButton.AddToClassList("button--last");
 
     // The camera uses the keyboard: without this, WASD would also move the last control clicked
     screen.Query<VisualElement>().ForEach(element => element.focusable = false);
@@ -168,6 +172,10 @@ public class SovereignPanel : MonoBehaviour
 
     toolHint.EnableInClassList("hidden", activeTool == null);
     toolHintText.text = activeTool?.Hint ?? "";
+
+    // The developer statistics take the same place on screen
+    rule.EnableInClassList("hidden", TimeManager.ShowDebugPanels);
+    statisticsButton.EnableInClassList("button--on", TimeManager.ShowDebugPanels);
 
     pauseButton.EnableInClassList("button--on", time.IsPaused);
     for (int i = 0; i < speeds.Length; i++)

@@ -74,6 +74,11 @@ public class TimeManager : MonoBehaviour
     return ShowDebugPanels && debugUIRect.Contains(new Vector2(mouse.x, Screen.height - mouse.y));
   }
 
+  public static void ToggleDebugPanels()
+  {
+    ShowDebugPanels = !ShowDebugPanels;
+  }
+
   void Start()
   {
     ShowDebugPanels = config.debug.showDebugPanels;
@@ -120,7 +125,7 @@ public class TimeManager : MonoBehaviour
   void Update()
   {
     if (Input.GetKeyDown(KeyCode.F1))
-      ShowDebugPanels = !ShowDebugPanels;
+      ToggleDebugPanels();
 
     // Safety check: don't run simulation if agents list not initialized yet
     if (agents == null)

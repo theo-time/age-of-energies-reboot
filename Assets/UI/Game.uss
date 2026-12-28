@@ -75,6 +75,7 @@
 .season__fill--winter { background-color: rgb(150, 200, 235); }
 .stat { min-width: 110px; margin-right: 24px; }
 .speed { margin-left: 8px; }
+.developer { margin-left: 20px; }
 
 /* Rule panel */
 .rule { position: absolute; left: 24px; top: 150px; width: 380px; }
