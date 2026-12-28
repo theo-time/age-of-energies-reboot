@@ -34,7 +34,7 @@ public class StatisticsManager : MonoBehaviour
   private static readonly ResourceType[] resourceTypes = { ResourceType.Wood, ResourceType.Berries };
 
   // Task groups shown in the panel and exported to CSV, see GetTaskCategory
-  private static readonly string[] taskCategories = { "Idle", "Berries", "BuildHome", "PublicWork", "Heating", "Rest", "Moving", "Exploration", "Other" };
+  private static readonly string[] taskCategories = { "Idle", "Berries", "BuildHome", "PublicWork", "Job", "Heating", "Rest", "Moving", "Exploration", "Other" };
 
   public StatisticsSnapshot LatestSnapshot => snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
   public List<StatisticsSnapshot> AllSnapshots => new List<StatisticsSnapshot>(snapshots);
@@ -255,6 +255,9 @@ public class StatisticsManager : MonoBehaviour
 
       case TaskName.ConstructBuilding: // Only a root task on public sites, BuildHouse covers homes
         return "PublicWork";
+
+      case TaskName.WorkAtWorkplace:
+        return "Job";
 
       case TaskName.GatherHeatingWood:
         return "Heating";

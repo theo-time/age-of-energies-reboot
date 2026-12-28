@@ -158,9 +158,8 @@ public class SovereignPanel : MonoBehaviour
       entry.Value.EnableInClassList("button--on", activeTool == entry.Key);
       entry.Value.SetEnabled(activeTool == entry.Key || village.Store.HasResources(entry.Key.Building.GetCostDictionary()));
     }
-    works.text = string.Join("\n", village.Works.OpenSites.Select(
-      site => $"{site.TargetData.buildingName} under construction: {Mathf.FloorToInt(site.Progress * 100f)}%"));
-    works.EnableInClassList("hidden", village.Works.OpenSites.Count == 0);
+    works.text = DescribeWorks();
+    works.EnableInClassList("hidden", works.text == "");
 
     toolHint.EnableInClassList("hidden", activeTool == null);
     toolHintText.text = activeTool?.Hint ?? "";
@@ -168,6 +167,17 @@ public class SovereignPanel : MonoBehaviour
     pauseButton.EnableInClassList("button--on", time.IsPaused);
     for (int i = 0; i < speeds.Length; i++)
       speedButtons[i].EnableInClassList("button--on", !time.IsPaused && time.targetTicksPerSecond == speeds[i]);
+  }
+
+  private string DescribeWorks()
+  {
+    var lines = village.Works.OpenSites.Select(
+      site => $"{site.TargetData.buildingName} under construction: {Mathf.FloorToInt(site.Progress * 100f)}%").ToList();
+
+    int places = village.Works.Workplaces.Sum(workplace => workplace.Places);
+    if (places > 0)
+      lines.Add($"Farm workers: {village.Works.Workplaces.Sum(workplace => workplace.WorkerCount)} of {places}");
+    return string.Join("\n", lines);
   }
 
   private bool IsPointerOver()

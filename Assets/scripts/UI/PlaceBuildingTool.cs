@@ -31,7 +31,7 @@ public class PlaceBuildingTool : MapTool
   public override IEnumerable<Tile> GetPreview(Tile tile)
   {
     hoveredTile = tile;
-    yield return tile;
+    return GridEnvironment.Instance.GetFootprint(tile, Building.FootprintRadius);
   }
 
   public override void Apply(Tile tile)
@@ -45,6 +45,7 @@ public class PlaceBuildingTool : MapTool
     switch (reason)
     {
       case BuildingPlacementFailureReason.AlreadyOccupied: return "Something is already built here.";
+      case BuildingPlacementFailureReason.OutOfMap: return "Too close to the edge of the map.";
       case BuildingPlacementFailureReason.MissingResources: return "Not enough wood in the store.";
       default: return "This building can't go here.";
     }

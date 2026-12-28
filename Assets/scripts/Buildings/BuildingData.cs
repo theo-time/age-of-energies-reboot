@@ -11,6 +11,13 @@ public class BuildingData : ScriptableObject
   public int HousingCapacity;
 
   [Min(0)]
+  [Tooltip("Tiles taken around the center: 0 = one tile, 1 = 3x3")]
+  public int FootprintRadius;
+
+  [Tooltip("Removes trees and bushes from the land when the site opens. They never grow back.")]
+  public bool ClearsLand;
+
+  [Min(0)]
   [Tooltip("Food the common store can hold in addition once this is built")]
   public int FoodStorage;
 

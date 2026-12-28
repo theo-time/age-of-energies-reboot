@@ -28,6 +28,9 @@ public class GameConfig : ScriptableObject
   [Header("Village Configuration")]
   public VillageConfig village = new VillageConfig();
 
+  [Header("Farm Configuration")]
+  public FarmConfig farm = new FarmConfig();
+
   [Header("Cold Configuration")]
   public ColdConfig cold = new ColdConfig();
 
@@ -232,6 +235,22 @@ public class GameConfig : ScriptableObject
     [Tooltip("A villager who finds no berries nearby eats from the common store from this hunger on. " +
              "Higher than the hunger that sends them out to forage, so that they search for a while first.")]
     public float storeMealHungerThreshold = 50f;
+  }
+
+  [System.Serializable]
+  public class FarmConfig
+  {
+    [Min(1)]
+    [Tooltip("Villagers needed to tend the whole field")]
+    public int workers = 2;
+
+    [Min(0)]
+    [Tooltip("Food a fully tended field gives to the common store over the autumn")]
+    public int foodPerHarvest = 1440;
+
+    [Min(0.1f)]
+    [Tooltip("Days of real work each worker owes the field in spring and summer. They also eat, sleep and walk, so keep it well below the length of the two seasons.")]
+    public float workDaysPerWorker = 12f;
   }
 
   [System.Serializable]

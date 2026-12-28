@@ -26,5 +26,8 @@ public enum TaskName
   ConstructBuilding,
   BuildHouse,
   SetHome,
-  ClaimAbandonedHome
+  ClaimAbandonedHome,
+
+  // Village tasks
+  WorkAtWorkplace
 }

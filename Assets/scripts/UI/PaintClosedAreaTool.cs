@@ -19,12 +19,7 @@ public class PaintClosedAreaTool : MapTool
     this.brushRadius = brushRadius;
   }
 
-  public override IEnumerable<Tile> GetPreview(Tile tile)
-  {
-    yield return tile;
-    foreach (Tile neighbor in GridEnvironment.Instance.GetNeighboringTiles(tile, brushRadius))
-      yield return neighbor;
-  }
+  public override IEnumerable<Tile> GetPreview(Tile tile) => GridEnvironment.Instance.GetFootprint(tile, brushRadius);
 
   public override void Apply(Tile tile)
   {

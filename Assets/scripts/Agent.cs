@@ -38,6 +38,10 @@ public class Agent : MonoBehaviour
   [System.NonSerialized] public ConstructionSite homeSite;
   public bool HasHomeSite() => homeSite != null;
 
+  // Set only through Workplace.AddWorker and RemoveWorker
+  [System.NonSerialized] public Workplace workplace;
+  public bool HasWorkplace() => (object)workplace != null;
+
   private bool _isInHome = false;
   public bool isInHome
   {
@@ -366,6 +370,9 @@ public class Agent : MonoBehaviour
     // An unfinished house stays on the map: someone else can claim it
     if (HasHomeSite())
       homeSite.SetOwner(null);
+
+    if (HasWorkplace())
+      workplace.RemoveWorker(this);
 
     // Fast null check: cast to object to bypass Unity's operator overload
     if ((object)populationManager != null)

@@ -11,6 +11,9 @@ public class PublicWorks
   /// <summary>Sites waiting for builders, oldest first.</summary>
   public IReadOnlyList<ConstructionSite> OpenSites => openSites;
 
+  private readonly List<Workplace> workplaces = new List<Workplace>();
+  public IReadOnlyList<Workplace> Workplaces => workplaces;
+
   public PublicWorks(CommonStore store)
   {
     this.store = store;
@@ -44,19 +47,39 @@ public class PublicWorks
     openSites.Remove(site);
     if (site.TargetData.FoodStorage > 0)
       store.AddCapacity(ResourceType.Berries, site.TargetData.FoodStorage);
+    if (building is Workplace workplace)
+    {
+      workplace.Open(store);
+      workplaces.Add(workplace);
+    }
   }
 
   /// <summary>The open site closest to a villager, or null if there is nothing to build.</summary>
-  public ConstructionSite GetClosestSite(Agent agent)
+  public ConstructionSite GetClosestSite(Agent agent) => GetClosest(openSites, agent);
+
+  public bool IsAnyoneHiring()
   {
-    ConstructionSite closest = null;
-    float closestDistance = float.MaxValue;
-    foreach (ConstructionSite site in openSites)
+    foreach (Workplace workplace in workplaces)
     {
-      float distance = (site.Tile.GridPosition - agent.gridPosition).sqrMagnitude;
+      if (workplace.IsHiring())
+        return true;
+    }
+    return false;
+  }
+
+  /// <summary>The closest workplace with a free place and work to do now, or null.</summary>
+  public Workplace GetClosestHiring(Agent agent) => GetClosest(workplaces.FindAll(workplace => workplace.IsHiring()), agent);
+
+  private static T GetClosest<T>(List<T> buildings, Agent agent) where T : Building
+  {
+    T closest = null;
+    float closestDistance = float.MaxValue;
+    foreach (T building in buildings)
+    {
+      float distance = (building.Tile.GridPosition - agent.gridPosition).sqrMagnitude;
       if (distance < closestDistance)
       {
-        closest = site;
+        closest = building;
         closestDistance = distance;
       }
     }

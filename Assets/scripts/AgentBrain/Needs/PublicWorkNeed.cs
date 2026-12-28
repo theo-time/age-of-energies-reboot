@@ -4,7 +4,7 @@
 /// </summary>
 public class PublicWorkNeed : Need
 {
-  public PublicWorkNeed() : base(4) { }  // After Hunger, Rest, Warmth and Shelter
+  public PublicWorkNeed() : base(5) { }  // After everything else
 
   public override string Name => "PublicWork";
 

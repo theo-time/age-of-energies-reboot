@@ -52,8 +52,9 @@ public class ClosedAreaOverlay : MonoBehaviour
     markerRenderer.sprite = diamondSprite;
     markerRenderer.color = color;
     markerRenderer.sortingLayerName = "Ground";
-    // Above the ground and the berries of every tile, below trees, houses and villagers (Agent layer)
-    markerRenderer.sortingOrder = short.MaxValue;
+    // Above the ground and the berries of every tile, below trees, houses and villagers (Agent layer).
+    // The tile highlight is one step above.
+    markerRenderer.sortingOrder = short.MaxValue - 1;
     return marker;
   }
 }

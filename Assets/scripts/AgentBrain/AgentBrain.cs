@@ -43,6 +43,7 @@ public class AgentBrain
             new RestNeed(config),
             new WarmthNeed(config),
             new ShelterNeed(),
+            new JobNeed(),
             new PublicWorkNeed(),
     };
 
@@ -53,6 +54,7 @@ public class AgentBrain
             new SedentaryStrategy(),
             new RestStrategy(),
             new WarmthStrategy(),
+            new JobStrategy(),
             new PublicWorkStrategy(),
     };
 

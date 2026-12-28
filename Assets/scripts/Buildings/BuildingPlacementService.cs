@@ -1,7 +1,10 @@
+using System.Collections.Generic;
+
 public enum BuildingPlacementFailureReason
 {
   None,
   MissingTile,
+  OutOfMap,
   NotConstructible,
   AlreadyOccupied,
   TreeBlocking,
@@ -43,11 +46,21 @@ public static class BuildingPlacementService
     if (!tile.IsConstructible())
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.NotConstructible);
 
-    if (tile.HasBuilding())
+    if (tile.IsOccupied())
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.AlreadyOccupied);
 
     if (tile.HasTree())
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.TreeBlocking);
+
+    if (data != null && data.FootprintRadius > 0)
+    {
+      List<Tile> footprint = GridEnvironment.Instance.GetFootprint(tile, data.FootprintRadius);
+      int side = 2 * data.FootprintRadius + 1;
+      if (footprint.Count < side * side)
+        return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.OutOfMap);
+      if (footprint.Exists(covered => covered.IsOccupied()))
+        return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.AlreadyOccupied);
+    }
 
     if (availableResources != null && data != null && !availableResources.HasResources(data.GetCostDictionary()))
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.MissingResources);

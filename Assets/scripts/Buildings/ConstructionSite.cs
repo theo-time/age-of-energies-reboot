@@ -24,6 +24,8 @@ public class ConstructionSite : Building
     site.TargetData = targetData;
     site.SetOwner(owner);
     tile.SetBuilding(site);
+    foreach (Tile covered in GridEnvironment.Instance.GetFootprint(tile, targetData.FootprintRadius))
+      covered.Cover(targetData.ClearsLand);
     return site;
   }
 

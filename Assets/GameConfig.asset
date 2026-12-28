@@ -53,6 +53,7 @@ MonoBehaviour:
     house: {fileID: 11400000, guid: 7b896bc2909b6da4c8890635bfcceac5, type: 2}
     publicBuildings:
     - {fileID: 11400000, guid: 36ea651bd7b298449857d47d686fddf8, type: 2}
+    - {fileID: 11400000, guid: ef4d7c9225cae4a45b4fff104a32290e, type: 2}
   calendar:
     ticksPerDay: 300
     daysPerSeason: 15
@@ -67,6 +68,10 @@ MonoBehaviour:
     startingFood: 0
     startingWood: 0
     storeMealHungerThreshold: 50
+  farm:
+    workers: 2
+    foodPerHarvest: 1440
+    workDaysPerWorker: 12
   cold:
     heatingWoodPerWinter: 150
     heatingTickInterval: 30

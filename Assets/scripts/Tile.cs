@@ -155,7 +155,7 @@ public class Tile : MonoBehaviour
   {
     if (tileHighlightRenderer != null)
     {
-      tileHighlightRenderer.enabled = hasAgentOnIt || isHovered;
+      tileHighlightRenderer.gameObject.SetActive(hasAgentOnIt || isHovered);
     }
   }
 
@@ -220,6 +220,26 @@ public class Tile : MonoBehaviour
     GridEnvironment.Instance.RegisterBuilding(currentBuilding);
     UpdatebuildingSortingOrder();
   }
+
+  // Land of a building that is wider than one tile. The building itself is on its center tile.
+  private bool isCovered;
+
+  /// <summary>Takes the tile into the land of a building. ClearLand also removes what grows on it, for good.</summary>
+  public void Cover(bool clearLand)
+  {
+    isCovered = true;
+    if (!clearLand)
+      return;
+
+    foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
+    {
+      canGrowResource[resourceType] = false;
+      Resources.Remove(resourceType, Resources.GetAmount(resourceType));
+    }
+  }
+
+  /// <summary>Whether something stands here, even if its center is on another tile.</summary>
+  public bool IsOccupied() => isCovered || HasBuilding();
 
   public bool HasBuilding()
   {
@@ -338,7 +358,9 @@ public class Tile : MonoBehaviour
     woodAssetRenderer.sortingOrder = sortingOrder + 1;
     berriesAssetRenderer.sortingOrder = sortingOrder + 1;
     targetFlagRenderer.sortingOrder = sortingOrder + 2;
-
+    // Above the ground of every tile and the closed land overlay, still below trees and buildings (Agent layer)
+    tileHighlightRenderer.sortingLayerName = "Ground";
+    tileHighlightRenderer.sortingOrder = short.MaxValue;
 
   }
 

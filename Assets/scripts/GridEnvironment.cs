@@ -178,6 +178,16 @@ public class GridEnvironment : MonoBehaviour
   }
 
   /// <summary>
+  /// The tile and those around it: the land a building or a brush covers. Shorter at the edge of the map.
+  /// </summary>
+  public List<Tile> GetFootprint(Tile centerTile, int radius)
+  {
+    List<Tile> footprint = GetNeighboringTiles(centerTile, radius);
+    footprint.Add(centerTile);
+    return footprint;
+  }
+
+  /// <summary>
   /// Generates or retrieves pre-computed distance mask for a given radius.
   /// The mask contains offset vectors sorted by Euclidean distance from origin.
   /// This is cached to avoid recomputing the same radius multiple times.
