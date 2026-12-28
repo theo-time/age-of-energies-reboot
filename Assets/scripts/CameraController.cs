@@ -9,7 +9,8 @@ public class CameraController : MonoBehaviour
 
   [Header("Mouse Drag Settings")]
   public float dragSpeed = 2f;
-  private Vector3 lastMousePosition;
+  private readonly DragGesture drag = new DragGesture();
+  private Vector3 dragAnchor; // The point of the map held by the mouse
 
   [Header("Scroll Zoom Settings")]
   [Tooltip("Zoom multiplier per scroll notch (e.g. 1.2 means 20% size change per scroll)")]
@@ -105,21 +106,15 @@ public class CameraController : MonoBehaviour
   void HandleMouseDrag()
   {
     // The left button drags the camera, unless the mouse is over the interface or used by a map tool
-    if (PointerOverUI.Check() || (MapToolController.Instance != null && MapToolController.Instance.HasActiveTool))
+    bool isBlocked = PointerOverUI.Check() || (MapToolController.Instance != null && MapToolController.Instance.HasActiveTool);
+    bool starts = drag.Update(Input.GetMouseButtonDown(0), Input.GetMouseButton(0), isBlocked);
+    if (!drag.IsDragging)
       return;
 
-    if (Input.GetMouseButtonDown(0))
-    {
-      lastMousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-    }
-
-    if (Input.GetMouseButton(0))
-    {
-      Vector3 currentMouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-      Vector3 delta = lastMousePosition - currentMouseWorld;
-
-      transform.position += delta;
-    }
+    Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+    if (starts)
+      dragAnchor = mouseWorld;
+    transform.position += dragAnchor - mouseWorld;
   }
   void HandleMouseScroll()
   {
