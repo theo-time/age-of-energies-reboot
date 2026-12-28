@@ -8,7 +8,8 @@ public class GridEnvironment : MonoBehaviour
   [SerializeField] private GameConfig config;
   [SerializeField] private GameObject tilePrefab;
 
-  private Tile[,] tileMap;
+  // Internal for performance-critical direct access (e.g., Agent.UpdateCurrentTileOptimized)
+  internal Tile[,] tileMap;
 
   public static GridEnvironment Instance { get; private set; }
 
@@ -124,16 +125,20 @@ public class GridEnvironment : MonoBehaviour
   {
     int x = Mathf.FloorToInt(gridPos.x + 0.5f);
     int y = Mathf.FloorToInt(gridPos.y + 0.5f);
-
-    if (x >= 0 && x < tileMap.GetLength(0) && y >= 0 && y < tileMap.GetLength(1))
-    {
-      return tileMap[x, y];
-    }
-    else
+    Tile tile = tileMap[x, y];
+    if ((object)tile == null)
     {
       Debug.LogWarning($"Requested tile coordinates ({x}, {y}) are out of bounds");
       return null;
     }
+    return tile;
+  }
+
+  public Tile GetTileAtGridPosFast(Vector2 gridPos)
+  {
+    int x = Mathf.FloorToInt(gridPos.x + 0.5f);
+    int y = Mathf.FloorToInt(gridPos.y + 0.5f);
+    return tileMap[x, y];
   }
 
   /// <summary>

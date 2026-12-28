@@ -55,7 +55,7 @@ public class Agent : MonoBehaviour
   // Grid position (simulation space - square grid)
   public Vector2 gridPosition;
 
-  public bool IsMoving { get; private set; } = false;
+  public bool IsMoving = false;
 
   private Vector2 direction = new Vector2(0, 0);
   public Vector2 Direction => direction;
@@ -132,13 +132,11 @@ public class Agent : MonoBehaviour
 
   }
 
-  void Update()
+
+  void LateUpdate()
   {
-    // Fallback mode: if no time manager is active, tick once per rendered frame.
-    if (TimeManager.Instance == null)
-    {
-      SimTick();
-    }
+    // Update rendering once per frame, after all simulation ticks
+    UpdateRendering();
   }
 
   public void SimTick()
@@ -183,13 +181,11 @@ public class Agent : MonoBehaviour
 
   public void Move()
   {
-    // Movement logic in grid space (square grid simulation)
-    Vector2 previousGridPosition = gridPosition;
     if (!IsMoving)
       return;
 
     // If inside a building, get out of the building first 
-    if (isResting || isInHome)
+    if (isResting || _isInHome)
     {
       Debug.LogError($"Agent {name} movement blocked because inside a building.");
       return;
@@ -204,17 +200,19 @@ public class Agent : MonoBehaviour
     Vector2 clampedGridPosition = gridPosition;
     clampedGridPosition.x = Mathf.Clamp(gridPosition.x, -0.4f, config.environment.gridWidth - 0.6f);
     clampedGridPosition.y = Mathf.Clamp(gridPosition.y, -0.4f, config.environment.gridHeight - 0.6f);
-    if (clampedGridPosition != gridPosition)
-    {
-      // Debug.LogWarning($"Agent {name} attempted to move out of bounds. Clamping position from {gridPosition} to {clampedGridPosition}.");
+    if (clampedGridPosition.x != gridPosition.x || clampedGridPosition.y != gridPosition.y)
       brain.OnHitBoundary();
-    }
     gridPosition = clampedGridPosition;
 
-    if ((gridPosition - previousGridPosition).sqrMagnitude <= 0.000001f)
-      return; // No significant movement, skip position update
+    UpdateCurrentTile();
+  }
 
-    // Project to isometric space for rendering
+  private void UpdateRendering()
+  {
+    // Skip rendering calculations if stationary and already rendered once (initial sorting order set)
+    if (!IsMoving && lastSortingOrder != int.MinValue) return;
+
+    // Project grid position to isometric space for rendering
     Vector2 isoPos = IsometricUtils.GridToIso(gridPosition);
     cachedTransform.position = new Vector3(isoPos.x, isoPos.y, renderZ);
 
@@ -225,27 +223,24 @@ public class Agent : MonoBehaviour
       spriteRenderer.sortingOrder = sortingOrder;
       lastSortingOrder = sortingOrder;
     }
-
-    UpdateCurrentTile();
   }
 
   public void UpdateCurrentTile()
   {
-    Tile newTile = gridEnvironmentRef.GetTileAtGridPos(gridPosition);
+    Tile newTile = gridEnvironmentRef.GetTileAtGridPosFast(gridPosition);
     // Fast null check: cast to object to bypass Unity's operator overload
     if ((object)newTile == null)
     {
       Debug.LogError($"Is on tile resolved to null at grid position ({gridPosition.x}, {gridPosition.y}) for agent {name}");
       return;
     }
-    if (newTile != currentTile)
-    {
-      // Fast null check
-      if ((object)currentTile != null)
-        currentTile.SetHasAgentOnIt(false);
-      currentTile = newTile;
-      currentTile.SetHasAgentOnIt(true);
-    }
+    // if (newTile.name == currentTile.name)
+    //   return;
+    // Fast null check
+    // if ((object)currentTile != null)
+    //   currentTile.SetHasAgentOnIt(false);
+    currentTile = newTile;
+    // currentTile.SetHasAgentOnIt(true);
   }
 
   public void ChooseHomePosition()
@@ -262,7 +257,7 @@ public class Agent : MonoBehaviour
     if ((object)targetTile == null) return;
 
     // Exit building first
-    if (isInHome && !ExitBuildingAction.Execute(this, homeBuilding))
+    if (_isInHome && !ExitBuildingAction.Execute(this, homeBuilding))
     {
       Debug.LogError($"Failed to exit building {homeBuilding.name} for agent {name}");
       return;
@@ -319,7 +314,7 @@ public class Agent : MonoBehaviour
       homeBuilding.RemoveInhabitant(this);
 
       // If agent was inside the building, remove them
-      if (isInHome)
+      if (_isInHome)
       {
         homeBuilding.RemoveAgentInside(this);
       }
@@ -368,7 +363,7 @@ public class Agent : MonoBehaviour
   {
     // Fast null checks: cast to object to bypass Unity's operator overload
     if ((object)tile == null) return false;
-    return (object)currentTile != null && currentTile.GridPosition == tile.GridPosition;
+    return (object)currentTile != null && currentTile.name == tile.name;
   }
 
   public void Reproduce()
@@ -395,7 +390,7 @@ public class Agent : MonoBehaviour
       RestAction.StopResting(this);
     }
     // Get out of building if moving while inside
-    if (isInHome && moving)
+    if (_isInHome && moving)
     {
       ExitBuildingAction.Execute(this, homeBuilding);
     }

@@ -14,7 +14,7 @@ public class RestNeed : Need
   }
 
   public override string Name => "Rest";
-  public override int Priority => 1;  // Second priority
+  public int _priority = 1;  // Second priority
 
   public override bool IsFulfilled(Agent agent)
   {

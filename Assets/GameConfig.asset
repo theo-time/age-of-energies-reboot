@@ -32,7 +32,7 @@ MonoBehaviour:
     enableDie: 1
     enableReproduce: 1
   population:
-    startingSize: 2
+    startingSize: 10
     spawnAreaMin: {x: 40, y: 40}
     spawnAreaMax: {x: 60, y: 60}
   environment:

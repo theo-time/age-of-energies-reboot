@@ -39,9 +39,9 @@ public class AgentBrain
 
     needs = new Need[]
     {
-            new HungerNeed(config),   // priority 1: highest priority
-            new RestNeed(config),     // priority 2
-            new ShelterNeed(),        // priority 3
+            new HungerNeed(config),
+            new RestNeed(config),
+            new ShelterNeed(),
     };
 
     // Each strategy self-declares the need it fulfils via FulfilledNeedName
@@ -132,16 +132,16 @@ public class AgentBrain
   }
 
   // Returns the highest-priority unsatisfied need, or null if all are satisfied
-  // If currentNeed is provided, only checks needs with higher priority (lower number) for performance
   private Need EvaluateNeeds(Need currentNeed = null)
   {
-    int minPriority = currentNeed?.Priority ?? int.MaxValue;
+    int minPriority = currentNeed?._priority ?? int.MaxValue;
 
     foreach (Need need in needs)
     {
       // Only check needs with higher priority than current
-      if (need.Priority >= minPriority)
-        continue;
+      // Since needs are priority-ordered, once we hit minPriority, all remaining needs are lower priority
+      if (need._priority >= minPriority)
+        break;
 
       if (!need.IsFulfilled(agent))
         return need;

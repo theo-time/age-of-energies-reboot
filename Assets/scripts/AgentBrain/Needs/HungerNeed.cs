@@ -10,7 +10,7 @@ public class HungerNeed : Need
   }
 
   public override string Name => "Hunger";
-  public override int Priority => 0;  // Highest priority
+  public int _priority = 0;
 
   public override bool IsFulfilled(Agent agent)
   {
