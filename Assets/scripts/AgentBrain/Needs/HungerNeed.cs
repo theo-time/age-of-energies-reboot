@@ -4,13 +4,12 @@ public class HungerNeed : Need
 {
   private readonly GameConfig config;
 
-  public HungerNeed(GameConfig gameConfig)
+  public HungerNeed(GameConfig gameConfig) : base(0)  // Highest priority
   {
     config = gameConfig;
   }
 
   public override string Name => "Hunger";
-  public int _priority = 0;
 
   public override bool IsFulfilled(Agent agent)
   {

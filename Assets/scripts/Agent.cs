@@ -66,6 +66,7 @@ public class Agent : MonoBehaviour
   private Transform cachedTransform;
   private float renderZ;
   private int lastSortingOrder = int.MinValue;
+  private Vector2 lastRenderedGridPosition;
   private GridEnvironment gridEnvironmentRef;
 
   // Brain
@@ -209,8 +210,11 @@ public class Agent : MonoBehaviour
 
   private void UpdateRendering()
   {
-    // Skip rendering calculations if stationary and already rendered once (initial sorting order set)
-    if (!IsMoving && lastSortingOrder != int.MinValue) return;
+    // Skip if the drawn position is already up to date. Do not test IsMoving here: an agent can move
+    // and stop within the same frame when several ticks run per frame.
+    if (lastSortingOrder != int.MinValue
+        && gridPosition.x == lastRenderedGridPosition.x && gridPosition.y == lastRenderedGridPosition.y) return;
+    lastRenderedGridPosition = gridPosition;
 
     // Project grid position to isometric space for rendering
     Vector2 isoPos = IsometricUtils.GridToIso(gridPosition);
@@ -363,7 +367,8 @@ public class Agent : MonoBehaviour
   {
     // Fast null checks: cast to object to bypass Unity's operator overload
     if ((object)tile == null) return false;
-    return (object)currentTile != null && currentTile.name == tile.name;
+    // Each grid cell has a single Tile instance, so comparing references is enough
+    return (object)currentTile == (object)tile;
   }
 
   public void Reproduce()

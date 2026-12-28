@@ -8,13 +8,12 @@ public class RestNeed : Need
 {
   private readonly GameConfig config;
 
-  public RestNeed(GameConfig gameConfig)
+  public RestNeed(GameConfig gameConfig) : base(1)  // Second priority
   {
     config = gameConfig;
   }
 
   public override string Name => "Rest";
-  public int _priority = 1;  // Second priority
 
   public override bool IsFulfilled(Agent agent)
   {
