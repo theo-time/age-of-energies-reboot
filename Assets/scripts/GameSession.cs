@@ -17,11 +17,12 @@ public class GameSession : MonoBehaviour
 
   public GameReport Report { get; } = new GameReport();
 
-  /// <summary>Raised once, when the game is won or lost. The simulation is paused by then.</summary>
+  /// <summary>Raised when the game is won or lost. The simulation is paused by then. A game continued after a win can still be lost.</summary>
   public event Action<GameReport> Ended;
 
   private GameCalendar calendar;
   private long startingWood;
+  private bool hasContinued;
 
   void Awake()
   {
@@ -62,7 +63,9 @@ public class GameSession : MonoBehaviour
     if (config.session.endless || Report.Outcome != GameOutcome.Playing)
       return;
 
-    GameOutcome outcome = GameReport.Judge(Population.Instance.populationSize, calendar.Year - 1, config.session.yearsToSurvive);
+    // Once won, there is nothing more to win
+    int yearsToSurvive = hasContinued ? int.MaxValue : config.session.yearsToSurvive;
+    GameOutcome outcome = GameReport.Judge(Population.Instance.populationSize, calendar.Year - 1, yearsToSurvive);
     if (outcome != GameOutcome.Playing)
       End(outcome);
   }
@@ -83,6 +86,16 @@ public class GameSession : MonoBehaviour
 
     TimeManager.Instance.IsPaused = true;
     Ended?.Invoke(Report);
+  }
+
+  /// <summary>Goes on with the same village after a win, until nobody is left.</summary>
+  public void Continue()
+  {
+    if (Report.Outcome != GameOutcome.Won)
+      return;
+    hasContinued = true;
+    Report.Outcome = GameOutcome.Playing;
+    TimeManager.Instance.IsPaused = false;
   }
 
   /// <summary>Starts a new game on a new map.</summary>

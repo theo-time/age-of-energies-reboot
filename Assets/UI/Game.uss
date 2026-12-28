@@ -113,7 +113,8 @@
 .end-screen__summary { font-size: 20px; margin: 4px 0 0 0; padding: 0; }
 .end-screen__chart { height: 280px; margin-top: 24px; }
 .end-screen__facts { flex-direction: row; margin-top: 24px; }
-.end-screen__restart { align-self: flex-start; margin-top: 28px; padding: 8px 24px; }
+.end-screen__buttons { flex-direction: row; margin-top: 28px; }
+.end-screen__button { padding: 8px 24px; }
 .fact { flex-grow: 1; flex-basis: 0; }
 
 .chart { flex-grow: 1; }

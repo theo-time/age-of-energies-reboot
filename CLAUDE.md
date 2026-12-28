@@ -1,11 +1,11 @@
 # Age of Energies Reboot
 
-Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest, build homes, keep warm, work, reproduce, die or leave on a procedurally generated isometric grid. The player is the sovereign: they set the tax, close land and place public buildings, but never control a villager. Win: someone still lives in the village after year 10. Loss: nobody is left.
+Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest, build homes, keep warm, work, reproduce, die or leave on a procedurally generated isometric grid. The player is the sovereign: they set the tax, close land and place public buildings, but never control a villager. Win: someone still lives in the village after year 10; the player can then continue with the same village (`GameSession.Continue`), until nobody is left. Loss: nobody is left.
 
 - Unity **6000.4.5f1**, URP 2D (17.4.0), C#. Packages: `Packages/manifest.json`.
 - One assembly (`Assembly-CSharp`), no asmdefs, no namespaces. EditMode tests in `Assets/Editor/Tests/` cover the plain classes (calendar, hearth, store, policy, crop, loyalty, end of game).
 - Input: both backends are enabled; game code uses the legacy `Input` API. The game interface is UI Toolkit (`Assets/UI/`); the IMGUI debug panels are hidden, F1 or the "Stats" button shows them.
-- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`, `feat/statistics-shortcut`, `feat/store-distribution`, `feat/village-centre`, `feat/bigger-forest`.
+- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`, `feat/statistics-shortcut`, `feat/store-distribution`, `feat/village-centre`, `feat/bigger-forest`, `feat/continue-after-win`.
 
 ## Read this first
 

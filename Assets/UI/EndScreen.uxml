@@ -25,7 +25,10 @@
                     <ui:Label class="caption" text="of the first day" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Button name="restart" class="button button--on button--last end-screen__restart" text="Start a new village" />
+            <ui:VisualElement class="end-screen__buttons">
+                <ui:Button name="continue" class="button button--on end-screen__button" text="Continue with this village" />
+                <ui:Button name="restart" class="button button--last end-screen__button" text="Start a new village" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

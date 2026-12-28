@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// Tells how the game ended, and why, and offers a new one. Hidden until GameSession ends the game.
+/// Tells how the game ended, and why, and offers a new one, or to go on after a win. Hidden until GameSession ends the game.
 /// </summary>
 [RequireComponent(typeof(UIDocument))]
 public class EndScreen : MonoBehaviour
@@ -15,6 +15,7 @@ public class EndScreen : MonoBehaviour
   {
     screen = GetComponent<UIDocument>().rootVisualElement.Q("end-screen");
     screen.Q<Button>("restart").clicked += GameSession.Instance.Restart;
+    screen.Q<Button>("continue").clicked += Continue;
     GameSession.Instance.Ended += Show;
     PointerOverUI.Register(IsShown);
   }
@@ -29,6 +30,12 @@ public class EndScreen : MonoBehaviour
   // Covers everything while it is there
   private bool IsShown() => !screen.ClassListContains("hidden");
 
+  private void Continue()
+  {
+    screen.AddToClassList("hidden");
+    GameSession.Instance.Continue();
+  }
+
   private void Show(GameReport report)
   {
     MapToolController.Instance.Select(null);
@@ -39,6 +46,10 @@ public class EndScreen : MonoBehaviour
     screen.Q<Label>("summary").text = won
       ? $"{lastPopulation} {(lastPopulation == 1 ? "villager lives" : "villagers live")} there today."
       : $"The last villager was lost in {report.EndSeason.ToString().ToLower()} of year {report.EndYear}.";
+
+    // Nothing to continue with when nobody is left
+    screen.Q("continue").EnableInClassList("hidden", !won);
+    screen.Q("restart").EnableInClassList("button--on", !won);
 
     VisualElement chart = screen.Q("chart");
     chart.Clear();
