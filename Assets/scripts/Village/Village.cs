@@ -16,6 +16,7 @@ public class Village : MonoBehaviour
   public CommonStore Store { get; private set; }
   public Production Production { get; } = new Production();
   public PublicWorks Works { get; private set; }
+  public Gifts Gifts { get; private set; }
   public VillageOrders Orders { get; private set; }
 
   void Awake()
@@ -34,7 +35,10 @@ public class Village : MonoBehaviour
 
     policy = new VillagePolicy();
     Works = new PublicWorks(Store, Production);
-    Orders = new VillageOrders(policy, Works, config);
+    Gifts = new Gifts(Store, config.gifts, () => Population.Instance.GetAgents(), () => TimeManager.Instance.Calendar.Day);
+    Orders = new VillageOrders(policy, Works, Gifts, config);
     Orders.SetTaxRate(config.village.startingTaxRate);
+    Orders.SetDistribution(ResourceType.Berries, config.village.startingFoodDistribution);
+    Orders.SetDistribution(ResourceType.Wood, config.village.startingWoodDistribution);
   }
 }

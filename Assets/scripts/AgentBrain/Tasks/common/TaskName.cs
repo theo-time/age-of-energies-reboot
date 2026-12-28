@@ -11,6 +11,7 @@ public enum TaskName
   // Resource gathering tasks
   Forage,
   ForageBerries,
+  StockFood,
   ChopWood,
   GatherHeatingWood,
 

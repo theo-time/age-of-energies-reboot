@@ -8,6 +8,7 @@ public enum NeedPriority
   Rest,
   Warmth,
   Shelter,
+  FoodReserve,
   Job, // A commitment, so before the works anyone can do
   PublicWork
 }

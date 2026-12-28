@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class Agent : MonoBehaviour
+public class Agent : MonoBehaviour, IGiftReceiver
 {
   public int age = 0;
   public float hunger = 0f; // Initialized from config
@@ -66,6 +66,7 @@ public class Agent : MonoBehaviour
   public TaxAccount TaxAccount { get; } = new TaxAccount();
   public Loyalty Loyalty { get; private set; }
   private int lastLoyaltyDay;
+  [System.NonSerialized] public int nextStockingDay; // No search for winter food before this day
   private bool isLeavingMap;
 
   /// <summary>
@@ -232,6 +233,12 @@ public class Agent : MonoBehaviour
       Depart();
     else
       CheckDeath();
+  }
+
+  public void ReceiveGift(ResourceType resourceType, int amount, float loyalty)
+  {
+    resources.Add(resourceType, amount);
+    Loyalty.Gain(loyalty);
   }
 
   /// <summary>

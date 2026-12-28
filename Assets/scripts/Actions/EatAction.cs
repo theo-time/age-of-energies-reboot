@@ -14,9 +14,13 @@ public static class EatAction
     return Eat(agent, eaten);
   }
 
+  /// <summary>Eats from the common store, if the ruler's distribution allows it.</summary>
+  /// <param name="isNeedy">The villager has nothing left and finds nothing</param>
   /// <returns>Food eaten</returns>
-  public static int EatFromStore(Agent agent)
+  public static int EatFromStore(Agent agent, bool isNeedy)
   {
+    if (!agent.Village.Policy.GetDistribution(ResourceType.Berries).Allows(isNeedy))
+      return 0;
     return Eat(agent, agent.Village.Store.Withdraw(ResourceType.Berries, Mathf.CeilToInt(agent.hunger)));
   }
 

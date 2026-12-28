@@ -36,6 +36,7 @@ public class VillageLog : MonoBehaviour
 
   private Population population;
   private PublicWorks works;
+  private Gifts gifts;
   private GameCalendar calendar;
 
   void Start()
@@ -49,6 +50,8 @@ public class VillageLog : MonoBehaviour
     population.Died += OnDied;
     population.Departed += OnDeparted;
     works.Finished += OnFinished;
+    gifts = Village.Instance.Gifts;
+    gifts.Given += OnGiven;
     calendar.SeasonStarted += OnSeasonStarted;
   }
 
@@ -60,6 +63,7 @@ public class VillageLog : MonoBehaviour
     population.Died -= OnDied;
     population.Departed -= OnDeparted;
     works.Finished -= OnFinished;
+    gifts.Given -= OnGiven;
     calendar.SeasonStarted -= OnSeasonStarted;
   }
 
@@ -67,6 +71,9 @@ public class VillageLog : MonoBehaviour
   private void OnDied(Agent agent, string cause) => Add($"A villager died of {cause.ToLower()}", BadClass);
   private void OnDeparted(Agent agent) => Add("A villager left, tired of your rule", BadClass);
   private void OnFinished(BuildingData building) => Add($"The {building.buildingName.ToLower()} is finished", GoodClass);
+
+  private void OnGiven(ResourceType resourceType) =>
+    Add($"You gave {(resourceType == ResourceType.Wood ? "wood" : "food")} to every villager", GoodClass);
 
   private void OnSeasonStarted(Season season)
   {

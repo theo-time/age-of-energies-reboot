@@ -16,6 +16,6 @@ public class GatherHeatingWoodTask : ChopWoodTask
       return true;
 
     float needed = HeatingSystem.GetWoodNeededUntilSpring(agent.Brain.Config, TimeManager.Instance.Calendar);
-    return agent.homeBuilding.CountInhabitantsResource(ResourceType.Wood) >= needed;
+    return HeatingSystem.IsHeatedByStore(agent.Village, needed) || agent.homeBuilding.CountInhabitantsResource(ResourceType.Wood) >= needed;
   }
 }

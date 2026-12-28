@@ -278,6 +278,7 @@ public class StatisticsManager : MonoBehaviour
     {
       case TaskName.Forage:
       case TaskName.ForageBerries:
+      case TaskName.StockFood:
         return "Berries";
 
       case TaskName.Rest:

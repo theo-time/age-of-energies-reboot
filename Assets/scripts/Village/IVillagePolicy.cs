@@ -11,6 +11,9 @@ public interface IVillagePolicy
   /// <summary>Share of everything gathered that goes to the common store, 0 to 1.</summary>
   float TaxRate { get; }
 
+  /// <summary>Who receives this resource from the common store.</summary>
+  DistributionRule GetDistribution(ResourceType resourceType);
+
   /// <summary>Closed tiles are off limits for gathering and for building homes. They still grow back.</summary>
   bool IsClosed(Vector2Int gridPosition);
   int ClosedTileCount { get; }

@@ -28,6 +28,9 @@ public class GameConfig : ScriptableObject
   [Header("Village Configuration")]
   public VillageConfig village = new VillageConfig();
 
+  [Header("Gift Configuration")]
+  public GiftConfig gifts = new GiftConfig();
+
   [Header("Farm Configuration")]
   public FarmConfig farm = new FarmConfig();
 
@@ -238,9 +241,43 @@ public class GameConfig : ScriptableObject
     [Min(0)] public int startingFood = 0;
     [Min(0)] public int startingWood = 0;
 
-    [Tooltip("A villager who finds no berries nearby eats from the common store from this hunger on. " +
+    [Header("Distribution at the start of the game")]
+    [Tooltip("Who eats from the common store")]
+    public DistributionRule startingFoodDistribution = DistributionRule.Nobody;
+
+    [Tooltip("Whose fire burns wood from the common store")]
+    public DistributionRule startingWoodDistribution = DistributionRule.Nobody;
+
+    [Tooltip("A villager who finds no berries nearby counts as needy from this hunger on. " +
              "Higher than the hunger that sends them out to forage, so that they search for a while first.")]
     public float storeMealHungerThreshold = 50f;
+
+    [Header("Villagers' own reserves")]
+    [Min(0)]
+    [Tooltip("In autumn, each villager puts aside food for this many days")]
+    public int foodReserveDays = 15;
+
+    [Min(0f)]
+    [Tooltip("Days a villager looks for berries to put aside before giving up")]
+    public float reserveSearchDays = 1f;
+
+    [Min(1)]
+    [Tooltip("Days before trying again after giving up")]
+    public int reserveRetryDays = 5;
+  }
+
+  [System.Serializable]
+  public class GiftConfig
+  {
+    [Min(0)] public int foodPerVillager = 20;
+    [Min(0)] public int woodPerVillager = 25;
+
+    [Tooltip("Loyalty each villager gains with a gift")]
+    public float loyaltyGain = 5f;
+
+    [Min(1)]
+    [Tooltip("Days before the same resource can be given again")]
+    public int daysBetween = 15;
   }
 
   [System.Serializable]

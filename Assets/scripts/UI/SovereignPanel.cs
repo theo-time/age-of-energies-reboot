@@ -33,6 +33,19 @@ public class SovereignPanel : MonoBehaviour
   private readonly Dictionary<PlaceBuildingTool, Button> buildButtons = new Dictionary<PlaceBuildingTool, Button>();
   private Label works;
 
+  private static readonly DistributionRule[] rules = { DistributionRule.Nobody, DistributionRule.Needy, DistributionRule.Everyone };
+  private readonly List<StoreRow> storeRows = new List<StoreRow>();
+
+  // What the ruler decides for one resource of the store
+  private class StoreRow
+  {
+    public ResourceType Resource;
+    public string GiftName;
+    public Button[] RuleButtons;
+    public Button Gift;
+    public Label Situation;
+  }
+
   void Start()
   {
     village = Village.Instance;
@@ -63,6 +76,8 @@ public class SovereignPanel : MonoBehaviour
 
     works = screen.Q<Label>("works");
     CreateBuildButtons(screen.Q("buildings"));
+    CreateStoreRow(screen.Q("store"), ResourceType.Berries, "Food for", "Give food");
+    CreateStoreRow(screen.Q("store"), ResourceType.Wood, "Firewood for", "Give wood");
     CreateSpeedButtons(screen.Q("speed"));
     rule = screen.Q("rule");
     statisticsButton = AddButton(screen.Q("developer"), "Stats (F1)", TimeManager.ToggleDebugPanels);
@@ -99,6 +114,55 @@ public class SovereignPanel : MonoBehaviour
       });
     }
     speedButtons[speeds.Length - 1].AddToClassList("button--last");
+  }
+
+  private void CreateStoreRow(VisualElement container, ResourceType resource, string title, string giftName)
+  {
+    var row = new StoreRow { Resource = resource, GiftName = giftName, RuleButtons = new Button[rules.Length] };
+
+    var header = new VisualElement();
+    header.AddToClassList("section__header");
+    header.AddToClassList("store__header");
+    header.Add(new Label(title));
+    row.Situation = new Label();
+    row.Situation.AddToClassList("caption");
+    header.Add(row.Situation);
+    container.Add(header);
+
+    var buttons = new VisualElement();
+    buttons.AddToClassList("tabs");
+    container.Add(buttons);
+    for (int i = 0; i < rules.Length; i++)
+    {
+      DistributionRule rule = rules[i];
+      string text = rule == DistributionRule.Nobody ? "Nobody" : rule == DistributionRule.Needy ? "The needy" : "Everyone";
+      row.RuleButtons[i] = AddButton(buttons, text, () => village.Orders.SetDistribution(resource, rule));
+      row.RuleButtons[i].AddToClassList("tab");
+    }
+    row.RuleButtons[rules.Length - 1].AddToClassList("button--last");
+
+    row.Gift = AddButton(container, giftName, () => village.Orders.Give(resource));
+    row.Gift.AddToClassList("button--last");
+    storeRows.Add(row);
+  }
+
+  private void RefreshStoreRow(StoreRow row)
+  {
+    DistributionRule current = village.Policy.GetDistribution(row.Resource);
+    for (int i = 0; i < rules.Length; i++)
+      row.RuleButtons[i].EnableInClassList("button--on", rules[i] == current);
+
+    int daysToWait = village.Orders.GetDaysBeforeGift(row.Resource);
+    row.Gift.text = daysToWait > 0
+      ? $"{row.GiftName}: again in {daysToWait} {(daysToWait == 1 ? "day" : "days")}"
+      : $"{row.GiftName} to all ({village.Orders.GetGiftCost(row.Resource)})";
+    row.Gift.SetEnabled(village.Orders.CanGive(row.Resource));
+
+    int inNeed = Population.Instance.GetAgents().Count(row.Resource == ResourceType.Wood
+      ? agent => agent.IsInTheCold()
+      : agent => agent.hunger >= agent.StoreMealHungerThreshold);
+    row.Situation.text = $"{inNeed} {(row.Resource == ResourceType.Wood ? "cold" : "hungry")}";
+    row.Situation.EnableInClassList("value--danger", inNeed > 0);
   }
 
   private void CreateBuildButtons(VisualElement container)
@@ -167,6 +231,7 @@ public class SovereignPanel : MonoBehaviour
       entry.Value.EnableInClassList("button--on", activeTool == entry.Key);
       entry.Value.SetEnabled(activeTool == entry.Key || village.Store.HasResources(entry.Key.Building.GetCostDictionary()));
     }
+    storeRows.ForEach(RefreshStoreRow);
     works.text = DescribeWorks();
     works.EnableInClassList("hidden", works.text == "");
 

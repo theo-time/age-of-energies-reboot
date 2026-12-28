@@ -21,7 +21,7 @@ public class WarmthNeed : Need
 
     GameCalendar calendar = TimeManager.Instance.Calendar;
     float needed = HeatingSystem.GetWoodNeededUntilSpring(config, calendar);
-    if (needed <= 0f)
+    if (needed <= 0f || HeatingSystem.IsHeatedByStore(agent.Village, needed))
       return true;
 
     if (calendar.Season == Season.Winter)

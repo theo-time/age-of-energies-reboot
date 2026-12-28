@@ -11,6 +11,16 @@ public class VillagePolicy : IVillagePolicy
 
   public float TaxRate { get; set; }
 
+  // Nobody unless decided otherwise
+  private readonly Dictionary<ResourceType, DistributionRule> distribution = new Dictionary<ResourceType, DistributionRule>();
+
+  public DistributionRule GetDistribution(ResourceType resourceType)
+  {
+    return distribution.TryGetValue(resourceType, out DistributionRule rule) ? rule : DistributionRule.Nobody;
+  }
+
+  public void SetDistribution(ResourceType resourceType, DistributionRule rule) => distribution[resourceType] = rule;
+
   public bool IsClosed(Vector2Int gridPosition) => closedTiles.Contains(gridPosition);
   public int ClosedTileCount => closedTiles.Count;
   public IEnumerable<Vector2Int> ClosedTiles => closedTiles;

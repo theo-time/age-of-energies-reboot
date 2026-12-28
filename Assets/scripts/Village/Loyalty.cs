@@ -22,6 +22,12 @@ public class Loyalty
     Value = config.starting;
   }
 
+  /// <summary>Something good from the ruler, outside of daily life.</summary>
+  public void Gain(float amount)
+  {
+    Value = Mathf.Clamp(Value + amount, 0f, Max);
+  }
+
   public void EndDay(float hunger, bool isWarm, bool isHoused, float taxRate)
   {
     float change = 0f;

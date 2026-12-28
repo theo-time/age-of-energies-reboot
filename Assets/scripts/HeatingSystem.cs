@@ -52,13 +52,33 @@ public class HeatingSystem : MonoBehaviour
     }
   }
 
-  // Who pays for the fire, in order
+  // Who pays for the fire depends on the ruler: the store first, the store in the last resort, or the household alone
   private int TakeWood(Building house, int amount)
   {
-    int taken = house.TakeFromInhabitants(ResourceType.Wood, amount);
-    if (taken < amount)
-      taken += house.Inhabitants[0].Village.Store.Withdraw(ResourceType.Wood, amount - taken);
+    Village village = house.Inhabitants[0].Village;
+    DistributionRule rule = village.Policy.GetDistribution(ResourceType.Wood);
+
+    int taken = rule.Allows(isNeedy: false) ? village.Store.Withdraw(ResourceType.Wood, amount) : 0;
+    taken += house.TakeFromInhabitants(ResourceType.Wood, amount - taken);
+    if (taken < amount && rule.Allows(isNeedy: true))
+      taken += village.Store.Withdraw(ResourceType.Wood, amount - taken);
     return taken;
+  }
+
+  /// <summary>Whether the common store heats every house, and has enough wood for it.</summary>
+  /// <param name="woodPerHouse">What each house still needs</param>
+  public static bool IsHeatedByStore(Village village, float woodPerHouse)
+  {
+    if (!village.Policy.GetDistribution(ResourceType.Wood).Allows(isNeedy: false))
+      return false;
+
+    int houses = 0;
+    foreach (Building building in GridEnvironment.Instance.Buildings)
+    {
+      if (building.Hearth != null && building.Inhabitants.Count > 0)
+        houses++;
+    }
+    return village.Store.GetAmount(ResourceType.Wood) >= woodPerHouse * houses;
   }
 
   private void ExtinguishAll()

@@ -90,6 +90,8 @@
 .build-row .caption { width: 90px; -unity-text-align: middle-right; }
 .works { margin-top: 8px; color: var(--accent); }
 
+.store__header { margin-top: 10px; }
+
 .tool-hint {
     position: absolute;
     bottom: 32px; left: 0; right: 0;
