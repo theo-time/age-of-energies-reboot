@@ -9,7 +9,7 @@ Agent-based strategy/simulation game in Unity. Autonomous agents forage, rest, b
 
 ## Read this first
 
-- **The scene with all the managers is a recovery scene, not `SampleScene`.** `Assets/Scenes/SampleScene.unity` (the only scene in Build Settings) has no `NaturalResourceManager`, `StatisticsManager` or `TileSelectionManager`, so in it resources never regrow and there is no statistics panel. The complete scenes are `Assets/_Recovery/0*.unity`; `0 (3).unity` is the newest. Until one is promoted to `Assets/Scenes/`, check which scene is open before judging behaviour.
+- **The game scene is `Assets/Scenes/Main.unity`**, the only one in Build Settings. It was promoted from `Assets/_Recovery/0 (3).unity` and has every manager. `SampleScene.unity` and the recovery scenes are older and incomplete or unused: don't judge behaviour in them.
 - **`Assets/GameConfig.asset` holds the live values.** Defaults in `GameConfig.cs` differ from it and only apply to a new asset.
 - `Assets/Logs/Runs/` is about 1.1 GB of git-ignored run logs. Exclude it from searches, along with `Library/`, `Temp/` and `build/`.
 - `.instructions.md` (Copilot) is partly out of date: resources are now an enum, not strings; tasks run on brain ticks, not every `Update`; needs, rest and reproduction have changed. This file wins.
