@@ -5,7 +5,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 - Unity **6000.4.5f1**, URP 2D (17.4.0), C#. Packages: `Packages/manifest.json`.
 - One assembly (`Assembly-CSharp`), no asmdefs, no namespaces. EditMode tests in `Assets/Editor/Tests/` cover the plain classes (calendar, hearth, store, policy, crop, loyalty, end of game).
 - Input: both backends are enabled; game code uses the legacy `Input` API. The game interface is UI Toolkit (`Assets/UI/`); the IMGUI debug panels are hidden, F1 shows them.
-- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`.
+- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`.
 
 ## Read this first
 
@@ -24,14 +24,15 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 | World | `GridEnvironment.cs`, `Tile.cs`, `IsometricUtils.cs` | Tile grid, resources, closest-tile search, footprints, list of buildings, projection |
 | Regrowth | `NaturalResourceManager.cs` | Batched wood and berry replenishment, scaled by season |
 | Resources | `ResourceType.cs`, `ResourceContainer.cs`, `ResourceAmount.cs` | `Wood`, `Berries` (shown as "food"); inventories |
-| Village | `Village/` | Policy, orders, common store, public works, tax, loyalty |
+| Village | `Village/` | Policy, orders, common store, public works, tax, loyalty, production totals |
 | Agents | `Population.cs`, `Agent.cs` | Spawning, deaths and departures; body state, movement, life cycle |
 | AI | `AgentBrain/` | Needs, strategies, tasks, per-agent logger |
 | Actions | `Actions/` | Static one-shot state changes (gather, eat, enter, rest, set home, place site) |
 | Buildings | `Buildings/`, `HeatingSystem.cs` | `Building` base, sites, `FarmHouse` (home), `PublicBuilding` (granary), `Workplace` and `CropField` (farm), `Hearth`, placement rules |
-| Interface | `UI/` | `SovereignPanel`, `EndScreen`, map tools, closed land overlay |
-| Stats | `StatisticsManager.cs` | Snapshots every 60 ticks, right debug panel, CSV export (`SaveCSV` has no caller) |
-| Input | `CameraController.cs`, `TileSelectionManager.cs` | Pan and zoom; tile hover (its `Update` is commented out) |
+| Interface | `UI/` | `SovereignPanel` (left and top), `VillagePanel` (bars and charts, right), `VillageLog` (bottom right), `EndScreen`, `LineChart`, map tools, closed land overlay |
+| Stats | `StatisticsManager.cs`, `VillageHistory.cs` | Snapshots every 60 ticks, one record per day for the charts, right debug panel, CSV export (`SaveCSV` has no caller) |
+| Season look | `SnowCover.cs` | Snow on the ground in winter, rendering only |
+| Input | `CameraController.cs`, `DragGesture.cs`, `TileSelectionManager.cs` | Pan and zoom; tile hover (its `Update` is commented out) |
 | Debug | `GridToIsoTester.cs`, `Assets/script.cs` | Projection markers; `script.cs` is an unused experiment |
 
 Data: `Assets/GameConfig.asset`, `Assets/Resources/Buildings/`: `FarmHouse.asset` (the villagers' home: 500 wood, houses 2), `Granary.asset` (500 wood, +2,000 food storage), `CropField.asset` (the farm: 300 wood, 3x3 cleared tiles). `GameConfig.buildings` lists them.
@@ -65,6 +66,8 @@ A day is 300 ticks, a season 15 days, a year 60 days (18,000 ticks). Subscribe t
 - `GatherAction` is the only way to take resources from the land: it pays the tax into `CommonStore`. A full store leaves the rest to the villager.
 - `PublicWorks` holds the open sites and the `Workplace`s. Building effects come from `BuildingData` (`FoodStorage`, `FootprintRadius`, `ClearsLand`) or from a `Workplace` subclass.
 - `Loyalty` moves once a day. Below 40 a villager ignores closed land and pays no tax; below 20 they walk off the map (counted as a departure, not a death). `agent.MayUseTile` and `GatherAction` are the two places that check it.
+- Whatever tells the story of the village listens to `Population.Born`, `Died`, `Departed`, `PublicWorks.Finished` and the calendar events, as `VillageLog` does.
+- To add a curve: add a `VillageMetric`, record it in `VillageHistory`, then list it in `VillagePanel.CreatePages`.
 - Map tools: subclass `MapTool` and give it to `MapToolController.Select`. Register anything that blocks the mouse with `PointerOverUI`.
 
 ## Agent AI: Need → Strategy → Task → Action

@@ -14,6 +14,7 @@ public class Tile : MonoBehaviour
   private bool isHovered { get; set; }
 
   private SpriteRenderer tileRenderer;
+  private Sprite ordinaryGround;
 
   private Building currentBuilding;
 
@@ -65,6 +66,7 @@ public class Tile : MonoBehaviour
     if (tileAsset != null)
     {
       tileRenderer = tileAsset.GetComponent<SpriteRenderer>();
+      ordinaryGround = tileRenderer.sprite;
     }
     else
     {
@@ -182,6 +184,12 @@ public class Tile : MonoBehaviour
   private void HandleResourcesChanged()
   {
     UpdateResourceVisuals();
+  }
+
+  /// <summary>Shows another ground, such as snow, or the ordinary one again with null.</summary>
+  public void SetGroundOverride(Sprite ground)
+  {
+    tileRenderer.sprite = ground != null ? ground : ordinaryGround;
   }
 
   public Building GetBuilding()

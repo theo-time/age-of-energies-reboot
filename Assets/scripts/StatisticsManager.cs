@@ -387,17 +387,15 @@ public class StatisticsManager : MonoBehaviour
     }
 
     // Count resources in tiles
-    foreach (var tile in allTiles)
+    foreach (var resourceType in resourceTypes)
     {
-      var tileResources = tile.GetResources().getResources();
-      foreach (var kvp in tileResources)
+      ResourceData data = resourceData[resourceType];
+      foreach (var tile in allTiles)
       {
-        if (resourceData.ContainsKey(kvp.Key))
-        {
-          resourceData[kvp.Key].totalInTiles += kvp.Value;
-          if (kvp.Value > 0)
-            resourceData[kvp.Key].tileCount++;
-        }
+        int amount = tile.GetResourceAmount(resourceType);
+        data.totalInTiles += amount;
+        if (amount > 0)
+          data.tileCount++;
       }
     }
 
