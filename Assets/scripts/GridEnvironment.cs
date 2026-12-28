@@ -33,6 +33,10 @@ public class GridEnvironment : MonoBehaviour
     // Initialize isometric projection with tile size
     IsometricUtils.Initialize(config.environment.tileSize);
 
+    // First Start() to run (see DefaultExecutionOrder), so the seed covers the world and everything after it
+    if (config.environment.randomSeed != 0)
+      Random.InitState(config.environment.randomSeed);
+
     GenerateEnvironment(config.environment.gridWidth, config.environment.gridHeight);
 
   }
@@ -61,57 +65,26 @@ public class GridEnvironment : MonoBehaviour
     }
 
     // Generate resources using Perlin noise - each resource type gets distinct noise pattern
-    PopulateResourceAcrossGrid(ResourceType.Wood, config.environment.woodThreshold, config.environment.woodAmount);
-    PopulateResourceAcrossGrid(ResourceType.Berries, config.environment.berriesThreshold, config.environment.berriesAmount);
+    PopulateResourceAcrossGrid(ResourceType.Wood, config.environment.woodTileCount, config.environment.woodAmount);
+    PopulateResourceAcrossGrid(ResourceType.Berries, config.environment.berriesTileCount, config.environment.berriesAmount);
   }
 
   /// <summary>
-  /// Populates a specific resource across the entire grid using Perlin noise.
-  /// Generates random offsets internally to create distinct patterns for each resource type.
+  /// Puts a resource on the given number of tiles, where Perlin noise is highest.
+  /// Random offsets give each resource type its own pattern. Picking a number of tiles instead of a noise
+  /// threshold keeps the patches but gives every world the same amount of resources.
   /// </summary>
-  private void PopulateResourceAcrossGrid(ResourceType resourceType, float threshold, int amount)
+  private void PopulateResourceAcrossGrid(ResourceType resourceType, int tileCount, int amount)
   {
-    if (tileMap == null)
-    {
-      Debug.LogError("Cannot populate resources: tileMap is null");
-      return;
-    }
-
-    // Generate random offsets for this resource type (consistent across all tiles)
     float offsetX = Random.Range(0f, config.environment.perlinNoiseOffsetRange);
     float offsetY = Random.Range(0f, config.environment.perlinNoiseOffsetRange);
+    float scale = config.environment.perlinScale;
 
-    int width = tileMap.GetLength(0);
-    int height = tileMap.GetLength(1);
+    var densestTiles = GetAllTiles()
+      .OrderByDescending(tile => Mathf.PerlinNoise(tile.GridPosition.x * scale + offsetX, tile.GridPosition.y * scale + offsetY))
+      .Take(tileCount);
 
-    for (int i = 0; i < width; i++)
-    {
-      for (int j = 0; j < height; j++)
-      {
-        Tile tile = tileMap[i, j];
-        if (tile != null)
-        {
-          PopulateResourceWithPerlin(tile, i, j, resourceType, offsetX, offsetY, threshold, amount);
-        }
-      }
-    }
-  }
-
-  /// <summary>
-  /// Populates a tile with a resource based on Perlin noise evaluation.
-  /// </summary>
-  private void PopulateResourceWithPerlin(Tile tile, int x, int y, ResourceType resourceType,
-                                          float offsetX, float offsetY, float threshold, int amount)
-  {
-    if (tile == null)
-    {
-      Debug.LogWarning($"Attempted to populate null tile at ({x}, {y})");
-      return;
-    }
-
-    float noise = Mathf.PerlinNoise(x * config.environment.perlinScale + offsetX,
-                                     y * config.environment.perlinScale + offsetY);
-    if (noise > threshold)
+    foreach (Tile tile in densestTiles)
     {
       tile.AddResource(resourceType, amount);
       tile.SetCanGrowResource(resourceType, true);

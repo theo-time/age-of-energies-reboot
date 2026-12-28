@@ -129,16 +129,21 @@ public class GameConfig : ScriptableObject
     [Tooltip("Range for random Perlin noise offset (creates variation between worlds)")]
     public float perlinNoiseOffsetRange = 100f;
 
+    [Tooltip("Seed of the whole simulation (0 = different every time). Same seed and settings = same world.")]
+    public int randomSeed = 0;
+
     [Header("Wood Generation")]
-    [Tooltip("Threshold for tree placement (0-1)")]
-    public float woodThreshold = 0.5f;
+    [Min(0)]
+    [Tooltip("Number of tiles with trees. The densest spots of the noise map get them, so every world has the same amount of forest.")]
+    public int woodTileCount = 400;
 
     [Tooltip("Amount of wood per tree")]
     public int woodAmount = 100;
 
     [Header("Berries Generation")]
-    [Tooltip("Threshold for berry bush placement (0-1)")]
-    public float berriesThreshold = 0.5f;
+    [Min(0)]
+    [Tooltip("Number of tiles with berry bushes, placed like the trees")]
+    public int berriesTileCount = 400;
 
     [Tooltip("Amount of berries per bush")]
     public int berriesAmount = 100;
