@@ -18,6 +18,9 @@ public class GameConfig : ScriptableObject
   [Header("Environment Configuration")]
   public EnvironmentConfig environment = new EnvironmentConfig();
 
+  [Header("Buildings Configuration")]
+  public BuildingsConfig buildings = new BuildingsConfig();
+
   [Header("Calendar Configuration")]
   public CalendarConfig calendar = new CalendarConfig();
 
@@ -152,6 +155,13 @@ public class GameConfig : ScriptableObject
     [Tooltip("Number of tile batches for replenishment (spreads computation over time)")]
     [Min(1)]
     public int replenishmentBatchCount = 10;
+  }
+
+  [System.Serializable]
+  public class BuildingsConfig
+  {
+    [Tooltip("The home villagers build for themselves")]
+    public BuildingData house;
   }
 
   [System.Serializable]

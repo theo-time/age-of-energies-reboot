@@ -300,8 +300,14 @@ public class GridEnvironment : MonoBehaviour
   {
     if (agent?.currentTile == null) return null;
 
-    // Use the generic FindClosestTile with a lambda condition
-    return FindClosestTile(agent.currentTile, 5, tile => BuildingPlacementService.IsBuildableTile(tile));
+    // Look close first, then further away, so that a crowded area never leaves the agent without a tile
+    int maxRadius = Mathf.Max(tileMap.GetLength(0), tileMap.GetLength(1));
+    for (int radius = 5; ; radius *= 2)
+    {
+      Tile tile = FindClosestTile(agent.currentTile, Mathf.Min(radius, maxRadius), candidate => BuildingPlacementService.IsBuildableTile(candidate));
+      if (tile != null || radius >= maxRadius)
+        return tile;
+    }
   }
 
 
@@ -346,6 +352,18 @@ public class GridEnvironment : MonoBehaviour
     });
 
     return foundTile?.GetBuilding();
+  }
+
+  /// <summary>
+  /// Finds an unfinished house whose builder is gone, or null if there is none within range.
+  /// </summary>
+  public ConstructionSite FetchAbandonedHomeSiteInRange(Tile centerTile, int maxRange = 10)
+  {
+    Tile foundTile = FindClosestTile(centerTile, maxRange, tile =>
+      tile.HasBuilding() && tile.GetBuilding() is ConstructionSite site
+      && (object)site.Owner == null && site.TargetData.HousingCapacity > 0);
+
+    return foundTile?.GetBuilding() as ConstructionSite;
   }
 
 }

@@ -33,6 +33,10 @@ public class Agent : MonoBehaviour
 
   public bool HasHome() => (object)_homeBuilding != null;
 
+  // The house this agent is building for itself. Set only through ConstructionSite.SetOwner.
+  [System.NonSerialized] public ConstructionSite homeSite;
+  public bool HasHomeSite() => homeSite != null;
+
   private bool _isInHome = false;
   public bool isInHome
   {
@@ -323,6 +327,10 @@ public class Agent : MonoBehaviour
         homeBuilding.RemoveAgentInside(this);
       }
     }
+
+    // An unfinished house stays on the map: someone else can claim it
+    if (HasHomeSite())
+      homeSite.SetOwner(null);
 
     // Fast null check: cast to object to bypass Unity's operator overload
     if ((object)populationManager != null)

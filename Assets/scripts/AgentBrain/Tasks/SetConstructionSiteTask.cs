@@ -1,37 +1,29 @@
-
-using UnityEngine;
-
+/// <summary>
+/// Places the construction site of the agent's future home, and picks another tile if the
+/// chosen one was taken in the meantime.
+/// </summary>
 public class SetConstructionSiteTask : Task
 {
   public override TaskName name => TaskName.SetConstructionSite;
 
-  private BuildingData buildingData;
-  private Tile targetTile => agent.targetHomeTile;
+  private readonly BuildingData buildingData;
 
-  public SetConstructionSiteTask(Agent agent, TaskContext context = null) : base(agent, context)
+  public SetConstructionSiteTask(Agent agent, TaskContext context) : base(agent, context)
   {
-    // Charger les données du bâtiment depuis le contexte ou les ressources
-    buildingData = context.Get<BuildingData>("buildingData") ?? Resources.Load<BuildingData>("Buildings/House");
+    buildingData = context.Get<BuildingData>("buildingData");
   }
 
   protected override void Perform()
   {
-    if (CheckIfComplete()) return;
+    if (!BuildingPlacementService.IsBuildableTile(agent.targetHomeTile))
+      agent.ChooseHomePosition();
 
-    bool success = SetConstructionSiteAction.Execute(
-      agent,
-      agent.targetHomeTile,
-      buildingData
-    );
-
-    if (!success)
-    {
+    if (!SetConstructionSiteAction.Execute(agent, agent.targetHomeTile, buildingData))
       agent.logger?.LogWarning("Failed to place construction site");
-    }
   }
 
   protected override bool CheckIfComplete()
   {
-    return targetTile.HasBuilding() && targetTile.GetBuilding() is ConstructionSite;
+    return agent.HasHomeSite();
   }
 }

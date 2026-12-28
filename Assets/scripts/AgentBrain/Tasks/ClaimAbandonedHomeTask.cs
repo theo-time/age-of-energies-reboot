@@ -51,7 +51,16 @@ public class ClaimAbandonedHomeTask : Task
     }
     else
     {
-      agent.logger?.LogInfo("No abandoned homes found in range, will build new home");
+      ConstructionSite abandonedSite = gridEnvironment.FetchAbandonedHomeSiteInRange(agent.currentTile, DEFAULT_SEARCH_RANGE);
+      if (abandonedSite != null)
+      {
+        abandonedSite.SetOwner(agent);
+        agent.logger?.LogInfo($"Claimed unfinished home at {abandonedSite.Tile.GridPosition}");
+      }
+      else
+      {
+        agent.logger?.LogInfo("No abandoned homes found in range, will build new home");
+      }
     }
   }
 

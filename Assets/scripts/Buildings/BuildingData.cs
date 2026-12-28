@@ -10,6 +10,17 @@ public class BuildingData : ScriptableObject
   public List<ResourceAmount> constructionCost;
   public int HousingCapacity;
 
+  public int GetCost(ResourceType resourceType)
+  {
+    int total = 0;
+    foreach (var entry in constructionCost)
+    {
+      if (entry.resourceType == resourceType)
+        total += entry.amount;
+    }
+    return total;
+  }
+
   public Dictionary<ResourceType, int> GetCostDictionary()
   {
     Dictionary<ResourceType, int> dict = new Dictionary<ResourceType, int>();

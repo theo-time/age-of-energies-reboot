@@ -1,32 +1,45 @@
-
-using System.Collections.Generic;
-using UnityEngine;
-
+/// <summary>
+/// Gets the agent a home: claim a free house or an unfinished one nearby, else build a new one.
+/// The site belongs to the agent (Agent.homeSite), so an interrupted builder goes back to it
+/// instead of gathering the wood again.
+/// </summary>
 public class BuildHouseTask : CompositeTask
 {
   public override TaskName name => TaskName.BuildHouse;
 
-  private BuildingData buildingData = Resources.Load<BuildingData>("Buildings/FarmHouse");
+  private bool isConstructing = false;
 
   public BuildHouseTask(Agent agent, TaskContext context = null, Need fulfilledNeed = null) : base(agent, context, fulfilledNeed)
   {
-    this.context.Set("buildingData", buildingData);
+    BuildingData house = agent.Brain.Config.buildings.house;
+    this.context.Set("buildingData", house);
 
-    // Try to claim an abandoned home first
+    if (agent.HasHomeSite())
+      return; // Straight to construction, see Perform
+
     subTasks.Enqueue(new ClaimAbandonedHomeTask(agent, this.context));
-
-    // If no abandoned home found, build a new one
     subTasks.Enqueue(new ChooseHomePositionTask(agent, this.context));
     subTasks.Enqueue(new MoveToHomePositionTask(agent, this.context));
-    subTasks.Enqueue(new ChopWoodTask(agent, this.context));
+    subTasks.Enqueue(new ChopWoodTask(agent, house.GetCost(ResourceType.Wood), this.context));
     subTasks.Enqueue(new SetConstructionSiteTask(agent, this.context));
-    subTasks.Enqueue(new ConstructBuildingTask(agent, this.context));
-    // subTasks.Enqueue(new SetHomeTask(agent, this.context));
+  }
+
+  protected override void Perform()
+  {
+    // As soon as the agent has a site, claimed or placed, the only step left is to build on it
+    if (!isConstructing && agent.HasHomeSite())
+    {
+      isConstructing = true;
+      subTasks.Clear();
+      subTasks.Enqueue(new ConstructBuildingTask(agent, agent.homeSite, context));
+    }
+
+    base.Perform();
   }
 
   protected override bool CheckIfComplete()
   {
-    // Goal: agent has acquired a home
-    return agent.HasHome();
+    // Goal: the agent has a home. Also stop if nothing is left to do, so that the need starts over.
+    return agent.HasHome() || (subTasks.Count == 0 && !agent.HasHomeSite());
   }
 }

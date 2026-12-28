@@ -7,7 +7,7 @@ using UnityEngine;
 public static class SetConstructionSiteAction
 {
   /// <summary>
-  /// Place a construction site on the target tile.
+  /// Place the construction site of the agent's future home on the target tile, paid by the agent.
   /// </summary>
   /// <returns>True if successful, false otherwise</returns>
   public static bool Execute(Agent agent, Tile targetTile, BuildingData buildingData)
@@ -26,7 +26,7 @@ public static class SetConstructionSiteAction
     // Create ConstructionSite as child of tile
     GameObject siteGO = Object.Instantiate(buildingData.constructionSitePrefab, targetTile.transform.position, Quaternion.identity, targetTile.transform);
     ConstructionSite site = siteGO.GetComponent<ConstructionSite>();
-    site.Setup(buildingData, targetTile);
+    site.Setup(buildingData, agent);
 
     targetTile.SetBuilding(site);
     return true;
