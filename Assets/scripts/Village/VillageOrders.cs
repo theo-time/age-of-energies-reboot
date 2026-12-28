@@ -22,4 +22,10 @@ public class VillageOrders
   {
     policy.TaxRate = Mathf.Clamp(rate, 0f, MaxTaxRate);
   }
+
+  /// <summary>Forest law: closes a tile, or opens it again.</summary>
+  public void SetClosed(Vector2Int gridPosition, bool closed)
+  {
+    policy.SetClosed(gridPosition, closed);
+  }
 }

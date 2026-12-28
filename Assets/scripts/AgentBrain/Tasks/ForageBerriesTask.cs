@@ -33,7 +33,7 @@ public class ForageBerriesTask : Task
     }
 
     // Priority 2: If current tile has berries, collect them
-    if (agent.currentTile.GetResourceAmount(ResourceType.Berries) > minimumBerriesPerHarvest)
+    if (CanHarvest(agent.currentTile))
     {
       int numberBerriesHarvested = Mathf.Min(maxBerriesPerHarvest, agent.currentTile.GetResourceAmount(ResourceType.Berries) - minimumBerriesLeftOnTile);
       GatherAction.Execute(agent, agent.currentTile, ResourceType.Berries, numberBerriesHarvested);
@@ -43,7 +43,7 @@ public class ForageBerriesTask : Task
     }
 
     // Priority 3: If target tile has berries, move toward it
-    if (agent.targetTile?.GetResourceAmount(ResourceType.Berries) > minimumBerriesPerHarvest)
+    if (CanHarvest(agent.targetTile))
     {
       agent.moveTowardsTile(agent.targetTile);
       agent.logger?.LogInfo($"Moving towards target tile {agent.targetTile.name} with {agent.targetTile.GetResourceAmount(ResourceType.Berries)} berries..");
@@ -61,6 +61,12 @@ public class ForageBerriesTask : Task
       if (foodEaten > 0)
         agent.logger?.LogInfo($"Ate {foodEaten} food from the common store.");
     }
+  }
+
+  // The law is checked at every step: a tile can be closed while the villager is on the way
+  private bool CanHarvest(Tile tile)
+  {
+    return (object)tile != null && tile.GetResourceAmount(ResourceType.Berries) > minimumBerriesPerHarvest && agent.MayUseTile(tile);
   }
 
   protected override bool CheckIfComplete()

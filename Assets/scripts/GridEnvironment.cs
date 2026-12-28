@@ -284,7 +284,7 @@ public class GridEnvironment : MonoBehaviour
     int maxRadius = Mathf.Max(tileMap.GetLength(0), tileMap.GetLength(1));
     for (int radius = 5; ; radius *= 2)
     {
-      Tile tile = FindClosestTile(agent.currentTile, Mathf.Min(radius, maxRadius), candidate => BuildingPlacementService.IsBuildableTile(candidate));
+      Tile tile = FindClosestTile(agent.currentTile, Mathf.Min(radius, maxRadius), candidate => BuildingPlacementService.IsBuildableTile(candidate) && agent.MayUseTile(candidate));
       if (tile != null || radius >= maxRadius)
         return tile;
     }

@@ -15,12 +15,13 @@ public class ChopWoodTask : Task
 
   protected override void Perform()
   {
-    if (agent.currentTile != null && agent.currentTile.GetResourceAmount(ResourceType.Wood) > 0)
+    // The law is checked again here: a tile can be closed while the villager is on the way
+    if (CanChop(agent.currentTile))
     {
       GatherAction.Execute(agent, agent.currentTile, ResourceType.Wood, 1);
       agent.stopMoving(); // Also clears the target flag
     }
-    else if ((object)agent.targetTile != null && agent.targetTile.GetResourceAmount(ResourceType.Wood) > 0)
+    else if (CanChop(agent.targetTile))
     {
       agent.moveTowardsTile(agent.targetTile);
     }
@@ -28,6 +29,11 @@ public class ChopWoodTask : Task
     {
       agent.Brain.FindResource(ResourceType.Wood);
     }
+  }
+
+  private bool CanChop(Tile tile)
+  {
+    return (object)tile != null && tile.GetResourceAmount(ResourceType.Wood) > 0 && agent.MayUseTile(tile);
   }
 
   protected override bool CheckIfComplete()

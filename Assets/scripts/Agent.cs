@@ -61,6 +61,11 @@ public class Agent : MonoBehaviour
   public Village Village { get; private set; }
   public TaxAccount TaxAccount { get; } = new TaxAccount();
 
+  /// <summary>
+  /// Whether this villager accepts to gather or settle on a tile under the current forest law.
+  /// </summary>
+  public bool MayUseTile(Tile tile) => !Village.Policy.IsClosed(tile.GridPosition);
+
   // Grid position (simulation space - square grid)
   public Vector2 gridPosition;
 

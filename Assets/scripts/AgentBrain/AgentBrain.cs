@@ -166,7 +166,7 @@ public class AgentBrain
     // logger?.LogInfo($"Searching for nearby tiles with at least {minAmount} {resourceName}. last checked at tick {explorationLastCheckedTick}, now tick {agent.age}.");
     explorationLastCheckedTick = agent.age;
 
-    Tile tileWithResource = GridEnvironment.Instance.FindClosestTile(agent.currentTile, 4, tile => tile.GetResourceAmount(resourceName) > minAmount);
+    Tile tileWithResource = GridEnvironment.Instance.FindClosestTile(agent.currentTile, 4, tile => tile.GetResourceAmount(resourceName) > minAmount && agent.MayUseTile(tile));
     if (tileWithResource != null)
     {
       // agent.logger?.LogInfo($"Resetting target tile to {tileWithResource.name} with {tileWithResource.GetResourceAmount(resourceName)} {resourceName} on it.");
