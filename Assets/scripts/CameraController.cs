@@ -104,8 +104,8 @@ public class CameraController : MonoBehaviour
 
   void HandleMouseDrag()
   {
-    // Don't drag camera if mouse is over UI
-    if (TimeManager.Instance != null && TimeManager.IsMouseOverUI)
+    // The left button drags the camera, unless the mouse is over the interface or used by a map tool
+    if (PointerOverUI.Check() || (MapToolController.Instance != null && MapToolController.Instance.HasActiveTool))
       return;
 
     if (Input.GetMouseButtonDown(0))
@@ -124,7 +124,7 @@ public class CameraController : MonoBehaviour
   void HandleMouseScroll()
   {
     // Don't zoom camera if mouse is over UI
-    if (TimeManager.Instance != null && TimeManager.IsMouseOverUI)
+    if (PointerOverUI.Check())
       return;
 
     float scroll = Input.GetAxis("Mouse ScrollWheel");

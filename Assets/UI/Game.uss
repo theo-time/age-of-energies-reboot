@@ -1,0 +1,98 @@
+/* Shared look of the game screens: dark wood panels, cream text, straw accent. */
+:root {
+    --panel: rgba(43, 31, 22, 0.94);
+    --panel-raised: rgb(74, 54, 37);
+    --panel-hover: rgb(98, 72, 48);
+    --panel-edge: rgb(20, 14, 9);
+    --accent: rgb(232, 180, 76);
+    --accent-text: rgb(38, 26, 14);
+    --text: rgb(245, 233, 208);
+    --text-dim: rgb(200, 180, 148);
+    --danger: rgb(232, 112, 84);
+    --good: rgb(150, 200, 110);
+    --size-caption: 17px;
+    --size-body: 18px;
+    --size-title: 22px;
+    --size-value: 26px;
+}
+
+.screen {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    color: var(--text);
+    font-size: var(--size-body);
+}
+
+.panel {
+    background-color: var(--panel);
+    border-width: 2px;
+    border-bottom-width: 5px;
+    border-color: var(--panel-edge);
+    border-radius: 6px;
+    padding: 16px;
+}
+
+.row { flex-direction: row; align-items: center; }
+.caption { font-size: var(--size-caption); color: var(--text-dim); margin: 0; padding: 0; white-space: normal; }
+.title { font-size: var(--size-title); color: var(--accent); -unity-font-style: bold; margin: 0; padding: 0; }
+.value { font-size: var(--size-value); color: var(--text); -unity-font-style: bold; margin: 0; padding: 0; }
+.value--danger { color: var(--danger); }
+.hidden { display: none; }
+
+.button {
+    background-color: var(--panel-raised);
+    color: var(--text);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: var(--panel-edge);
+    border-radius: 4px;
+    padding: 6px 12px;
+    margin: 0 8px 0 0;
+    min-height: 40px;
+    font-size: var(--size-body);
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 120ms;
+}
+.button:hover { background-color: var(--panel-hover); }
+.button:focus { border-color: var(--text-dim); }
+.button:active { border-bottom-width: 2px; margin-top: 2px; }
+.button:disabled { opacity: 0.45; }
+.button--on, .button--on:hover { background-color: var(--accent); color: var(--accent-text); }
+.button--last { margin-right: 0; }
+
+/* Top bar */
+.top-bar {
+    position: absolute;
+    top: 24px; left: 24px; right: 24px;
+    flex-direction: row;
+    justify-content: center;
+}
+.top-bar__panel { flex-direction: row; align-items: center; padding: 10px 24px; }
+.season { width: 250px; margin-right: 32px; }
+.season__track { height: 8px; margin-top: 6px; background-color: var(--panel-edge); border-radius: 4px; }
+.season__fill { height: 100%; width: 0; border-radius: 4px; background-color: var(--good); }
+.season__fill--winter { background-color: rgb(150, 200, 235); }
+.stat { min-width: 110px; margin-right: 24px; }
+.speed { margin-left: 8px; }
+
+/* Rule panel */
+.rule { position: absolute; left: 24px; top: 150px; width: 380px; }
+.section { margin-top: 20px; }
+.section--first { margin-top: 0; }
+.section__header { flex-direction: row; justify-content: space-between; align-items: flex-end; margin-bottom: 4px; }
+.section__buttons { flex-direction: row; margin-top: 8px; }
+.section__buttons .button { flex-grow: 1; flex-basis: 0; }
+
+.tool-hint {
+    position: absolute;
+    bottom: 32px; left: 0; right: 0;
+    align-items: center;
+}
+.tool-hint__panel { padding: 10px 20px; }
+
+/* Tax slider */
+.slider { margin: 10px 0 4px 0; }
+.slider .unity-base-slider__tracker { background-color: var(--panel-edge); border-width: 0; height: 8px; border-radius: 4px; margin-top: -4px; }
+.slider .unity-base-slider__dragger { background-color: var(--accent); border-width: 2px; border-color: var(--panel-edge); width: 20px; height: 20px; border-radius: 10px; margin-top: -10px; }
+.slider .unity-base-slider__dragger:hover { background-color: var(--text); }

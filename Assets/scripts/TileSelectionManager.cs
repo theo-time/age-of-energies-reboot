@@ -22,7 +22,7 @@ public class TileSelectionManager : MonoBehaviour
 
   private void UpdateHoveredTile()
   {
-    if (TimeManager.Instance != null && TimeManager.IsMouseOverUI)
+    if (PointerOverUI.Check())
     {
       SetHoveredTile(null);
       return;

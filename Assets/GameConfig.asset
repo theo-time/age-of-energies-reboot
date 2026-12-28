@@ -76,5 +76,6 @@ MonoBehaviour:
     enableAgentConsoleLogs: 0
     enableAgentFileLogs: 0
     enableAgentStateLogs: 0
+    showDebugPanels: 0
   camera:
     enableInitCameraOnSpawnArea: 0

@@ -270,6 +270,9 @@ public class GameConfig : ScriptableObject
     [Tooltip("Enable agent state logging in brain ticks")]
     public bool enableAgentStateLogs = false;
 
+    [Tooltip("Show the debug panels at start. F1 shows or hides them while playing.")]
+    public bool showDebugPanels = false;
+
 
   }
 

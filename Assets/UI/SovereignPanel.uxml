@@ -1,0 +1,57 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Game.uss" />
+    <ui:VisualElement name="screen" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="top-bar" picking-mode="Ignore">
+            <ui:VisualElement class="panel top-bar__panel">
+                <ui:VisualElement class="season">
+                    <ui:Label name="season" class="title" text="Spring, year 1" />
+                    <ui:Label name="season-day" class="caption" text="Day 1 of 15" />
+                    <ui:VisualElement class="season__track">
+                        <ui:VisualElement name="season-fill" class="season__fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label class="caption" text="Villagers" />
+                    <ui:Label name="population" class="value" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label class="caption" text="Food in store" />
+                    <ui:Label name="food" class="value" text="0 / 500" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label class="caption" text="Wood in store" />
+                    <ui:Label name="wood" class="value" text="0" />
+                </ui:VisualElement>
+                <ui:VisualElement name="speed" class="row speed" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="rule" class="panel rule">
+            <ui:VisualElement class="section section--first">
+                <ui:VisualElement class="section__header">
+                    <ui:Label class="title" text="Tax" />
+                    <ui:Label name="tax-value" class="value" text="20%" />
+                </ui:VisualElement>
+                <ui:SliderInt name="tax" class="slider" low-value="0" high-value="50" value="20" />
+                <ui:Label class="caption" text="Share of everything gathered that goes to the common store." />
+            </ui:VisualElement>
+            <ui:VisualElement class="section">
+                <ui:VisualElement class="section__header">
+                    <ui:Label class="title" text="Forest law" />
+                    <ui:Label name="closed-count" class="caption" text="0 tiles closed" />
+                </ui:VisualElement>
+                <ui:Label class="caption" text="Villagers don't gather or settle on closed land." />
+                <ui:VisualElement class="section__buttons">
+                    <ui:Button name="close-area" class="button" text="Close" />
+                    <ui:Button name="open-area" class="button button--last" text="Reopen" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="tool-hint" class="tool-hint hidden" picking-mode="Ignore">
+            <ui:VisualElement class="panel tool-hint__panel" picking-mode="Ignore">
+                <ui:Label name="tool-hint-text" text="" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

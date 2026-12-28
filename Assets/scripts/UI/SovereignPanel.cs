@@ -1,0 +1,147 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+/// <summary>
+/// The player as ruler: shows the state of the village and turns clicks into VillageOrders.
+/// It never touches the policy, the store or the villagers directly.
+/// </summary>
+[RequireComponent(typeof(UIDocument))]
+public class SovereignPanel : MonoBehaviour
+{
+  [Tooltip("Simulation speeds offered to the player, in ticks per second")]
+  [SerializeField] private int[] speeds = { 60, 240, 960 };
+
+  [Min(0)]
+  [Tooltip("Tiles painted around the mouse when closing land (1 = a 3x3 square)")]
+  [SerializeField] private int brushRadius = 1;
+
+  private const long RefreshIntervalMs = 200;
+
+  private Village village;
+  private VisualElement screen;
+  private Label season, seasonDay, population, food, wood, taxValue, closedCount, toolHintText;
+  private VisualElement seasonFill, toolHint;
+  private Button closeArea, openArea, pauseButton;
+  private Button[] speedButtons;
+  private SliderInt tax;
+
+  private PaintClosedAreaTool closeTool, openTool;
+
+  void Start()
+  {
+    village = Village.Instance;
+    closeTool = new PaintClosedAreaTool(village.Orders, true, brushRadius);
+    openTool = new PaintClosedAreaTool(village.Orders, false, brushRadius);
+
+    screen = GetComponent<UIDocument>().rootVisualElement;
+    season = screen.Q<Label>("season");
+    seasonDay = screen.Q<Label>("season-day");
+    seasonFill = screen.Q("season-fill");
+    population = screen.Q<Label>("population");
+    food = screen.Q<Label>("food");
+    wood = screen.Q<Label>("wood");
+    taxValue = screen.Q<Label>("tax-value");
+    closedCount = screen.Q<Label>("closed-count");
+    toolHint = screen.Q("tool-hint");
+    toolHintText = screen.Q<Label>("tool-hint-text");
+
+    tax = screen.Q<SliderInt>("tax");
+    tax.highValue = Mathf.RoundToInt(village.Orders.MaxTaxRate * 100f);
+    tax.RegisterValueChangedCallback(change => { village.Orders.SetTaxRate(change.newValue / 100f); Refresh(); });
+
+    closeArea = screen.Q<Button>("close-area");
+    openArea = screen.Q<Button>("open-area");
+    closeArea.clicked += () => ToggleTool(closeTool);
+    openArea.clicked += () => ToggleTool(openTool);
+
+    CreateSpeedButtons(screen.Q("speed"));
+
+    // The camera uses the keyboard: without this, WASD would also move the last control clicked
+    screen.Query<VisualElement>().ForEach(element => element.focusable = false);
+
+    MapToolController.Instance.ToolChanged += Refresh;
+    PointerOverUI.Register(IsPointerOver);
+    screen.schedule.Execute(Refresh).Every(RefreshIntervalMs);
+    Refresh();
+  }
+
+  void OnDestroy()
+  {
+    PointerOverUI.Unregister(IsPointerOver);
+    if (MapToolController.Instance != null)
+      MapToolController.Instance.ToolChanged -= Refresh;
+  }
+
+  private void CreateSpeedButtons(VisualElement container)
+  {
+    pauseButton = AddButton(container, "Pause", () => TimeManager.Instance.IsPaused = !TimeManager.Instance.IsPaused);
+
+    speedButtons = new Button[speeds.Length];
+    for (int i = 0; i < speeds.Length; i++)
+    {
+      int speed = speeds[i];
+      speedButtons[i] = AddButton(container, $"x{speed / speeds[0]}", () =>
+      {
+        TimeManager.Instance.IsPaused = false;
+        TimeManager.Instance.SetTargetTicksPerSecond(speed);
+      });
+    }
+    speedButtons[speeds.Length - 1].AddToClassList("button--last");
+  }
+
+  private Button AddButton(VisualElement container, string text, System.Action onClick)
+  {
+    var button = new Button(() => { onClick(); Refresh(); }) { text = text };
+    button.AddToClassList("button");
+    container.Add(button);
+    return button;
+  }
+
+  private void ToggleTool(MapTool tool)
+  {
+    MapToolController tools = MapToolController.Instance;
+    tools.Select(tools.ActiveTool == tool ? null : tool);
+  }
+
+  // Reads everything from the simulation, so the panel is right even when something else gave the order
+  private void Refresh()
+  {
+    TimeManager time = TimeManager.Instance;
+    GameCalendar calendar = time.Calendar;
+
+    season.text = $"{calendar.Season}, year {calendar.Year}";
+    seasonDay.text = $"Day {calendar.DayOfSeason} of {calendar.DaysPerSeason}";
+    float seasonProgress = (calendar.DayOfSeason - 1 + calendar.DayProgress01) / calendar.DaysPerSeason;
+    seasonFill.style.width = Length.Percent(seasonProgress * 100f);
+    seasonFill.EnableInClassList("season__fill--winter", calendar.Season == Season.Winter);
+
+    population.text = Population.Instance.populationSize.ToString();
+
+    int foodAmount = village.Store.GetAmount(ResourceType.Berries);
+    food.text = $"{foodAmount} / {village.Store.GetCapacity(ResourceType.Berries)}";
+    food.EnableInClassList("value--danger", foodAmount == 0);
+    wood.text = village.Store.GetAmount(ResourceType.Wood).ToString();
+
+    int taxPercent = Mathf.RoundToInt(village.Policy.TaxRate * 100f);
+    tax.SetValueWithoutNotify(taxPercent);
+    taxValue.text = $"{taxPercent}%";
+    closedCount.text = $"{village.Policy.ClosedTileCount} tiles closed";
+
+    MapTool activeTool = MapToolController.Instance.ActiveTool;
+    closeArea.EnableInClassList("button--on", activeTool == closeTool);
+    openArea.EnableInClassList("button--on", activeTool == openTool);
+    toolHint.EnableInClassList("hidden", activeTool == null);
+    toolHintText.text = activeTool?.Hint ?? "";
+
+    pauseButton.EnableInClassList("button--on", time.IsPaused);
+    for (int i = 0; i < speeds.Length; i++)
+      speedButtons[i].EnableInClassList("button--on", !time.IsPaused && time.targetTicksPerSecond == speeds[i]);
+  }
+
+  private bool IsPointerOver()
+  {
+    Vector2 mouse = Input.mousePosition;
+    Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(screen.panel, new Vector2(mouse.x, Screen.height - mouse.y));
+    return screen.panel.Pick(panelPosition) != null;
+  }
+}

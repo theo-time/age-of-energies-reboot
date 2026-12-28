@@ -114,6 +114,18 @@ public class GridEnvironment : MonoBehaviour
     return tile;
   }
 
+  /// <summary>
+  /// Safe version for positions that can be outside the map, such as the mouse.
+  /// </summary>
+  public bool TryGetTile(Vector2 gridPos, out Tile tile)
+  {
+    int x = Mathf.FloorToInt(gridPos.x + 0.5f);
+    int y = Mathf.FloorToInt(gridPos.y + 0.5f);
+    bool isInside = x >= 0 && x < tileMap.GetLength(0) && y >= 0 && y < tileMap.GetLength(1);
+    tile = isInside ? tileMap[x, y] : null;
+    return isInside;
+  }
+
   public Tile GetTileAtGridPosFast(Vector2 gridPos)
   {
     int x = Mathf.FloorToInt(gridPos.x + 0.5f);

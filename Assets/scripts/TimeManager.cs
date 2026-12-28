@@ -35,17 +35,12 @@ public class TimeManager : MonoBehaviour
 
   public event Action<long> OnSimulationTick;
 
-  private static Rect debugUIRect;
-  public static bool IsMouseOverUI
-  {
-    get
-    {
-      // Convert Input.mousePosition (bottom-left origin) to GUI coordinates (top-left origin)
-      Vector2 mousePos = Input.mousePosition;
-      mousePos.y = Screen.height - mousePos.y;
-      return debugUIRect.Contains(mousePos);
-    }
-  }
+  /// <summary>Stops the simulation. The camera and the interface keep working.</summary>
+  public bool IsPaused { get; set; }
+
+  // The debug panels (this one and StatisticsManager's) are toggled together with F1
+  public static bool ShowDebugPanels { get; private set; }
+  private static readonly Rect debugUIRect = new Rect(10, 10, 280, 600);
 
   private float tickAccumulator;
   private float fpsSampleTimer;
@@ -67,8 +62,23 @@ public class TimeManager : MonoBehaviour
     ApplyRenderCap();
   }
 
+  void OnDestroy()
+  {
+    PointerOverUI.Unregister(IsMouseOverDebugPanel);
+  }
+
+  private static bool IsMouseOverDebugPanel()
+  {
+    // Input.mousePosition starts at the bottom, GUI coordinates at the top
+    Vector2 mouse = Input.mousePosition;
+    return ShowDebugPanels && debugUIRect.Contains(new Vector2(mouse.x, Screen.height - mouse.y));
+  }
+
   void Start()
   {
+    ShowDebugPanels = config.debug.showDebugPanels;
+    PointerOverUI.Register(IsMouseOverDebugPanel);
+
     // Initialize agents after all Awake() calls have completed
     if (Population.Instance != null)
     {
@@ -109,6 +119,9 @@ public class TimeManager : MonoBehaviour
 
   void Update()
   {
+    if (Input.GetKeyDown(KeyCode.F1))
+      ShowDebugPanels = !ShowDebugPanels;
+
     // Safety check: don't run simulation if agents list not initialized yet
     if (agents == null)
     {
@@ -130,7 +143,7 @@ public class TimeManager : MonoBehaviour
     float simulationBudgetSeconds = 1f / renderFpsCap * simulationBudgetRatio;
 
     int ticksProcessedThisFrame = 0;
-    while (ticksProcessedThisFrame < targetTicksThisFrame)
+    while (!IsPaused && ticksProcessedThisFrame < targetTicksThisFrame)
     {
 
       double elapsed = Time.realtimeSinceStartupAsDouble - updateStartTime;
@@ -185,6 +198,9 @@ public class TimeManager : MonoBehaviour
 
   void OnGUI()
   {
+    if (!ShowDebugPanels)
+      return;
+
     GUIStyle style = new GUIStyle(GUI.skin.label);
     style.fontSize = 16;
     style.normal.textColor = Color.white;
@@ -221,10 +237,7 @@ public class TimeManager : MonoBehaviour
 
     string[] lines = linesList.ToArray();
 
-    float boxWidth = 280f;
-    float boxHeight = 600f;
-    Rect boxRect = new Rect(10, 10, boxWidth, boxHeight);
-    debugUIRect = boxRect; // Store rect for IsMouseOverUI check
+    Rect boxRect = debugUIRect;
 
     // Draw slightly transparent dark background
     GUI.color = new Color(0f, 0f, 0f, 0.85f);

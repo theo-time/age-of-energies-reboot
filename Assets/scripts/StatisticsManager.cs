@@ -516,7 +516,7 @@ public class StatisticsManager : MonoBehaviour
   void OnGUI()
   {
     var snapshot = LatestSnapshot;
-    if (snapshot == null)
+    if (snapshot == null || !TimeManager.ShowDebugPanels)
       return;
 
     GUIStyle style = new GUIStyle(GUI.skin.label);
