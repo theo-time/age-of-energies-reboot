@@ -151,6 +151,11 @@ public class NaturalResourceManager : MonoBehaviour
     if (currentTick % replenishmentInterval != 0)
       return;
 
+    // Nothing grows back in some seasons (winter by default). Batches skipped here wait for their next turn.
+    float seasonMultiplier = config.calendar.GetRegrowthMultiplier(TimeManager.Instance.Calendar.Season);
+    if (seasonMultiplier <= 0f)
+      return;
+
     // Determine which batch to process this replenishment cycle
     // This ensures each batch gets processed at different times
     int batchIndex = (int)((currentTick / replenishmentInterval) % batchCount);
@@ -158,13 +163,13 @@ public class NaturalResourceManager : MonoBehaviour
     // Debug.Log($"T{currentTick} [NaturalResourceManager] : Processing batch {batchIndex}/{batchCount} ");
 
     // Process the selected batch
-    ProcessTileBatch(tileBatches[batchIndex]);
+    ProcessTileBatch(tileBatches[batchIndex], seasonMultiplier);
   }
 
   /// <summary>
   /// Process a batch of tiles for resource replenishment.
   /// </summary>
-  private void ProcessTileBatch(List<Tile> batch)
+  private void ProcessTileBatch(List<Tile> batch, float seasonMultiplier)
   {
     foreach (Tile tile in batch)
     {
@@ -174,7 +179,7 @@ public class NaturalResourceManager : MonoBehaviour
       // Process each resource type
       foreach (var resourceType in resourceMaxAmounts.Keys)
       {
-        TryReplenishResource(tile, resourceType);
+        TryReplenishResource(tile, resourceType, seasonMultiplier);
       }
     }
   }
@@ -182,7 +187,7 @@ public class NaturalResourceManager : MonoBehaviour
   /// <summary>
   /// Attempt to replenish a specific resource on a tile based on neighboring tile density.
   /// </summary>
-  private void TryReplenishResource(Tile tile, ResourceType resourceType)
+  private void TryReplenishResource(Tile tile, ResourceType resourceType, float seasonMultiplier)
   {
     // Skip if cannot grow this resource type on this tile
     if (!tile.GetCanGrowResource(resourceType))
@@ -214,10 +219,10 @@ public class NaturalResourceManager : MonoBehaviour
     }
 
     // Calculate replenishment probability
-    // Formula: probability = sum_of_resources / (max_amount * number_of_neighbors)
+    // Formula: probability = season multiplier * sum_of_resources / (max_amount * number_of_neighbors)
     int neighborCount = neighbors.Count;
     float maxPossibleResourceInNeighborhood = maxAmount * neighborCount;
-    float replenishmentProbability = totalResourceInNeighborhood / maxPossibleResourceInNeighborhood;
+    float replenishmentProbability = seasonMultiplier * totalResourceInNeighborhood / maxPossibleResourceInNeighborhood;
 
     // Random draw
     if (Random.value < replenishmentProbability)

@@ -48,6 +48,13 @@ MonoBehaviour:
     resourceVisualThreshold: 1
     replenishmentTickInterval: 6000
     replenishmentBatchCount: 10
+  calendar:
+    ticksPerDay: 300
+    daysPerSeason: 15
+    springRegrowth: 1
+    summerRegrowth: 1
+    autumnRegrowth: 1
+    winterRegrowth: 0
   debug:
     enableAgentConsoleLogs: 0
     enableAgentFileLogs: 0

@@ -580,10 +580,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e7d570a140f05e419402923095791ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 2df29e6a05d0397479e8509c2f2f6c51, type: 2}
   targetTicksPerSecond: 60
   minSimulationBudgetMs: 1
   renderFpsCap: 60
-  ticksPerDay: 300
   maxFrameDeltaSeconds: 0.25
   maxBacklogSeconds: 1
 --- !u!4 &912912264

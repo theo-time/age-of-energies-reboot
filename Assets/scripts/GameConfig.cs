@@ -18,6 +18,9 @@ public class GameConfig : ScriptableObject
   [Header("Environment Configuration")]
   public EnvironmentConfig environment = new EnvironmentConfig();
 
+  [Header("Calendar Configuration")]
+  public CalendarConfig calendar = new CalendarConfig();
+
   [Header("Debug Configuration")]
   public DebugConfig debug = new DebugConfig();
 
@@ -149,6 +152,36 @@ public class GameConfig : ScriptableObject
     [Tooltip("Number of tile batches for replenishment (spreads computation over time)")]
     [Min(1)]
     public int replenishmentBatchCount = 10;
+  }
+
+  [System.Serializable]
+  public class CalendarConfig
+  {
+    [Min(1)]
+    [Tooltip("Simulation ticks in one day")]
+    public int ticksPerDay = 300;
+
+    [Min(1)]
+    [Tooltip("Days in each of the four seasons")]
+    public int daysPerSeason = 15;
+
+    [Header("Regrowth by season")]
+    [Tooltip("Multiplies the chance that a tile grows back (0 = nothing grows, 1 = normal)")]
+    [Range(0f, 1f)] public float springRegrowth = 1f;
+    [Range(0f, 1f)] public float summerRegrowth = 1f;
+    [Range(0f, 1f)] public float autumnRegrowth = 1f;
+    [Range(0f, 1f)] public float winterRegrowth = 0f;
+
+    public float GetRegrowthMultiplier(Season season)
+    {
+      switch (season)
+      {
+        case Season.Spring: return springRegrowth;
+        case Season.Summer: return summerRegrowth;
+        case Season.Autumn: return autumnRegrowth;
+        default: return winterRegrowth;
+      }
+    }
   }
 
   [System.Serializable]

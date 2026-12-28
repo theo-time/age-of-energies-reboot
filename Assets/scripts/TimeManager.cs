@@ -8,6 +8,8 @@ public class TimeManager : MonoBehaviour
 
   public static TimeManager Instance { get; private set; }
 
+  [SerializeField] private GameConfig config;
+
   [Header("Simulation")]
   [Min(1)] public int targetTicksPerSecond = 60;
   [Min(1)] private int maxTargetTicksPerSecond = 10000;
@@ -18,9 +20,6 @@ public class TimeManager : MonoBehaviour
   [Min(1)] public int renderFpsCap = 60;
   [Min(1)] private int maxRenderFpsCap = 60;
 
-  [Header("In-Game Calendar")]
-  [Min(1)] public int ticksPerDay = 300;
-
   [Header("Safety")]
   [Min(0.01f)] public float maxFrameDeltaSeconds = 0.25f;
   [Min(0.1f)] public float maxBacklogSeconds = 1f;
@@ -28,8 +27,8 @@ public class TimeManager : MonoBehaviour
   public long totalTicks { get; private set; }
   public long droppedTicks { get; private set; }
   public long budgetLimitedFrames { get; private set; }
-  public int currentDay { get; private set; }
-  public float dayProgress01 { get; private set; }
+  // Days, seasons and years. Available from Awake on.
+  public GameCalendar Calendar { get; private set; }
   public float currentTicksPerSecond { get; private set; }
   public float currentFramesPerSecond { get; private set; }
   public float simulationBacklogSeconds => tickAccumulator;
@@ -61,6 +60,10 @@ public class TimeManager : MonoBehaviour
     if (Instance != null) Destroy(gameObject);
     else Instance = this;
 
+    if (config == null)
+      Debug.LogError("TimeManager: GameConfig is not assigned!");
+    Calendar = new GameCalendar(config.calendar.ticksPerDay, config.calendar.daysPerSeason);
+
     ApplyRenderCap();
   }
 
@@ -86,7 +89,6 @@ public class TimeManager : MonoBehaviour
     renderFpsCap = Mathf.Max(1, renderFpsCap);
     maxRenderFpsCap = Mathf.Max(1, maxRenderFpsCap);
     renderFpsCap = Mathf.Clamp(renderFpsCap, 1, maxRenderFpsCap);
-    ticksPerDay = Mathf.Max(1, ticksPerDay);
     maxFrameDeltaSeconds = Mathf.Max(0.01f, maxFrameDeltaSeconds);
     maxBacklogSeconds = Mathf.Max(0.1f, maxBacklogSeconds);
 
@@ -157,13 +159,21 @@ public class TimeManager : MonoBehaviour
     }
   }
 
+  /// <summary>
+  /// Runs ticks immediately, whatever the target speed. For tests and unattended balance runs.
+  /// </summary>
+  public void RunTicks(int count)
+  {
+    for (int i = 0; i < count; i++)
+      RunSimulationTick();
+  }
+
   void RunSimulationTick()
   {
     totalTicks++;
     tpsSampleTicks++;
 
-    currentDay = (int)(totalTicks / ticksPerDay);
-    dayProgress01 = (totalTicks % ticksPerDay) / (float)ticksPerDay;
+    Calendar.Advance(totalTicks);
 
     for (int i = 0; i < agents.Count; i++)
     {
@@ -193,7 +203,8 @@ public class TimeManager : MonoBehaviour
       $"Render FPS cap: {renderFpsCap}",
       $"Actual FPS: {currentFramesPerSecond:F1}",
       $"Total Ticks: {totalTicks}",
-      $"Day: {currentDay} ({dayProgress01 * 100f:F1}%)",
+      $"Year {Calendar.Year}, {Calendar.Season}, day {Calendar.DayOfSeason}/{Calendar.DaysPerSeason}",
+      $"Total days: {Calendar.Day} ({Calendar.DayProgress01 * 100f:F1}%)",
       $"Budget-Limited Frames: {budgetLimitedFrames}",
       $"Population: {(Population.Instance == null ? 0 : Population.Instance.populationSize)}",
       $"Dead Agents: {(Population.Instance == null ? 0 : Population.Instance.deadAgents)}",
