@@ -21,7 +21,7 @@ public class SovereignPanel : MonoBehaviour
 
   private Village village;
   private VisualElement screen;
-  private Label season, seasonDay, population, food, wood, taxValue, closedCount, toolHintText;
+  private Label season, seasonDay, population, loyalty, food, wood, taxValue, closedCount, toolHintText;
   private VisualElement seasonFill, toolHint;
   private Button closeArea, openArea, pauseButton;
   private Button[] speedButtons;
@@ -43,6 +43,7 @@ public class SovereignPanel : MonoBehaviour
     seasonDay = screen.Q<Label>("season-day");
     seasonFill = screen.Q("season-fill");
     population = screen.Q<Label>("population");
+    loyalty = screen.Q<Label>("loyalty");
     food = screen.Q<Label>("food");
     wood = screen.Q<Label>("wood");
     taxValue = screen.Q<Label>("tax-value");
@@ -139,6 +140,10 @@ public class SovereignPanel : MonoBehaviour
     seasonFill.EnableInClassList("season__fill--winter", calendar.Season == Season.Winter);
 
     population.text = Population.Instance.populationSize.ToString();
+
+    float averageLoyalty = Population.Instance.GetAverageLoyalty();
+    loyalty.text = Mathf.RoundToInt(averageLoyalty).ToString();
+    loyalty.EnableInClassList("value--danger", averageLoyalty < village.Orders.DisobedienceThreshold);
 
     int foodAmount = village.Store.GetAmount(ResourceType.Berries);
     food.text = $"{foodAmount} / {village.Store.GetCapacity(ResourceType.Berries)}";

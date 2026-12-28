@@ -29,5 +29,6 @@ public enum TaskName
   ClaimAbandonedHome,
 
   // Village tasks
-  WorkAtWorkplace
+  WorkAtWorkplace,
+  LeaveMap
 }

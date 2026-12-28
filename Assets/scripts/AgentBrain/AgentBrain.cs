@@ -14,7 +14,7 @@ public class AgentBrain
   private readonly GameConfig config;
   public GameConfig Config => config;
 
-  // Ordered by priority: index 0 = highest priority
+  // Sorted by priority, most urgent first
   private readonly Need[] needs;
 
   // Resolved from Strategy.FulfilledNeedName at construction time
@@ -39,6 +39,7 @@ public class AgentBrain
 
     needs = new Need[]
     {
+            new DepartureNeed(),
             new HungerNeed(config),
             new RestNeed(config),
             new WarmthNeed(config),
@@ -46,10 +47,12 @@ public class AgentBrain
             new JobNeed(),
             new PublicWorkNeed(),
     };
+    System.Array.Sort(needs, (a, b) => a.Priority.CompareTo(b.Priority));
 
     // Each strategy self-declares the need it fulfils via FulfilledNeedName
     Strategy[] registeredStrategies = new Strategy[]
     {
+            new DepartureStrategy(),
             new ForageStrategy(),
             new SedentaryStrategy(),
             new RestStrategy(),
@@ -140,13 +143,10 @@ public class AgentBrain
   // Returns the highest-priority unsatisfied need, or null if all are satisfied
   private Need EvaluateNeeds(Need currentNeed = null)
   {
-    int minPriority = currentNeed?._priority ?? int.MaxValue;
-
     foreach (Need need in needs)
     {
-      // Only check needs with higher priority than current
-      // Since needs are priority-ordered, once we hit minPriority, all remaining needs are lower priority
-      if (need._priority >= minPriority)
+      // Only a more urgent need can interrupt the current one, and all the following ones are less urgent
+      if (currentNeed != null && need.Priority >= currentNeed.Priority)
         break;
 
       if (!need.IsFulfilled(agent))

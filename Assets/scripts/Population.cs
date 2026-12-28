@@ -11,6 +11,7 @@ public class Population : MonoBehaviour
   [SerializeField] private GameObject agentPrefab;
   public int populationSize = 0;
   public int deadAgents = 0;
+  public int departedAgents = 0;
   public Dictionary<string, int> causesOfDeathCount = new Dictionary<string, int>();
 
   private List<Agent> agents = new List<Agent>();
@@ -64,10 +65,22 @@ public class Population : MonoBehaviour
     agentId++;
   }
 
-  public void RemoveAgent(Agent agent, string causeOfDeath = "Unknown")
+  /// <summary>An agent has left the map alive.</summary>
+  public void RecordDeparture(Agent agent)
+  {
+    Remove(agent);
+    departedAgents++;
+  }
+
+  private void Remove(Agent agent)
   {
     agents.Remove(agent);
     populationSize = agents.Count;
+  }
+
+  public void RecordDeath(Agent agent, string causeOfDeath)
+  {
+    Remove(agent);
     deadAgents++;
 
     // Track cause of death
@@ -79,6 +92,15 @@ public class Population : MonoBehaviour
     {
       causesOfDeathCount[causeOfDeath] = 1;
     }
+  }
+
+  /// <summary>Average loyalty of the villagers, 0 when nobody is left.</summary>
+  public float GetAverageLoyalty()
+  {
+    float total = 0f;
+    foreach (Agent agent in agents)
+      total += agent.Loyalty.Value;
+    return agents.Count > 0 ? total / agents.Count : 0f;
   }
 
   public List<Agent> GetAgents()

@@ -34,6 +34,9 @@ public class GameConfig : ScriptableObject
   [Header("Cold Configuration")]
   public ColdConfig cold = new ColdConfig();
 
+  [Header("Loyalty Configuration")]
+  public LoyaltyConfig loyalty = new LoyaltyConfig();
+
   [Header("Debug Configuration")]
   public DebugConfig debug = new DebugConfig();
 
@@ -280,6 +283,40 @@ public class GameConfig : ScriptableObject
     public float daysToWarmUp = 2f;
 
     public bool IsCold(Season season) => season == Season.Winter;
+  }
+
+  [System.Serializable]
+  public class LoyaltyConfig
+  {
+    [Range(0f, 100f)]
+    [Tooltip("Loyalty of a new villager")]
+    public float starting = 70f;
+
+    [Header("Change per day")]
+    [Tooltip("Gained after a day fed, warm and housed")]
+    public float goodDayGain = 1f;
+
+    [Tooltip("Hunger above which the day counts as hungry")]
+    public float hungryAbove = 60f;
+
+    [Tooltip("Lost after a hungry day")]
+    public float hungryLoss = 2f;
+
+    [Range(0f, 1f)]
+    [Tooltip("Tax villagers find normal")]
+    public float acceptedTaxRate = 0.2f;
+
+    [Tooltip("Lost for each point of tax (1%) above the accepted rate")]
+    public float lossPerTaxPoint = 0.05f;
+
+    [Header("Thresholds")]
+    [Range(0f, 100f)]
+    [Tooltip("Below this, villagers use closed land and pay no tax")]
+    public float disobeyBelow = 40f;
+
+    [Range(0f, 100f)]
+    [Tooltip("Below this, villagers leave the map for good")]
+    public float leaveBelow = 20f;
   }
 
   [System.Serializable]

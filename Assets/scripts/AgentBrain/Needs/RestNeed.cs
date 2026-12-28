@@ -8,7 +8,7 @@ public class RestNeed : Need
 {
   private readonly GameConfig config;
 
-  public RestNeed(GameConfig gameConfig) : base(1)  // Second priority
+  public RestNeed(GameConfig gameConfig) : base(NeedPriority.Rest)
   {
     config = gameConfig;
   }

@@ -1,12 +1,12 @@
 public abstract class Need
 {
   public abstract string Name { get; }
-  // Lower number = higher priority (0 is highest). Set once here: redeclaring it in a subclass would hide it.
-  public readonly int _priority;
+  // Set once here: redeclaring it in a subclass would hide it.
+  public readonly NeedPriority Priority;
 
-  protected Need(int priority)
+  protected Need(NeedPriority priority)
   {
-    _priority = priority;
+    Priority = priority;
   }
 
   // Returns true when the agent's need is currently satisfied

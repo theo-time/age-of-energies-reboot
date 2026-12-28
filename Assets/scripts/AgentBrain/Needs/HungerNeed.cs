@@ -4,7 +4,7 @@ public class HungerNeed : Need
 {
   private readonly GameConfig config;
 
-  public HungerNeed(GameConfig gameConfig) : base(0)  // Highest priority
+  public HungerNeed(GameConfig gameConfig) : base(NeedPriority.Hunger)
   {
     config = gameConfig;
   }

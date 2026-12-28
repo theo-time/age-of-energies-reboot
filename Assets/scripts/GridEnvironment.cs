@@ -178,6 +178,20 @@ public class GridEnvironment : MonoBehaviour
   }
 
   /// <summary>
+  /// The tile on the border of the map that is straight ahead on the shortest way out.
+  /// </summary>
+  public Tile GetClosestEdgeTile(Tile tile)
+  {
+    int x = tile.GridPosition.x, y = tile.GridPosition.y;
+    int lastX = tileMap.GetLength(0) - 1, lastY = tileMap.GetLength(1) - 1;
+    int distance = Mathf.Min(x, lastX - x, y, lastY - y);
+
+    if (distance == x) return tileMap[0, y];
+    if (distance == lastX - x) return tileMap[lastX, y];
+    return distance == y ? tileMap[x, 0] : tileMap[x, lastY];
+  }
+
+  /// <summary>
   /// The tile and those around it: the land a building or a brush covers. Shorter at the edge of the map.
   /// </summary>
   public List<Tile> GetFootprint(Tile centerTile, int radius)

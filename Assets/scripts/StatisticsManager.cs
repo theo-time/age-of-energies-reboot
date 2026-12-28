@@ -34,7 +34,7 @@ public class StatisticsManager : MonoBehaviour
   private static readonly ResourceType[] resourceTypes = { ResourceType.Wood, ResourceType.Berries };
 
   // Task groups shown in the panel and exported to CSV, see GetTaskCategory
-  private static readonly string[] taskCategories = { "Idle", "Berries", "BuildHome", "PublicWork", "Job", "Heating", "Rest", "Moving", "Exploration", "Other" };
+  private static readonly string[] taskCategories = { "Idle", "Berries", "BuildHome", "PublicWork", "Job", "Heating", "Leaving", "Rest", "Moving", "Exploration", "Other" };
 
   public StatisticsSnapshot LatestSnapshot => snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
   public List<StatisticsSnapshot> AllSnapshots => new List<StatisticsSnapshot>(snapshots);
@@ -132,6 +132,7 @@ public class StatisticsManager : MonoBehaviour
         starvationAverage = 0,
         exhaustionTotal = 0,
         exhaustionAverage = 0,
+        departedTotal = population.departedAgents,
         taskCounts = new Dictionary<string, int>(),
         taskPercentages = new Dictionary<string, float>(),
         exploringCount = 0,
@@ -208,6 +209,8 @@ public class StatisticsManager : MonoBehaviour
       exhaustionAverage = totalExhaustion / agentCount,
       coldTotal = totalCold,
       coldAverage = totalCold / agentCount,
+      loyaltyAverage = population.GetAverageLoyalty(),
+      departedTotal = population.departedAgents,
       taskCounts = taskCounts,
       taskPercentages = taskPercentages,
       exploringCount = exploringCount,
@@ -261,6 +264,9 @@ public class StatisticsManager : MonoBehaviour
 
       case TaskName.GatherHeatingWood:
         return "Heating";
+
+      case TaskName.LeaveMap:
+        return "Leaving";
 
       case TaskName.MoveToTile:
       case TaskName.MoveToHomePosition:
@@ -431,7 +437,9 @@ public class StatisticsManager : MonoBehaviour
       "Agents_ExhaustionTotal",
       "Agents_ExhaustionAverage",
       "Agents_ColdTotal",
-      "Agents_ColdAverage"
+      "Agents_ColdAverage",
+      "Agents_LoyaltyAverage",
+      "Agents_DepartedTotal"
     });
 
     foreach (string category in taskCategories)
@@ -481,6 +489,8 @@ public class StatisticsManager : MonoBehaviour
 
       row.Add(snapshot.agents.coldTotal.ToString("F2"));
       row.Add(snapshot.agents.coldAverage.ToString("F4"));
+      row.Add(snapshot.agents.loyaltyAverage.ToString("F2"));
+      row.Add(snapshot.agents.departedTotal.ToString());
 
       // Task data
       foreach (string category in taskCategories)
@@ -565,6 +575,7 @@ public class StatisticsManager : MonoBehaviour
     GUILayout.Label($"Starvation: {snapshot.agents.starvationTotal:F1} ({snapshot.agents.starvationAverage:F3} avg)", style);
     GUILayout.Label($"Exhaustion: {snapshot.agents.exhaustionTotal:F1} ({snapshot.agents.exhaustionAverage:F3} avg)", style);
     GUILayout.Label($"Cold: {snapshot.agents.coldTotal:F1} ({snapshot.agents.coldAverage:F3} avg)", style);
+    GUILayout.Label($"Loyalty: {snapshot.agents.loyaltyAverage:F0} avg, {snapshot.agents.departedTotal} departed", style);
     GUILayout.Label($"Exploring: {snapshot.agents.exploringCount} ({snapshot.agents.exploringPercentage:F1}%)", style);
     GUILayout.Space(5);
 
@@ -641,6 +652,8 @@ public class AgentStatistics
   public float exhaustionAverage;
   public float coldTotal;
   public float coldAverage;
+  public float loyaltyAverage;
+  public int departedTotal; // Since the start of the game
   public Dictionary<string, int> taskCounts;
   public Dictionary<string, float> taskPercentages;
   public int exploringCount;

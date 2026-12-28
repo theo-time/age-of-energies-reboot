@@ -64,11 +64,14 @@ public class Agent : MonoBehaviour
   // The village this agent belongs to: its policy, its common store
   public Village Village { get; private set; }
   public TaxAccount TaxAccount { get; } = new TaxAccount();
+  public Loyalty Loyalty { get; private set; }
+  private int lastLoyaltyDay;
+  private bool isLeavingMap;
 
   /// <summary>
-  /// Whether this villager accepts to gather or settle on a tile under the current forest law.
+  /// Whether this villager accepts to gather or settle on a tile. The forest law only binds those who still obey.
   /// </summary>
-  public bool MayUseTile(Tile tile) => !Village.Policy.IsClosed(tile.GridPosition);
+  public bool MayUseTile(Tile tile) => !Village.Policy.IsClosed(tile.GridPosition) || !Loyalty.Obeys;
 
   // Grid position (simulation space - square grid)
   public Vector2 gridPosition;
@@ -129,6 +132,8 @@ public class Agent : MonoBehaviour
 
     warmth = gameConfig.cold.maxWarmth;
     calendar = TimeManager.Instance.Calendar;
+    Loyalty = new Loyalty(gameConfig.loyalty);
+    lastLoyaltyDay = calendar.Day;
     warmthLossPerTick = gameConfig.cold.maxWarmth / (gameConfig.cold.daysToFreeze * calendar.TicksPerDay);
     warmthGainPerTick = gameConfig.cold.maxWarmth / (gameConfig.cold.daysToWarmUp * calendar.TicksPerDay);
 
@@ -186,6 +191,12 @@ public class Agent : MonoBehaviour
     else if (warmth < config.cold.maxWarmth)
       warmth = Mathf.Min(warmth + warmthGainPerTick, config.cold.maxWarmth);
 
+    if (calendar.Day != lastLoyaltyDay)
+    {
+      lastLoyaltyDay = calendar.Day;
+      Loyalty.EndDay(hunger, !IsInTheCold(), HasHome(), Village.Policy.TaxRate);
+    }
+
     // Log critical hunger state for debugging
     // if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
     // {
@@ -211,8 +222,16 @@ public class Agent : MonoBehaviour
 
 
     Move();
-    CheckDeath();
+    if (isLeavingMap)
+      Depart();
+    else
+      CheckDeath();
   }
+
+  /// <summary>
+  /// Takes the agent out of the game at the end of this tick, alive.
+  /// </summary>
+  public void LeaveMap() => isLeavingMap = true;
 
   /// <summary>
   /// A fire at home keeps its people warm wherever they are: going out for food or wood is not deadly by itself.
@@ -348,6 +367,23 @@ public class Agent : MonoBehaviour
 
   void Die(string causeOfDeath = "Unknown")
   {
+    LeaveEverything();
+    populationManager.RecordDeath(this, causeOfDeath);
+    logger?.LogInfo($"has died. Age: {age}, Hunger: {hunger}");
+    Destroy(gameObject);
+  }
+
+  void Depart()
+  {
+    LeaveEverything();
+    populationManager.RecordDeparture(this);
+    logger?.LogInfo($"has left the village. Age: {age}, Loyalty: {Loyalty.Value:F0}");
+    Destroy(gameObject);
+  }
+
+  // Frees every place this agent holds in the world, before it goes
+  private void LeaveEverything()
+  {
     // Clear state flags using centralized action
     if (isResting)
     {
@@ -374,14 +410,7 @@ public class Agent : MonoBehaviour
     if (HasWorkplace())
       workplace.RemoveWorker(this);
 
-    // Fast null check: cast to object to bypass Unity's operator overload
-    if ((object)populationManager != null)
-    {
-      populationManager.RemoveAgent(this, causeOfDeath);
-    }
-    logger?.LogInfo($"has died. Age: {age}, Hunger: {hunger}");
     clearTargetTile();
-    Destroy(gameObject);
   }
 
   public void stopMoving()

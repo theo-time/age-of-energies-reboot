@@ -4,7 +4,7 @@
 /// </summary>
 public class PublicWorkNeed : Need
 {
-  public PublicWorkNeed() : base(5) { }  // After everything else
+  public PublicWorkNeed() : base(NeedPriority.PublicWork) { }
 
   public override string Name => "PublicWork";
 

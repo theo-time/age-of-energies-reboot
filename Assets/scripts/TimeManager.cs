@@ -224,6 +224,7 @@ public class TimeManager : MonoBehaviour
       $"Budget-Limited Frames: {budgetLimitedFrames}",
       $"Population: {(Population.Instance == null ? 0 : Population.Instance.populationSize)}",
       $"Dead Agents: {(Population.Instance == null ? 0 : Population.Instance.deadAgents)}",
+      $"Departed Agents: {(Population.Instance == null ? 0 : Population.Instance.departedAgents)}",
     };
 
     // Add death causes breakdown if any agents have died

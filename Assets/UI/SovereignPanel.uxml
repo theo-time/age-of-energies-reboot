@@ -15,6 +15,10 @@
                     <ui:Label name="population" class="value" text="0" />
                 </ui:VisualElement>
                 <ui:VisualElement class="stat">
+                    <ui:Label class="caption" text="Loyalty" />
+                    <ui:Label name="loyalty" class="value" text="70" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
                     <ui:Label class="caption" text="Food in store" />
                     <ui:Label name="food" class="value" text="0 / 500" />
                 </ui:VisualElement>

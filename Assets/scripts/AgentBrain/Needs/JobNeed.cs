@@ -3,7 +3,7 @@
 /// </summary>
 public class JobNeed : Need
 {
-  public JobNeed() : base(4) { }  // After the personal needs, before PublicWork: a job is a commitment
+  public JobNeed() : base(NeedPriority.Job) { }
 
   public override string Name => "Job";
 

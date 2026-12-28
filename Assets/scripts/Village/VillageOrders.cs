@@ -14,6 +14,9 @@ public class VillageOrders
 
   public float MaxTaxRate => config.village.maxTaxRate;
 
+  /// <summary>Villagers less loyal than this ignore the orders.</summary>
+  public float DisobedienceThreshold => config.loyalty.disobeyBelow;
+
   public VillageOrders(VillagePolicy policy, PublicWorks works, GameConfig config)
   {
     this.policy = policy;

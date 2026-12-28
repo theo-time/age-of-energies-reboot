@@ -7,7 +7,7 @@ public class WarmthNeed : Need
 {
   private readonly GameConfig config;
 
-  public WarmthNeed(GameConfig gameConfig) : base(2)  // After Hunger and Rest
+  public WarmthNeed(GameConfig gameConfig) : base(NeedPriority.Warmth)
   {
     config = gameConfig;
   }

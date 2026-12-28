@@ -79,6 +79,15 @@ MonoBehaviour:
     maxWarmth: 100
     daysToFreeze: 11
     daysToWarmUp: 2
+  loyalty:
+    starting: 70
+    goodDayGain: 1
+    hungryAbove: 60
+    hungryLoss: 2
+    acceptedTaxRate: 0.2
+    lossPerTaxPoint: 0.05
+    disobeyBelow: 40
+    leaveBelow: 20
   debug:
     enableAgentConsoleLogs: 0
     enableAgentFileLogs: 0
