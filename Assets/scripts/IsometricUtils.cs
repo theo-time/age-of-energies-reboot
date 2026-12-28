@@ -12,6 +12,12 @@ public static class IsometricUtils
   private static float halfTileHeight;
   private static Vector2 origin = Vector2.zero;
 
+  // Unity keeps sorting orders on 16 bits: they are counted from the middle of the map to use the whole range
+  private const float MaxSortingOrder = 31500f;
+  private const float MaxSortingPrecision = 1000f;
+  private static float sortingCenterY;
+  private static float sortingPrecision = MaxSortingPrecision;
+
   /// <summary>
   /// Initialize isometric projection parameters.
   /// Call this once at game start with your tile dimensions.
@@ -21,6 +27,16 @@ public static class IsometricUtils
     halfTileWidth = tileSize * 0.5f;
     halfTileHeight = tileSize * 0.25f;
     origin = projectionOrigin;
+  }
+
+  /// <summary>
+  /// Fits the sorting orders to the map. Call this after Initialize, before anything is drawn.
+  /// </summary>
+  public static void SetMapSize(int width, int height)
+  {
+    float halfHeight = (width + height) * 0.5f * halfTileHeight;
+    sortingCenterY = origin.y + halfHeight;
+    sortingPrecision = Mathf.Min(MaxSortingPrecision, MaxSortingOrder / halfHeight);
   }
 
   /// <summary>
@@ -70,6 +86,6 @@ public static class IsometricUtils
   /// </summary>
   public static int CalculateSortingOrder(Vector2 isoPosition)
   {
-    return -Mathf.RoundToInt(isoPosition.y * 1000f); //- Mathf.RoundToInt(isoPosition.x * 10f);
+    return -Mathf.RoundToInt((isoPosition.y - sortingCenterY) * sortingPrecision); //- Mathf.RoundToInt(isoPosition.x * 10f);
   }
 }

@@ -179,6 +179,10 @@ public class GameConfig : ScriptableObject
     [Min(1)]
     public int replenishmentTickInterval = 200;
 
+    [Range(0f, 1f)]
+    [Tooltip("Chance to grow back at each check where nothing is left around. Living neighbours make it faster. 0 = a clearing stays bare forever.")]
+    public float bareLandRegrowthChance = 0.03f;
+
     [Tooltip("Number of tile batches for replenishment (spreads computation over time)")]
     [Min(1)]
     public int replenishmentBatchCount = 10;

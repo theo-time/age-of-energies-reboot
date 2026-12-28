@@ -39,6 +39,7 @@ public class GridEnvironment : MonoBehaviour
   {
     // Initialize isometric projection with tile size
     IsometricUtils.Initialize(config.environment.tileSize);
+    IsometricUtils.SetMapSize(config.environment.gridWidth, config.environment.gridHeight);
 
     // First Start() to run (see DefaultExecutionOrder), so the seed covers the world and everything after it
     if (config.environment.randomSeed != 0)

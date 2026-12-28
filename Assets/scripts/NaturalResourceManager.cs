@@ -219,10 +219,11 @@ public class NaturalResourceManager : MonoBehaviour
     }
 
     // Calculate replenishment probability
-    // Formula: probability = season multiplier * sum_of_resources / (max_amount * number_of_neighbors)
+    // The fuller the neighborhood the better, and a small chance even on completely bare land
     int neighborCount = neighbors.Count;
     float maxPossibleResourceInNeighborhood = maxAmount * neighborCount;
-    float replenishmentProbability = seasonMultiplier * totalResourceInNeighborhood / maxPossibleResourceInNeighborhood;
+    float density = totalResourceInNeighborhood / maxPossibleResourceInNeighborhood;
+    float replenishmentProbability = Regrowth.GetChance(density, config.environment.bareLandRegrowthChance, seasonMultiplier);
 
     // Random draw
     if (Random.value < replenishmentProbability)
