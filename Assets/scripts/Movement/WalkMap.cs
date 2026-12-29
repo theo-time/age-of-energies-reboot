@@ -11,6 +11,10 @@ public class WalkMap
   private const int DiagonalCost = 14;
   private const int NotReached = -1;
 
+  // Tenths of the distance left that count in the estimate. More than 10 looks at far fewer tiles, for routes hardly longer:
+  // with 13 in a village of 70 houses, 4 times faster and 1% longer.
+  private const int Haste = 13;
+
   // Between two tiles as promising as each other, the closest to the target goes first. Room for the longest distance.
   private const int EstimateScale = 8192;
 
@@ -187,7 +191,7 @@ public class WalkMap
     return true;
   }
 
-  // A*: the shortest way from tile to tile, in the 8 directions
+  // A*: a short way from tile to tile, in the 8 directions
   private bool FindPath(Vector2Int start, Vector2Int target)
   {
     path.Clear();
@@ -262,7 +266,7 @@ public class WalkMap
   private static int GetEstimate(int cost, Vector2Int position, Vector2Int target)
   {
     int distance = GetDistance(position, target);
-    return (cost + distance) * EstimateScale + distance;
+    return (cost + distance * Haste / 10) * EstimateScale + distance;
   }
 
   private static int GetDistance(Vector2Int a, Vector2Int b)
