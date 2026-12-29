@@ -76,6 +76,7 @@ public class BalanceWatch
     foreach (var cause in population.causesOfDeathCount.OrderByDescending(cause => cause.Value))
       result.Set($"Deaths: {cause.Key}", cause.Value);
 
+    result.Set("Collapses", population.collapses);
     result.Set("Hunger, average", (float)(hunger / samples));
     result.Set("Energy, average", (float)(energy / samples));
     result.Set("Loyalty, average", (float)(loyalty / samples));

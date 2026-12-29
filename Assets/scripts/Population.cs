@@ -13,11 +13,13 @@ public class Population : MonoBehaviour
   public int deadAgents = 0;
   public int departedAgents = 0;
   public int births = 0;
+  public int collapses = 0;
 
   // For whoever tells or records the story of the village
   public event System.Action<Agent> Born;
   public event System.Action<Agent, string> Died; // With the cause of death
   public event System.Action<Agent> Departed;
+  public event System.Action<Agent> Collapsed; // Out of energy, but alive
   public Dictionary<string, int> causesOfDeathCount = new Dictionary<string, int>();
 
   private List<Agent> agents = new List<Agent>();
@@ -89,6 +91,12 @@ public class Population : MonoBehaviour
     Remove(agent);
     departedAgents++;
     Departed?.Invoke(agent);
+  }
+
+  public void RecordCollapse(Agent agent)
+  {
+    collapses++;
+    Collapsed?.Invoke(agent);
   }
 
   private void Remove(Agent agent)

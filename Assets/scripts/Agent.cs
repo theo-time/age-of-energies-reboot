@@ -105,6 +105,9 @@ public class Agent : MonoBehaviour, IGiftReceiver
   [System.NonSerialized] public bool IsPicking;
   private bool isShownPicking;
 
+  /// <summary>Out of energy: asleep on the spot, and deaf to every need until there is enough to walk home.</summary>
+  public bool HasCollapsed { get; private set; }
+
   /// <summary>From the moment energy gets low until it is full again.</summary>
   public bool IsTired { get; private set; }
 
@@ -236,7 +239,14 @@ public class Agent : MonoBehaviour, IGiftReceiver
     }
 
     // Brain logic (optimized: only tick every N simulation ticks with random offset)
-    if ((age + brainTickOffset) % config.agent.brainTickRate == 0)
+    if (energy <= 0f && !HasCollapsed)
+      Collapse();
+
+    if (HasCollapsed)
+    {
+      SleepOnTheSpot();
+    }
+    else if ((age + brainTickOffset) % config.agent.brainTickRate == 0)
     {
       IsPicking = false;
       brain.Tick();
@@ -378,15 +388,35 @@ public class Agent : MonoBehaviour, IGiftReceiver
     animator.SetFloat("MoveY", newIsoDirection.y);
   }
 
+  private void Collapse()
+  {
+    HasCollapsed = true;
+    IsPicking = false;
+    energy = 0f;
+    brain.Stop();
+    RestAction.StartResting(this);
+    populationManager.RecordCollapse(this);
+  }
+
+  // Not a choice, so not a task: the brain only gets a say once awake
+  private void SleepOnTheSpot()
+  {
+    RestAction.Execute(this, 1, config);
+    if (energy < config.agent.energyThreshold)
+      return;
+    HasCollapsed = false;
+    RestAction.StopResting(this);
+    brain.Restart();
+  }
+
   void CheckDeath()
   {
-    if (config.agent.enableDie && (age >= rates.LifespanTicks || hunger >= config.agent.maxHunger || warmth <= 0 || energy <= 0))
+    if (config.agent.enableDie && (age >= rates.LifespanTicks || hunger >= config.agent.maxHunger || warmth <= 0))
     {
       // Log critical info before death for debugging
       string deathReason = age >= rates.LifespanTicks ? "Old Age" :
                           hunger >= config.agent.maxHunger ? "Starvation" :
-                          warmth <= 0 ? "Cold" :
-                          "Exhaustion";
+                          "Cold";
       logger?.LogWarning($"DEATH IMMINENT ({deathReason}) - Age: {age}, Hunger: {hunger:F2}, Warmth: {warmth:F2}, Energy: {energy:F2}");
       Die(deathReason);
     }

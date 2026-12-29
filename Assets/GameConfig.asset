@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   agent:
     berriesPerWakingDay: 500
-    wakingHours: 1120
-    sleepHours: 35
-    sleepHoursOutside: 140
-    tilesPerWakingDay: 5.818182
-    woodPerWakingDay: 58.181818
+    wakingHours: 16
+    sleepHours: 8
+    sleepHoursOutside: 12
+    tilesPerWakingDay: 64
+    woodPerWakingDay: 250
     foodPerYear: 360
-    daysBetweenMeals: 5
+    daysBetweenMeals: 1
     childrenPerYear: 0.27
     lifespanYears: 55
     startingHunger: 10
@@ -29,7 +29,7 @@ MonoBehaviour:
     brainTickRate: 5
     maxHunger: 100
     energyThreshold: 30
-    provisionDays: 5
+    provisionDays: 2
     starvingHunger: 60
     exhaustedEnergy: 10
     maxEnergy: 100
@@ -61,8 +61,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 36ea651bd7b298449857d47d686fddf8, type: 2}
     - {fileID: 11400000, guid: ef4d7c9225cae4a45b4fff104a32290e, type: 2}
   calendar:
-    ticksPerDay: 300
-    daysPerSeason: 15
+    ticksPerDay: 2400
+    daysPerSeason: 5
     springRegrowth: 1
     summerRegrowth: 1
     autumnRegrowth: 1
@@ -76,9 +76,9 @@ MonoBehaviour:
     startingFoodDistribution: 0
     startingWoodDistribution: 0
     storeMealHungerThreshold: 50
-    foodReserveDays: 15
-    reserveSearchDays: 1
-    reserveRetryDays: 5
+    foodReserveDays: 5
+    reserveSearchDays: 0.33
+    reserveRetryDays: 2
   settlement:
     radius: 12
     comfortableNeighbours: 2
@@ -92,34 +92,34 @@ MonoBehaviour:
     shareKnowledge: 1
     talksPerPlace: 3
     unknownPlaceCost: 20
-    doubtPerDay: 0.1
-    daysToGrowBack: 20
-    emptyPlaceCostPerDay: 5
+    doubtPerDay: 0.3
+    daysToGrowBack: 7
+    emptyPlaceCostPerDay: 15
     homePull: 0.5
     scatter: 6
   gifts:
     foodPerVillager: 20
     woodPerVillager: 25
     loyaltyGain: 5
-    daysBetween: 15
+    daysBetween: 5
   farm:
     workers: 2
     foodPerHarvest: 1440
-    workDaysPerWorker: 12.375
+    workDaysPerWorker: 4
   cold:
     heatingWoodPerWinter: 150
-    heatingTickInterval: 30
-    lowWoodPileDays: 5
+    heatingTickInterval: 80
+    lowWoodPileDays: 1.7
     maxWarmth: 100
-    daysToFreeze: 11
-    daysToWarmUp: 2
+    daysToFreeze: 3.7
+    daysToWarmUp: 0.7
   loyalty:
     starting: 70
-    goodDayGain: 1
+    goodDayGain: 3
     hungryAbove: 60
-    hungryLoss: 2
+    hungryLoss: 6
     acceptedTaxRate: 0.2
-    lossPerTaxPoint: 0.05
+    lossPerTaxPoint: 0.15
     disobeyBelow: 40
     leaveBelow: 20
   session:

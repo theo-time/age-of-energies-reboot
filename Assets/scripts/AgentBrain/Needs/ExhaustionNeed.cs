@@ -1,7 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Tiredness that has become dangerous: the villager goes to rest while there is still enough energy for the way home.
+/// Tiredness that has become serious: the villager goes to rest while there is still enough energy for the way home,
+/// rather than collapse on the way.
 /// </summary>
 public class ExhaustionNeed : Need
 {

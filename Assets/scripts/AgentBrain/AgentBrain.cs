@@ -114,6 +114,18 @@ public class AgentBrain
 
   }
 
+  /// <summary>Forgets what the villager was doing, until Restart.</summary>
+  public void Stop()
+  {
+    currentTask = null;
+    currentNeed = null;
+    agent.Knowledge.StopSearching();
+    agent.stopMoving();
+  }
+
+  /// <summary>Thinks again from now on. The time in between was not work.</summary>
+  public void Restart() => lastTickAge = agent.age;
+
   private void StartOrResumeTaskForNeed(Need need)
   {
     Task taskToStart = null;

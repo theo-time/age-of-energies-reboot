@@ -249,11 +249,11 @@ public class GameConfig : ScriptableObject
   {
     [Min(1)]
     [Tooltip("Simulation ticks in one day")]
-    public int ticksPerDay = 300;
+    public int ticksPerDay = 2400;
 
     [Min(1)]
     [Tooltip("Days in each of the four seasons")]
-    public int daysPerSeason = 15;
+    public int daysPerSeason = 5;
 
     [Header("Regrowth by season")]
     [Tooltip("Multiplies the chance that a tile grows back (0 = nothing grows, 1 = normal)")]
@@ -308,15 +308,15 @@ public class GameConfig : ScriptableObject
     [Header("Villagers' own reserves")]
     [Min(0)]
     [Tooltip("In autumn, each villager puts aside food for this many days")]
-    public int foodReserveDays = 15;
+    public int foodReserveDays = 5;
 
     [Min(0f)]
     [Tooltip("Days a villager looks for berries to put aside before giving up")]
-    public float reserveSearchDays = 1f;
+    public float reserveSearchDays = 0.33f;
 
     [Min(1)]
     [Tooltip("Days before trying again after giving up")]
-    public int reserveRetryDays = 5;
+    public int reserveRetryDays = 2;
   }
 
   /// <summary>How villagers find resources. Costs are in tiles to walk.</summary>
@@ -348,13 +348,13 @@ public class GameConfig : ScriptableObject
     public float unknownPlaceCost = 20f;
 
     [Tooltip("What each day since the last news of a full place costs")]
-    public float doubtPerDay = 0.1f;
+    public float doubtPerDay = 0.3f;
 
     [Tooltip("Days after which a place seen empty is worth a look again")]
-    public int daysToGrowBack = 20;
+    public int daysToGrowBack = 7;
 
     [Tooltip("What each day missing before that costs")]
-    public float emptyPlaceCostPerDay = 5f;
+    public float emptyPlaceCostPerDay = 15f;
 
     [Tooltip("How much the distance to home counts, compared to the distance to walk now")]
     public float homePull = 0.5f;
@@ -406,7 +406,7 @@ public class GameConfig : ScriptableObject
 
     [Min(1)]
     [Tooltip("Days before the same resource can be given again")]
-    public int daysBetween = 15;
+    public int daysBetween = 5;
   }
 
   [System.Serializable]
@@ -434,22 +434,22 @@ public class GameConfig : ScriptableObject
 
     [Min(1)]
     [Tooltip("Houses burn wood every N ticks")]
-    public int heatingTickInterval = 30;
+    public int heatingTickInterval = 80;
 
     [Min(0f)]
     [Tooltip("In winter, villagers go out for wood when their pile lasts less than this many days")]
-    public float lowWoodPileDays = 5f;
+    public float lowWoodPileDays = 1.7f;
 
     [Tooltip("Warmth of a villager who is not cold at all. Death at 0.")]
     public float maxWarmth = 100f;
 
     [Min(0.1f)]
     [Tooltip("Winter days without a fire before a villager dies of cold")]
-    public float daysToFreeze = 11f;
+    public float daysToFreeze = 3.7f;
 
     [Min(0.1f)]
     [Tooltip("Days to warm up completely by the fire, or once winter is over")]
-    public float daysToWarmUp = 2f;
+    public float daysToWarmUp = 0.7f;
 
     public bool IsCold(Season season) => season == Season.Winter;
   }
@@ -463,20 +463,20 @@ public class GameConfig : ScriptableObject
 
     [Header("Change per day")]
     [Tooltip("Gained after a day fed, warm and housed")]
-    public float goodDayGain = 1f;
+    public float goodDayGain = 3f;
 
     [Tooltip("Hunger above which the day counts as hungry")]
     public float hungryAbove = 60f;
 
     [Tooltip("Lost after a hungry day")]
-    public float hungryLoss = 2f;
+    public float hungryLoss = 6f;
 
     [Range(0f, 1f)]
     [Tooltip("Tax villagers find normal")]
     public float acceptedTaxRate = 0.2f;
 
     [Tooltip("Lost for each point of tax (1%) above the accepted rate")]
-    public float lossPerTaxPoint = 0.05f;
+    public float lossPerTaxPoint = 0.15f;
 
     [Header("Thresholds")]
     [Range(0f, 100f)]

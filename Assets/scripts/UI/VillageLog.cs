@@ -49,6 +49,7 @@ public class VillageLog : MonoBehaviour
     population.Born += OnBorn;
     population.Died += OnDied;
     population.Departed += OnDeparted;
+    population.Collapsed += OnCollapsed;
     works.Finished += OnFinished;
     gifts = Village.Instance.Gifts;
     gifts.Given += OnGiven;
@@ -62,6 +63,7 @@ public class VillageLog : MonoBehaviour
     population.Born -= OnBorn;
     population.Died -= OnDied;
     population.Departed -= OnDeparted;
+    population.Collapsed -= OnCollapsed;
     works.Finished -= OnFinished;
     gifts.Given -= OnGiven;
     calendar.SeasonStarted -= OnSeasonStarted;
@@ -70,6 +72,7 @@ public class VillageLog : MonoBehaviour
   private void OnBorn(Agent agent) => Add("A new villager was born", GoodClass);
   private void OnDied(Agent agent, string cause) => Add($"A villager died of {cause.ToLower()}", BadClass);
   private void OnDeparted(Agent agent) => Add("A villager left, tired of your rule", BadClass);
+  private void OnCollapsed(Agent agent) => Add("A villager collapsed, exhausted", BadClass);
   private void OnFinished(BuildingData building) => Add($"The {building.buildingName.ToLower()} is finished", GoodClass);
 
   private void OnGiven(ResourceType resourceType) =>

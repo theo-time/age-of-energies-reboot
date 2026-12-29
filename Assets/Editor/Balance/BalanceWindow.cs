@@ -1,16 +1,22 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Window > Game Balance: plays the standard maps with the present settings and compares two reports side by side.
+/// Window > Game Balance: what the settings mean together, then what they give when villagers live with them.
+/// The Runs page plays the standard maps with the present settings and compares two reports side by side.
 /// </summary>
 public class BalanceWindow : EditorWindow
 {
   // A difference is only shown as such when it is larger than what the choice of the map does
   private static readonly Color Different = new Color(0.95f, 0.6f, 0.2f);
 
+  private static readonly Color Broken = new Color(1f, 0.45f, 0.4f);
+  private static readonly string[] pages = { "Coherence", "Runs" };
+
+  private int page;
   private string newName = "latest";
   private int years = 3;
   private string leftName = "reference", rightName = "latest";
@@ -30,11 +36,45 @@ public class BalanceWindow : EditorWindow
 
   void OnGUI()
   {
+    EditorGUIUtility.labelWidth = 340;
     scroll = EditorGUILayout.BeginScrollView(scroll);
-    DrawRuns();
+    page = GUILayout.Toolbar(page, pages);
     EditorGUILayout.Space();
-    DrawComparison();
+    if (page == 0)
+    {
+      DrawSheet();
+    }
+    else
+    {
+      DrawRuns();
+      EditorGUILayout.Space();
+      DrawComparison();
+    }
     EditorGUILayout.EndScrollView();
+  }
+
+  private static void DrawSheet()
+  {
+    var sheet = new BalanceSheet(BalanceRunner.LoadConfig());
+    EditorGUILayout.LabelField("Rules", EditorStyles.boldLabel);
+    foreach (BalanceSheet.Rule rule in sheet.Rules)
+    {
+      Color color = GUI.color;
+      if (!rule.IsKept)
+        GUI.color = Broken;
+      EditorGUILayout.LabelField((rule.IsKept ? "OK   " : "NO   ") + rule.Name, rule.Detail);
+      GUI.color = color;
+    }
+    DrawLines("Durations", sheet.Durations);
+    DrawLines("Waking time of a year", sheet.Budget);
+  }
+
+  private static void DrawLines(string title, List<BalanceSheet.Line> lines)
+  {
+    EditorGUILayout.Space();
+    EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
+    foreach (BalanceSheet.Line line in lines)
+      EditorGUILayout.LabelField(line.Name, line.Value);
   }
 
   private void DrawRuns()

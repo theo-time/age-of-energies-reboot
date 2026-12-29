@@ -17,7 +17,7 @@ MonoBehaviour:
   constructionSitePrefab: {fileID: 0}
   constructionCost: []
   HousingCapacity: 0
-  WorkDays: 3.4375
+  WorkDays: 1.5
   FootprintRadius: 1
   ClearsLand: 1
   FoodStorage: 0
