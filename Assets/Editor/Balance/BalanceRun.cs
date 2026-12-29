@@ -118,4 +118,26 @@ public class BalancePlan
     new BalanceMap { name = "Scarce B", seed = 3, size = 80, woodTiles = 900, berriesTiles = 400, villagers = 20 },
     new BalanceMap { name = "Large", seed = 7, size = 160, woodTiles = 6400, berriesTiles = 4000, villagers = 60 }
   };
+
+  /// <summary>The settings that shape the pace of life. Any number in GameConfig can be added by its path.</summary>
+  public static readonly string[] MainSettings =
+  {
+    "agent.tilesPerWakingDay", "agent.berriesPerWakingDay", "agent.woodPerWakingDay",
+    "agent.foodPerYear", "agent.sleepHours", "agent.childrenPerYear",
+    "environment.regrowthChecksPerYear", "environment.berriesTileCount",
+    "cold.heatingWoodPerWinter", "cold.daysToFreeze"
+  };
+
+  /// <summary>Every main setting a bit lower, then a bit higher, compared with no change at all.</summary>
+  public static BalancePlan Sensitivity(string name, int years, float step = 0.2f)
+  {
+    var plan = new BalancePlan { name = name, years = years, maps = StandardMaps().GetRange(0, 3) };
+    plan.changes.Add(new SettingChange());
+    foreach (string path in MainSettings)
+    {
+      plan.changes.Add(new SettingChange { path = path, factor = 1f - step });
+      plan.changes.Add(new SettingChange { path = path, factor = 1f + step });
+    }
+    return plan;
+  }
 }

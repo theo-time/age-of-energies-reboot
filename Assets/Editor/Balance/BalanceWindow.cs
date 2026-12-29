@@ -6,7 +6,8 @@ using UnityEngine;
 
 /// <summary>
 /// Window > Game Balance: what the settings mean together, then what they give when villagers live with them.
-/// The Runs page plays the standard maps with the present settings and compares two reports side by side.
+/// Runs plays the standard maps with the present settings and compares two reports side by side.
+/// Sensitivity moves one setting at a time and shows what follows.
 /// </summary>
 public class BalanceWindow : EditorWindow
 {
@@ -14,7 +15,7 @@ public class BalanceWindow : EditorWindow
   private static readonly Color Different = new Color(0.95f, 0.6f, 0.2f);
 
   private static readonly Color Broken = new Color(1f, 0.45f, 0.4f);
-  private static readonly string[] pages = { "Coherence", "Runs" };
+  private static readonly string[] pages = { "Coherence", "Runs", "Sensitivity" };
 
   private int page;
   private string newName = "latest";
@@ -43,6 +44,10 @@ public class BalanceWindow : EditorWindow
     if (page == 0)
     {
       DrawSheet();
+    }
+    else if (page == 2)
+    {
+      DrawSensitivity();
     }
     else
     {
@@ -82,13 +87,18 @@ public class BalanceWindow : EditorWindow
     EditorGUILayout.LabelField("Play the standard maps", EditorStyles.boldLabel);
     newName = EditorGUILayout.TextField("Save as", newName);
     years = EditorGUILayout.IntSlider("Years", years, 1, 10);
+    DrawPlayButton("Play and save", () => new BalancePlan { name = newName, years = years, maps = BalancePlan.StandardMaps() });
+  }
+
+  private void DrawPlayButton(string text, Func<BalancePlan> getPlan)
+  {
     if (BalanceRunner.IsRunning)
       EditorGUILayout.HelpBox($"Playing {BalanceRunner.Progress}", MessageType.Info);
     // A game going on would be lost
     using (new EditorGUI.DisabledScope(BalanceRunner.IsRunning || EditorApplication.isPlaying || string.IsNullOrWhiteSpace(newName)))
     {
-      if (GUILayout.Button("Play and save"))
-        Play(new BalancePlan { name = newName, years = years, maps = BalancePlan.StandardMaps() });
+      if (GUILayout.Button(text))
+        Play(getPlan());
     }
     if (EditorApplication.isPlaying && !BalanceRunner.IsRunning)
       EditorGUILayout.HelpBox("Leave Play Mode first: the runs replace the current game.", MessageType.None);
@@ -99,7 +109,9 @@ public class BalanceWindow : EditorWindow
     try
     {
       await BalanceRunner.Run(plan);
-      rightName = plan.name;
+      if (plan.changes.Count == 0)
+        rightName = plan.name;
+      sensitivity = null;
       LoadReports();
     }
     catch (OperationCanceledException cancelled)
@@ -140,6 +152,44 @@ public class BalanceWindow : EditorWindow
       GUI.color = color;
     }
     EditorGUILayout.HelpBox("Lowest and highest map in brackets. In orange: the two ranges do not even touch.", MessageType.None);
+  }
+
+  private const string SensitivityName = "sensitivity";
+  private BalanceReport sensitivity;
+  private static readonly string[] watched =
+  {
+    "Villagers at the end", "Births", "Deaths: Starvation", "Deaths: Cold", "Collapses", "Hunger, average",
+    "Homeless, % of time", "Walking, % of time", "Time: Rest, %", "Forest left, %"
+  };
+
+  private void DrawSensitivity()
+  {
+    EditorGUILayout.HelpBox("Each main setting is moved by 20% down, then up, alone. Two settings moved together can do something else.", MessageType.None);
+    DrawPlayButton($"Play {BalancePlan.Sensitivity(SensitivityName, years).RunCount} games of {years} years", () => BalancePlan.Sensitivity(SensitivityName, years));
+    sensitivity ??= BalanceRunner.Load(SensitivityName);
+    if (sensitivity == null)
+      return;
+
+    DrawSensitivityRow("Average of the maps", name => name, EditorStyles.wordWrappedMiniLabel);
+    DrawSensitivityRow("No change", name => GetAverage(name, "").ToString("0.#"), EditorStyles.boldLabel);
+    foreach (string change in sensitivity.results.Select(result => result.change.ToString()).Distinct().Where(change => change != ""))
+      DrawSensitivityRow(change, name => (GetAverage(name, change) - GetAverage(name, "")).ToString("+0.#;-0.#;0"), EditorStyles.label);
+  }
+
+  private float GetAverage(string valueName, string change)
+  {
+    sensitivity.Summarize(valueName, change, out float average, out _, out _);
+    return average;
+  }
+
+  private static void DrawSensitivityRow(string title, Func<string, string> getText, GUIStyle style)
+  {
+    using (new EditorGUILayout.HorizontalScope())
+    {
+      EditorGUILayout.LabelField(title, GUILayout.Width(250));
+      foreach (string name in watched)
+        EditorGUILayout.LabelField(getText(name), style, GUILayout.Width(75));
+    }
   }
 
   private static string Describe(float average, float lowest, float highest) => $"{average:0.#} ({lowest:0.#} to {highest:0.#})";
