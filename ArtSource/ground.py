@@ -3,8 +3,8 @@ import numpy as np
 from PIL import Image
 W, H = 64, 32
 def hx(*c): return np.array([[int(h[i:i+2], 16) for i in (0, 2, 4)] for h in c], float)
-TERRAIN = {'water': hx('2f6f96', '3a7ea6', '4a92b8', '7fbcd4'), 'sand': hx('c9a565', 'd6b577', 'dfc288', 'ead3a2'), 'rock': hx('77746f', '878480', '96938d', 'aeaba3'),
-           'grass': hx('6f9440', '7ba04a', '86ab52', 'a0c063'), 'paved': hx('8a8377', 'a49c8e', 'b5ad9e', 'c6bfb1'), 'snow': hx('d3deea', 'e2eaf3', 'ecf2f8', 'ffffff')}
+TERRAIN = {'water': hx('2f6f96', '3a7ea6', '4a92b8', '7fbcd4'), 'sand': hx('c9a565', 'd6b577', 'dfc288', 'ead3a2'), 'rock': hx('656d72', '757d81', '848c8f', '9aa2a4'),
+           'grass': hx('6f9440', '7ba04a', '86ab52', 'a0c063'), 'paved': hx('94785a', 'b8996f', 'c9ad84', 'dcc49c'), 'snow': hx('d3deea', 'e2eaf3', 'ecf2f8', 'ffffff')}
 ORDER = ['water', 'sand', 'rock', 'paved', 'grass', 'snow']            # the later one spreads over the earlier one
 yy, xx = np.mgrid[0:H, 0:W]; cx, cy = (xx + .5 - W / 2) / (W / 2), (H / 2 - yy - .5) / (H / 2)
 GX, GY = (cx + cy) / 2 + .5, (cy - cx) / 2 + .5              # position inside the tile, 0 to 1, same axes as the game grid

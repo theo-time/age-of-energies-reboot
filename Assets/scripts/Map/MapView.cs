@@ -87,13 +87,14 @@ public class MapView : MonoBehaviour
   public const int ClosedLandOrder = FieldOrder + FlatLayer.OrderRange;
   private const int HighlightOrder = ClosedLandOrder + FlatLayer.OrderRange;
 
-  private const int MaxChunksPerFrame = 5;
+  // What is over this waits for the next frame, so that a change of the whole map does not freeze the game
+  private const double MaxMillisecondsPerFrame = 2;
+  private readonly System.Diagnostics.Stopwatch frameTime = new System.Diagnostics.Stopwatch();
   private bool isDrawn;
 
   private readonly SpriteShapes shapes = new SpriteShapes();
   private readonly List<MapLayer> layers = new List<MapLayer>();
-  private readonly Dictionary<Vector2Int, GroundType> groundTypes = new Dictionary<Vector2Int, GroundType>();
-  private readonly HashSet<Vector2Int> outdatedEdges = new HashSet<Vector2Int>();
+  private GroundMap groundMap;
   private MapLayer ground;
   private readonly MapLayer[] edges = new MapLayer[GroundTypeCount];
   private MapLayer fields;
@@ -104,8 +105,9 @@ public class MapView : MonoBehaviour
   public int TreeVariantCount => trees.Length;
 
   /// <summary>Call this before any tile is created.</summary>
-  public void Initialize()
+  public void Initialize(int width, int height)
   {
+    groundMap = new GroundMap(width, height);
     ground = AddFlatLayer("Ground", GroundOrder, Color.white);
     for (int type = 0; type < GroundTypeCount; type++)
     {
@@ -122,11 +124,23 @@ public class MapView : MonoBehaviour
   // After the simulation and the interface, so that all changes of a frame are drawn together
   void LateUpdate()
   {
-    UpdateEdges();
-    foreach (MapLayer layer in layers)
-      layer.Refresh(isDrawn ? MaxChunksPerFrame : int.MaxValue);
+    frameTime.Restart();
+    while (HasTimeLeft() && groundMap.TryTakeOutdated(out Vector2Int position))
+      UpdateEdges(position);
+
+    // One chunk of each layer in turn, so that the ground and the plants of a place change at about the same time
+    bool isUpToDate = false;
+    while (!isUpToDate && HasTimeLeft())
+    {
+      isUpToDate = true;
+      foreach (MapLayer layer in layers)
+        isUpToDate &= !layer.RefreshOldest();
+    }
     isDrawn = true;
   }
+
+  // The first frame draws the whole map
+  private bool HasTimeLeft() => !isDrawn || frameTime.Elapsed.TotalMilliseconds < MaxMillisecondsPerFrame;
 
   void OnDestroy()
   {
@@ -151,37 +165,21 @@ public class MapView : MonoBehaviour
 
   public void SetGround(Vector2Int position, GroundType type)
   {
-    if (groundTypes.TryGetValue(position, out GroundType current) && current == type)
+    if (!groundMap.Set(position, type))
       return;
-    groundTypes[position] = type;
     Sprite[] tiles = grounds[(int)type].tiles;
     ground.Set(position, tiles[GetVariant(position, tiles.Length)]);
-
-    for (int x = -1; x <= 1; x++)
-    {
-      for (int y = -1; y <= 1; y++)
-        outdatedEdges.Add(position + new Vector2Int(x, y));
-    }
   }
 
-  // Once per frame, when all the tiles that change together have changed
-  private void UpdateEdges()
+  private void UpdateEdges(Vector2Int position)
   {
-    foreach (Vector2Int position in outdatedEdges)
+    for (int type = 0; type < GroundTypeCount; type++)
     {
-      if (!groundTypes.TryGetValue(position, out GroundType own))
-        continue; // Outside the map
-      for (int type = 0; type < GroundTypeCount; type++)
-      {
-        if (edges[type] == null)
-          continue;
-        int picture = -1;
-        if (type > (int)own)
-          picture = GroundEdges.GetPicture(GroundEdges.GetMask(position, neighbour => groundTypes.TryGetValue(neighbour, out GroundType other) && (int)other == type));
-        edges[type].Set(position, picture >= 0 ? grounds[type].edges[picture] : null);
-      }
+      if (edges[type] == null)
+        continue;
+      int picture = groundMap.GetEdge(position, (GroundType)type);
+      edges[type].Set(position, picture >= 0 ? grounds[type].edges[picture] : null);
     }
-    outdatedEdges.Clear();
   }
 
   // Always the same for a tile

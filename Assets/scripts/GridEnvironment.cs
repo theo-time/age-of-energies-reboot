@@ -52,7 +52,7 @@ public class GridEnvironment : MonoBehaviour
     if (config.environment.randomSeed != 0)
       Random.InitState(config.environment.randomSeed);
 
-    Map.Initialize();
+    Map.Initialize(config.environment.gridWidth, config.environment.gridHeight);
     GenerateEnvironment(config.environment.gridWidth, config.environment.gridHeight);
 
   }

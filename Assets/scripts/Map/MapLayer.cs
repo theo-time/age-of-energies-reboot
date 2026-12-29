@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Sprites over the map, at most one per tile, drawn in a few large meshes instead of one by one.
-/// Changes show at one of the next Refresh. The sprites of a layer must share a texture, so put them in the same atlas.
+/// Changes show once RefreshOldest has reached them. The sprites of a layer must share a texture, so put them in the same atlas.
 /// </summary>
 public abstract class MapLayer
 {
@@ -15,7 +15,7 @@ public abstract class MapLayer
   private readonly Color color;
 
   private readonly Dictionary<Vector2Int, MapChunk> chunks = new Dictionary<Vector2Int, MapChunk>();
-  private readonly List<MapChunk> dirtyChunks = new List<MapChunk>();
+  private readonly Queue<MapChunk> dirtyChunks = new Queue<MapChunk>();
 
   protected MapLayer(Transform parent, SpriteShapes shapes, Shader shader, string name, string sortingLayer, Color color)
   {
@@ -51,17 +51,17 @@ public abstract class MapLayer
       UseTextureOf(sprite);
     bool wasDirty = chunk.IsDirty;
     if (chunk.Set(position, sprite) && !wasDirty)
-      dirtyChunks.Add(chunk);
+      dirtyChunks.Enqueue(chunk);
   }
 
-  /// <summary>Redraws what changed, oldest changes first. Call this once per frame.</summary>
-  /// <param name="maxChunks">What is over this waits for the next frame, so that a change of the whole map does not freeze the game</param>
-  public void Refresh(int maxChunks)
+  /// <summary>Redraws the part that has been waiting for the longest time.</summary>
+  /// <returns>False if nothing was waiting</returns>
+  public bool RefreshOldest()
   {
-    int count = Mathf.Min(maxChunks, dirtyChunks.Count);
-    for (int i = 0; i < count; i++)
-      dirtyChunks[i].Rebuild(shapes, material, color, Scatter);
-    dirtyChunks.RemoveRange(0, count);
+    if (dirtyChunks.Count == 0)
+      return false;
+    dirtyChunks.Dequeue().Rebuild(shapes, material, color, Scatter);
+    return true;
   }
 
   public void Destroy()

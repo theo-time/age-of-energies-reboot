@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,7 +21,8 @@ public static class GroundEdges
 {
   private const int SideCount = 4;
 
-  private static readonly Vector2Int[] neighbours =
+  /// <summary>Where the neighbour of each bit is.</summary>
+  public static readonly IReadOnlyList<Vector2Int> Neighbours = new[]
   {
     new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(-1, 0), new Vector2Int(0, -1),
     new Vector2Int(1, 1), new Vector2Int(-1, 1), new Vector2Int(-1, -1), new Vector2Int(1, -1)
@@ -33,20 +33,8 @@ public static class GroundEdges
   /// <summary>All masks that need a picture, in the order of the pictures.</summary>
   public static IReadOnlyList<int> Masks => masks;
 
-  /// <summary>The neighbours of a tile that have the type, as a mask. 0 if there are none.</summary>
-  public static int GetMask(Vector2Int position, Func<Vector2Int, bool> hasType)
-  {
-    int mask = 0;
-    for (int i = 0; i < neighbours.Length; i++)
-    {
-      if (hasType(position + neighbours[i]))
-        mask |= 1 << i;
-    }
-    return RemoveHiddenCorners(mask);
-  }
-
-  /// <summary>Where the picture of a mask is, or -1 if it needs none.</summary>
-  public static int GetPicture(int mask) => mask == 0 ? -1 : masks.BinarySearch(mask);
+  /// <summary>Where the picture is for these neighbours, or -1 if there are none.</summary>
+  public static int GetPicture(int mask) => mask == 0 ? -1 : masks.BinarySearch(RemoveHiddenCorners(mask));
 
   private static int RemoveHiddenCorners(int mask)
   {
