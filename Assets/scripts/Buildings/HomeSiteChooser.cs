@@ -16,14 +16,13 @@ public static class HomeSiteChooser
     float bestScore = float.MaxValue;
     foreach (Tile tile in GridEnvironment.Instance.GetNeighboringTiles(center, config.radius))
     {
-      if (!CanSettle(agent, tile, house))
+      if (tile.IsOccupied() || tile.IsKeptFree)
         continue;
 
-      bool isWild = GridEnvironment.Instance.GetLand(tile, house)
-        .Exists(covered => covered.GetResourceAmount(ResourceType.Wood) > 0 || covered.GetResourceAmount(ResourceType.Berries) > 0);
       float distance = Vector2Int.Distance(tile.GridPosition, center.GridPosition);
-      float score = GetScore(distance, CountNeighbours(tile, house), isWild, config) + Random.value * config.scatter;
-      if (score < bestScore)
+      float score = GetScore(distance, CountNeighbours(tile, house), IsWild(tile, house), config) + Random.value * config.scatter;
+      // The slowest check comes last
+      if (score < bestScore && CanSettle(agent, tile, house))
       {
         bestScore = score;
         best = tile;
@@ -37,6 +36,17 @@ public static class HomeSiteChooser
   {
     return BuildingPlacementService.Validate(entrance, house).IsValid
       && GridEnvironment.Instance.GetLand(entrance, house).TrueForAll(agent.MayUseTile);
+  }
+
+  private static bool IsWild(Tile entrance, BuildingData house)
+  {
+    foreach (Vector2Int position in new Footprint(entrance.GridPosition, house.Size).Tiles)
+    {
+      if (GridEnvironment.Instance.TryGetTile(position, out Tile covered)
+          && (covered.GetResourceAmount(ResourceType.Wood) > 0 || covered.GetResourceAmount(ResourceType.Berries) > 0))
+        return true;
+    }
+    return false;
   }
 
   // Buildings that would touch the house

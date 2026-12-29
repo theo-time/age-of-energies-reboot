@@ -10,7 +10,8 @@ public enum BuildingPlacementFailureReason
   TreeBlocking,
   MissingResources,
   AlreadyFounded,
-  BlocksEntrance
+  BlocksEntrance,
+  ClosesWay
 }
 
 public struct BuildingPlacementResult
@@ -57,7 +58,7 @@ public static class BuildingPlacementService
         return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.AlreadyOccupied);
       if (tile.HasTree())
         return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.TreeBlocking);
-      if (tile.IsDoorstep)
+      if (tile.IsKeptFree)
         return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.BlocksEntrance);
     }
 
@@ -65,6 +66,8 @@ public static class BuildingPlacementService
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.OutOfMap);
     if (grid.Ways.IsBlocked(footprint.Doorstep))
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.BlocksEntrance);
+    if (data.BlocksWay && !grid.Ways.CanBlock(footprint))
+      return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.ClosesWay);
 
     if (availableResources != null && !availableResources.HasResources(data.GetCostDictionary()))
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.MissingResources);

@@ -196,7 +196,7 @@ public class GridEnvironment : MonoBehaviour
     int x = Mathf.Clamp(Mathf.FloorToInt(gridPos.x + 0.5f), 0, tileMap.GetLength(0) - 1);
     int y = Mathf.Clamp(Mathf.FloorToInt(gridPos.y + 0.5f), 0, tileMap.GetLength(1) - 1);
     Vector2Int free = Ways.GetClosestFree(new Vector2Int(x, y));
-    return tileMap[free.x, free.y];
+    return GetTile(free);
   }
 
   /// <summary>The tiles of one place of the LandMap.</summary>
@@ -274,8 +274,21 @@ public class GridEnvironment : MonoBehaviour
   /// <summary>The tiles a building stands on. They are all on the map once the place has been validated.</summary>
   public List<Tile> GetLand(Tile entrance, BuildingData data)
   {
-    return new Footprint(entrance.GridPosition, data.Size).Tiles.Select(position => tileMap[position.x, position.y]).ToList();
+    return new Footprint(entrance.GridPosition, data.Size).Tiles.Select(GetTile).ToList();
   }
+
+  /// <summary>The land of a building and the square around it, as far as it is on the map.</summary>
+  public IEnumerable<Tile> GetSquare(Tile entrance, BuildingData data)
+  {
+    foreach (Vector2Int position in new Footprint(entrance.GridPosition, data.Size).GetTilesWithin(data.SquareWidth))
+    {
+      if (TryGetTile(position, out Tile tile))
+        yield return tile;
+    }
+  }
+
+  /// <summary>For positions that are known to be on the map.</summary>
+  public Tile GetTile(Vector2Int position) => tileMap[position.x, position.y];
 
   /// <summary>Gives a building its land, and keeps the way to its entrance free.</summary>
   public void TakeLand(Tile entrance, BuildingData data)
@@ -286,8 +299,9 @@ public class GridEnvironment : MonoBehaviour
       if (data.BlocksWay && tile != entrance)
         Ways.Block(tile.GridPosition);
     }
-    Vector2Int doorstep = new Footprint(entrance.GridPosition, data.Size).Doorstep;
-    tileMap[doorstep.x, doorstep.y].KeepAsDoorstep();
+    GetTile(new Footprint(entrance.GridPosition, data.Size).Doorstep).KeepFree();
+    foreach (Tile tile in GetSquare(entrance, data))
+      tile.KeepFree();
   }
 
   /// <summary>

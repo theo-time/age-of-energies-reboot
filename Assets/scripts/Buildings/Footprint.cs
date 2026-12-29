@@ -31,23 +31,31 @@ public readonly struct Footprint
 
   public IEnumerable<Vector2Int> Tiles => GetSquare(Corner, Size);
 
-  /// <summary>The tiles that touch the square, corners included.</summary>
+  /// <summary>The tiles that touch the square, corners included, one after the other all the way around.</summary>
   public IEnumerable<Vector2Int> Surroundings
   {
     get
     {
-      foreach (Vector2Int position in GetSquare(Corner - Vector2Int.one, Size + 2))
-      {
-        if (!Contains(position))
-          yield return position;
-      }
+      Vector2Int corner = Corner - Vector2Int.one;
+      int side = Size + 1;
+      for (int i = 0; i < side; i++)
+        yield return new Vector2Int(corner.x + i, corner.y);
+      for (int i = 0; i < side; i++)
+        yield return new Vector2Int(corner.x + side, corner.y + i);
+      for (int i = 0; i < side; i++)
+        yield return new Vector2Int(corner.x + side - i, corner.y + side);
+      for (int i = 0; i < side; i++)
+        yield return new Vector2Int(corner.x, corner.y + side - i);
     }
   }
 
+  /// <summary>The tiles of the square and of a band of the given width around it.</summary>
+  public IEnumerable<Vector2Int> GetTilesWithin(int width) => GetSquare(Corner - new Vector2Int(width, width), Size + 2 * width);
+
   public bool Contains(Vector2Int position)
   {
-    Vector2Int offset = position - Corner;
-    return offset.x >= 0 && offset.x < Size && offset.y >= 0 && offset.y < Size;
+    Vector2Int corner = Corner;
+    return position.x >= corner.x && position.x < corner.x + Size && position.y >= corner.y && position.y < corner.y + Size;
   }
 
   private static IEnumerable<Vector2Int> GetSquare(Vector2Int corner, int size)

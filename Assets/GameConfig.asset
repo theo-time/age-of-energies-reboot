@@ -83,8 +83,8 @@ MonoBehaviour:
     reserveRetryDays: 2
   settlement:
     radius: 16
-    comfortableNeighbours: 2
-    crowdingCost: 2
+    comfortableNeighbours: 0
+    crowdingCost: 3
     wildLandCost: 3
     scatter: 1.5
   knowledge:

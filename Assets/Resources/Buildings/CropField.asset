@@ -28,5 +28,6 @@ MonoBehaviour:
   WorkDays: 1.5
   Size: 3
   BlocksWay: 0
+  SquareWidth: 0
   ClearsLand: 1
   FoodStorage: 0

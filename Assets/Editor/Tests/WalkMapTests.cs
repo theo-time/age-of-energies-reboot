@@ -95,4 +95,27 @@ public class WalkMapTests
     Assert.IsTrue(position == new Vector2(6f, 1f));
     Assert.IsTrue(walk.Heading == Vector2.zero);
   }
+
+  [Test]
+  public void ABuildingCannotCloseOffAPlace()
+  {
+    WalkMap map = CreateMap("......", "###...", "..#...", "..#...", "......");
+    var gap = new Footprint(new Vector2Int(2, 4), 1);
+    Assert.IsFalse(map.CanBlock(gap));
+    Assert.IsTrue(map.CanBlock(new Footprint(new Vector2Int(4, 2), 1)));
+  }
+
+  [Test]
+  public void ABuildingCanFillAGapWhenThereIsAnotherWay()
+  {
+    WalkMap map = CreateMap("......", ".#.#..", "......", "......");
+    Assert.IsTrue(map.CanBlock(new Footprint(new Vector2Int(2, 1), 1)));
+  }
+
+  [Test]
+  public void ANewSiteIsLeftByTheShortestWay()
+  {
+    WalkMap map = CreateMap(".....", ".###.", ".###.", ".###.", ".....");
+    Assert.AreEqual(new Vector2Int(2, 0), map.GetClosestFree(new Vector2Int(2, 1)));
+  }
 }

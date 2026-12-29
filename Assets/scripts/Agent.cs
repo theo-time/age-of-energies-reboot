@@ -81,6 +81,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
 
   private Walk walk;
   private Tile walkTarget;
+  private int knownWays;
   private Vector2 shownDirection;
   private Population populationManager;
 
@@ -224,6 +225,8 @@ public class Agent : MonoBehaviour, IGiftReceiver
 
   public void SimTick()
   {
+    LeaveNewSite();
+
     // Life logic 
     age += 1;
     hunger += rates.HungerPerTick;
@@ -327,6 +330,18 @@ public class Agent : MonoBehaviour, IGiftReceiver
       spriteRenderer.sortingOrder = sortingOrder;
       lastSortingOrder = sortingOrder;
     }
+  }
+
+  // Something may have been built where the villager stands
+  private void LeaveNewSite()
+  {
+    if (knownWays == gridEnvironmentRef.Ways.Version)
+      return;
+    knownWays = gridEnvironmentRef.Ways.Version;
+    if (!gridEnvironmentRef.Ways.IsBlocked(currentTile.GridPosition))
+      return;
+    gridPosition = gridEnvironmentRef.Ways.GetClosestFree(currentTile.GridPosition);
+    UpdateCurrentTile();
   }
 
   public void UpdateCurrentTile()

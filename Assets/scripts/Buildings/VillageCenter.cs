@@ -6,7 +6,10 @@ public class VillageCenter : PublicBuilding
   public override void Initialize(Tile tile, BuildingData buildingData)
   {
     base.Initialize(tile, buildingData);
-    foreach (Tile paved in GridEnvironment.Instance.GetLand(tile, buildingData))
-      paved.SetBareGround(GroundType.Paved);
+    foreach (Tile paved in GridEnvironment.Instance.GetSquare(tile, buildingData))
+    {
+      if (!paved.CanGrowAnything())
+        paved.SetBareGround(GroundType.Paved);
+    }
   }
 }

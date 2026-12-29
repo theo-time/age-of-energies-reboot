@@ -38,6 +38,10 @@ public class BuildingData : ScriptableObject
   [Tooltip("Villagers walk around it, and only step on its entrance. Off for land such as fields.")]
   public bool BlocksWay = true;
 
+  [Min(0)]
+  [Tooltip("Width in tiles of the square around it where nothing can be built")]
+  public int SquareWidth;
+
   [Tooltip("Removes trees and bushes from the land when the site opens. They never grow back.")]
   public bool ClearsLand;
 

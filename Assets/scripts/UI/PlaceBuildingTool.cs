@@ -59,7 +59,8 @@ public class PlaceBuildingTool : MapTool
     switch (reason)
     {
       case BuildingPlacementFailureReason.AlreadyOccupied: return "Something is already built here.";
-      case BuildingPlacementFailureReason.BlocksEntrance: return "Leave the way to every entrance free, on the lower left of a building.";
+      case BuildingPlacementFailureReason.BlocksEntrance: return "Keep entrances, on the lower left of buildings, and the village square free.";
+      case BuildingPlacementFailureReason.ClosesWay: return "This would close off the way to some place.";
       case BuildingPlacementFailureReason.MissingTile:
       case BuildingPlacementFailureReason.OutOfMap: return "Too close to the edge of the map.";
       case BuildingPlacementFailureReason.MissingResources: return "Not enough wood in the store.";

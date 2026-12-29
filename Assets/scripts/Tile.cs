@@ -211,10 +211,10 @@ public class Tile : MonoBehaviour
   /// <summary>The entrance of the building whose land this is, or null. The building itself is on its entrance.</summary>
   public Tile Entrance { get; private set; }
 
-  /// <summary>Whether this is the way to the entrance of a building: nothing can be built on it.</summary>
-  public bool IsDoorstep { get; private set; }
+  /// <summary>Whether nothing can be built here: the way to an entrance, or the village square.</summary>
+  public bool IsKeptFree { get; private set; }
 
-  public void KeepAsDoorstep() => IsDoorstep = true;
+  public void KeepFree() => IsKeptFree = true;
 
   /// <summary>Takes the tile into the land of a building. ClearLand also removes what grows on it, for good.</summary>
   public void Cover(Tile entrance, bool clearLand)

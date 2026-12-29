@@ -11,6 +11,11 @@ public class WalkMap
   private const int DiagonalCost = 14;
   private const int NotReached = -1;
 
+  // Between two tiles as promising as each other, the closest to the target goes first. Room for the longest distance.
+  private const int EstimateScale = 8192;
+
+  private static readonly Vector2Int[] sides = { new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(-1, 0), new Vector2Int(0, -1) };
+
   private readonly int width;
   private readonly int height;
   private readonly bool[] isBlocked;
@@ -43,6 +48,56 @@ public class WalkMap
   }
 
   public bool IsBlocked(Vector2Int position) => isBlocked[GetIndex(position)];
+
+  /// <summary>
+  /// Whether a building can block these tiles without closing off any place, such as the door of a neighbour.
+  /// </summary>
+  public bool CanBlock(Footprint footprint)
+  {
+    // The free stretches of the loop of tiles around it. Within one, everybody can still walk around the building.
+    var stretches = new List<Vector2Int>();
+    bool wasFree = false, isFirstFree = false, isFirst = true;
+    foreach (Vector2Int position in footprint.Surroundings)
+    {
+      bool isFree = IsInside(position) && !IsBlocked(position);
+      if (isFirst)
+        isFirstFree = isFree;
+      if (isFree && !wasFree)
+        stretches.Add(position);
+      wasFree = isFree;
+      isFirst = false;
+    }
+    if (stretches.Count > 1 && isFirstFree && wasFree)
+      stretches.RemoveAt(stretches.Count - 1); // The loop is closed: the last stretch goes on with the first one
+    if (stretches.Count == 0)
+      return false;
+    return stretches.Count == 1 || AreConnected(stretches, footprint);
+  }
+
+  // Spreads from the first tile until it has reached the others, without crossing the footprint
+  private bool AreConnected(List<Vector2Int> positions, Footprint footprint)
+  {
+    search++;
+    var reached = new Queue<Vector2Int>();
+    reached.Enqueue(positions[0]);
+    reachedBy[GetIndex(positions[0])] = search;
+    int left = positions.Count - 1;
+    while (reached.Count > 0)
+    {
+      Vector2Int position = reached.Dequeue();
+      foreach (Vector2Int side in sides)
+      {
+        Vector2Int next = position + side;
+        if (!IsInside(next) || IsBlocked(next) || reachedBy[GetIndex(next)] == search || footprint.Contains(next))
+          continue;
+        reachedBy[GetIndex(next)] = search;
+        if (positions.Contains(next) && --left == 0)
+          return true;
+        reached.Enqueue(next);
+      }
+    }
+    return false;
+  }
 
   /// <summary>The closest tile that can be walked on, which is the given one if it can.</summary>
   public Vector2Int GetClosestFree(Vector2Int position)
@@ -154,7 +209,7 @@ public class WalkMap
         return true;
       }
       Vector2Int position = GetPosition(index);
-      if (estimate > costs[index] + GetDistance(position, target))
+      if (estimate > GetEstimate(costs[index], position, target))
         continue; // A shorter way to this tile was found since
 
       for (int dx = -1; dx <= 1; dx++)
@@ -178,7 +233,7 @@ public class WalkMap
     reachedBy[index] = search;
     costs[index] = cost;
     previous[index] = from;
-    queue.Enqueue(index, cost + GetDistance(GetPosition(index), target));
+    queue.Enqueue(index, GetEstimate(cost, GetPosition(index), target));
   }
 
   private bool CanStep(Vector2Int position, int dx, int dy)
@@ -202,6 +257,12 @@ public class WalkMap
       last = path[i - 1];
       route.Add(last);
     }
+  }
+
+  private static int GetEstimate(int cost, Vector2Int position, Vector2Int target)
+  {
+    int distance = GetDistance(position, target);
+    return (cost + distance) * EstimateScale + distance;
   }
 
   private static int GetDistance(Vector2Int a, Vector2Int b)

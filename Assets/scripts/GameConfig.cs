@@ -390,11 +390,11 @@ public class GameConfig : ScriptableObject
 
     [Range(0, 8)]
     [Tooltip("Buildings touching a house that bother nobody")]
-    public int comfortableNeighbours = 2;
+    public int comfortableNeighbours = 0;
 
     [Min(0f)]
     [Tooltip("Tiles a villager would rather walk than have one neighbour too many")]
-    public float crowdingCost = 2f;
+    public float crowdingCost = 3f;
 
     [Min(0f)]
     [Tooltip("Tiles a villager would rather walk than build on trees or berries")]
