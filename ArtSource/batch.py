@@ -20,12 +20,11 @@ for se in ('summer', 'winter'):
   for i in range(3): add(f'granary_site{i+1}_{se}', lambda se=se, i=i: M.granary(se, stage=i), 360, 240, 64, plane=9)
 for se in ('summer', 'winter'):
   for i in range(6): add(f'windmill_{se}_{i}', lambda i=i, se=se: M.windmill(10 + 15 * i, se), 240, 208, 44)
-DIRS = {'SW': 180, 'SE': 270, 'NE': 0, 'NW': 90}
-SHIRTS = {'red': ('#7d2f2a', '#a3473c', '#c4695a'), 'blue': ('#2f4f6e', '#44708f', '#6a94ad'), 'cream': ('#a08a63', '#c9b489', '#e4d4ac')}
-for sc, sh in SHIRTS.items():
-  for d, a in DIRS.items():
-    for i in range(8): add(f'villager_{sc}_walk_{d}_{i}', lambda i=i, a=a, sh=sh: M.villager(i / 8, a, sh), 72, 52, 12)
-    add(f'villager_{sc}_idle_{d}', lambda a=a, sh=sh: M.villager(0, a, sh, walking=False), 72, 52, 12)
+for kind in M.VILLAGERS:                                      # one sheet per villager is put together by export_unity.py
+  for d in range(8):
+    for pose, n in M.POSES.items():
+      for i in range(n): add(f'villager_{kind}_{pose}_{d}_{i}', lambda kind=kind, pose=pose, i=i, d=d: M.villager(kind, pose, i, 45 * d), 72, 64 if pose in ('chop', 'build') else 56, 14)   # room for a raised axe
+for se in ('summer', 'winter'): add(f'barracks_{se}', lambda se=se: M.barracks(se), 360, 290, 64, plane=9)
 add('block_house', lambda: M.block(2, 1, .9), 184, 160, 44)
 add('block_granary', lambda: M.block(3, 1.35, 1.0), 260, 200, 60)
 add('block_barracks', lambda: M.block(3, 1.25, 1.1), 260, 200, 60)

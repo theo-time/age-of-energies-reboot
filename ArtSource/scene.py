@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 import ground as G, finish as F
 from functools import lru_cache
 RAW = os.environ.get('ART_RAW', '/tmp/art/r')
-BELOW = {'tree': 26, 'bush': 18, 'house': 44, 'hall': 90, 'granary': 64, 'field_site': 64, 'field_scarecrow': 16, 'windmill': 44, 'villager': 12, 'block_house': 44, 'block_granary': 60, 'block_barracks': 60, 'block_hall': 80}
+BELOW = {'tree': 26, 'bush': 18, 'house': 44, 'hall': 90, 'granary': 64, 'barracks': 64, 'field_site': 64, 'field_scarecrow': 16, 'windmill': 44, 'villager': 14, 'block_house': 44, 'block_granary': 60, 'block_barracks': 60, 'block_hall': 80}
 @lru_cache(None)
 def spr(n, style='pixel'):
     if n.startswith('land_'): im = Image.fromarray(G.field(n[5:]), 'RGBA'); return im, 32, G.TALL + 16

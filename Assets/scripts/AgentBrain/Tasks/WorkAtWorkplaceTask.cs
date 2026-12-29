@@ -20,6 +20,7 @@ public class WorkAtWorkplaceTask : Task
 
     if (agent.IsMoving)
       agent.stopMoving();
+    agent.ShowWork(VillagerPose.Pick);
     agent.workplace.Work(agent);
   }
 

@@ -27,6 +27,15 @@ def export(root, name, folder):
     rel = f'Assets/Sprites/{folder}/{name}.png'; im.save(f'{root}/{rel}')
     sprite_meta(root, rel, (w // 2 - x0) / im.width, (y1 - (h - below)) / im.height); return rel
 BUILDINGS = ('house_', 'hall_', 'granary_', 'field_')
+def export_villagers(root):
+    """One texture per villager: a row per direction, a column per frame, as VillagerSheet.cs cuts them."""
+    from PIL import Image; import models as M
+    for kind in M.VILLAGERS:
+        cells = [(pose, i) for pose, n in M.POSES.items() for i in range(n)]; _, w, h, *_ = J[f'villager_{kind}_chop_0_0']; im = Image.new('RGBA', (w * len(cells), h * 8))
+        if not os.path.exists(f'{OUT}/villager_{kind}_idle_0_0.png'): continue
+        for d in range(8):
+            for c, (pose, i) in enumerate(cells): cell = F.pixel(f'{OUT}/villager_{kind}_{pose}_{d}_{i}.png'); im.paste(cell, (c * w, (d + 1) * h - cell.height))
+        rel = f'Assets/Sprites/Villagers/villager_{kind}.png'; im.save(f'{root}/{rel}'); sprite_meta(root, rel, .5, .5); yield rel
 GAME = {'sand': 'desert'}                                        # names used in the game
 def export_ground(root):
     from PIL import Image; import ground as G
@@ -43,10 +52,10 @@ def export_ground(root):
             sprite_meta(root, rel, .5, .5); yield rel
 if __name__ == '__main__':
     root = sys.argv[1]
-    for d in ('Nature', 'Nature/Trees', 'Nature/Bushes', 'Nature/Ground', 'Nature/Ground/Edges', 'Buildings'):
+    for d in ('Nature', 'Nature/Trees', 'Nature/Bushes', 'Nature/Ground', 'Nature/Ground/Edges', 'Buildings', 'Villagers'):
         os.makedirs(f'{root}/Assets/Sprites/{d}', exist_ok=True); folder_meta(root, 'Assets/Sprites/' + d)
     names = [n for n in J if n.startswith(('tree_', 'bush_')) and not (n.startswith('tree_pine') and n.endswith('autumn'))]   # pines stay green
     for n in names: print(guid(export(root, n, 'Nature/Trees' if n[0] == 't' else 'Nature/Bushes')), n)
     for n in J:
         if n.startswith(BUILDINGS) and os.path.exists(f'{OUT}/{n}.png'): print(guid(export(root, n, 'Buildings')), n)
-    for rel in export_ground(root): print(guid(rel), rel.split('Sprites/')[1][:-4])
+    for rel in (*export_ground(root), *export_villagers(root)): print(guid(rel), rel.split('Sprites/')[1][:-4])

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 /// <summary>
 /// Walks to a construction site and works on it until the building is finished.
 /// Works for any site: the agent's own house or a site shared by several builders.
@@ -25,6 +27,7 @@ public class ConstructBuildingTask : Task
     if (agent.IsMoving)
       agent.stopMoving();
 
+    agent.ShowWork(VillagerPose.Build, new Vector2(1f, 0f)); // From the entrance towards the building
     site.WorkOn(agent.Rates.GetWorkPerTick(site.TargetData.WorkDays) * agent.Brain.ElapsedTicks);
   }
 

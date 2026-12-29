@@ -115,7 +115,7 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 
 - Search is `agent.Knowledge.Search(resource)`. A place is 5x5 tiles. On entering a place, a villager sees it and the 8 around it, and exchanges memories with up to 3 villagers there (newest news wins; newborns learn from their parent that way). Search goes to the closest tile in sight, else to the place with the lowest price in `PlaceChooser` (distance, home, age of the news, unknown or empty), else explores. Nothing is computed between two places.
 - Villagers only read `LandMap` for places in sight. Tiles report every change to it, so totals and tile counts are free: never scan all tiles on a regular basis (statistics did, and took most of the tick time).
-- Berries are picked one by one (`GatherAction.Work`), with an animation (`Agent.IsPicking`). After a meal, villagers keep picking until they carry 2 days of food (`provisionDays`), if the bush has it.
+- Berries are picked one by one (`GatherAction.Work`), with an animation (`Agent.ShowWork`). After a meal, villagers keep picking until they carry 2 days of food (`provisionDays`), if the bush has it.
 - At 0 energy a villager collapses: asleep on the spot, brain stopped, until energy is back to 30. Nobody dies of exhaustion.
 - Interrupted tasks restart from scratch, because no task overrides `isResumable`. Collected wood stays in the inventory, and an unfinished home stays linked to its builder (`agent.homeSite`).
 - `ForageTask` (stub), `SetHomeTask` and `MoveToHome` are not used by any strategy.
@@ -143,8 +143,8 @@ First guesses, to be tuned by playing.
 
 - Ground, trees and bushes: `Sprites/Nature`, 64 PPU, made with `ArtSource/` (see its README): never edit them by hand, export them again. The Pixel Art Tree Pack, `Sprites/Berries`, `Sprites/Seasons` and `ground_paved.png` are no longer used.
 - `house.png` and `constructionSite.png`: 100 PPU, bilinear, so not in the same pixel style.
-- Agent: LPC male sprites with idle and walk in four directions, a blend tree driven by `MoveX`, `MoveY` and `isRunning`. The pack also has unused frames for slash, thrust, watering, sit and more.
-- LPC art needs attribution (OGA-BY, CC-BY-SA or GPL, per file): keep its `credits/` folder. Check the other packs' terms before release.
+- Villagers: 4 looks, one texture each in `Assets/Sprites/Villagers/`, cut by `VillagerSheet` (8 directions, 21 frames: idle, walk, chop, build, pick). `VillagerView` on the child of `Blob.prefab` plays them; tasks and actions call `agent.ShowWork`. There is no Animator.
+- The LPC male sprites and their animations are no longer used. They need attribution (OGA-BY, CC-BY-SA or GPL, per file) if they come back: keep their `credits/` folder. Check the other packs' terms before release.
 
 ## Conventions
 

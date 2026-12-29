@@ -387,26 +387,96 @@ def windmill(angle=0, season='summer', seed=2):
         for t in (.25, .48, .71, .94, 1.17): beam(hub + u * t + d * .015, hub + u * t + v * .31 + d * .015, .028, wood)
         beam(hub + u * .25 + v * .3 + d * .015, hub + u * L + v * .3 + d * .015, .028, wood)
 
-def villager(phase=0, heading=0, shirt=('#8c2f2a', '#b5443a', '#d0604f'), walking=True, season='summer'):
-    """0.88 tile high (1.75 m), head a little large so that it reads at 34 px. heading: degrees, 0 = towards +x."""
-    SNOW['on'] = False
-    skin = mat('skin', ('#d89a6c', '#eeb98a', '#f8cfa4'), 2, snow=False, per_object=False); sh = mat('shirt' + shirt[0], shirt, 3, snow=False, per_object=False)
-    pant = mat('pant', ('#4a3a2a', '#66513a', '#7d664a'), 3, snow=False, per_object=False); boot = mat('boot', ('#2c1c12', '#3d2819', '#4a3222'), 2, snow=False, per_object=False)
-    hair = mat('hair', ('#5a3015', '#7d451f', '#9c5b2b'), 5, snow=False, per_object=False); belt = mat('belt', ('#33200f', '#33200f', '#4a3018'), 2, snow=False, per_object=False)
+def crenels(x0, y0, x1, y1, z, m, step=.22, h=.16, w=.1):
+    """Battlements on the four sides."""
+    for a, b_, f in ((x0, x1, lambda u, k: (u, k)), (y0, y1, None)):
+        n = max(2, round((b_ - a) / step)); d = (b_ - a) / (n - .45)
+        for i in range(n):
+            u = a + i * d; v = u + d * .55
+            if f: box(u, y0, z, v, y0 + w, z + h, m); box(u, y1 - w, z, v, y1, z + h, m)
+            elif 0 < i < n - 1: box(x0, u, z, x0 + w, v, z + h, m); box(x1 - w, u, z, x1, v, z + h, m)
+
+def barracks(season='summer', seed=14):
+    """3x3 tiles. A stone hall with a watchtower at the back corner, a yard with a training dummy in front."""
+    rng = random.Random(seed); SNOW['on'] = season == 'winter'; c = common(); wood, stone, dark = c['wood'], c['stone'], c['dark']
+    cut = mat('cutb', ('#77736b', '#969084', '#b0a999'), 5, snow_min=.55); slate = mat('slate', ('#3f5560', '#587078', '#7d9298'), 6, snow_min=.38)
+    red = mat('bannerred', ('#8c2f2a', '#b5443a', '#d0604f'), 3, snow=False); gold = mat('gold', ('#c98f24', '#f0b838', '#ffe08a'), 2, snow=False); iron = mat('ironb', ('#6f7a80', '#98a4aa', '#d0d8dc'), 3, snow=False); straw = mat('strawload', ('#bf9650', '#dcbb74', '#f2d894'), 9, snow=False)
+    x0, x1, y0, y1 = -.45, 1.3, -1.3, .75; zw = 1.3; rise = 1.05; mid = (x0 + x1) / 2
+    box(x0 - .06, y0 - .06, 0, x1 + .06, y1 + .06, .1, stone); ashlar(x0, y0, x1, y1, .1, zw, cut, rng)
+    mesh('gable', [(x0, y0, zw), (x1, y0, zw), (mid, y0, zw + rise), (x0, y1, zw), (x1, y1, zw), (mid, y1, zw + rise)], [(0, 1, 2), (4, 3, 5)], c['plaster'])
+    e = .012; beam((x0, y0 - e, zw), (x1, y0 - e, zw), .06, wood); beam((mid, y0 - e, zw), (mid, y0 - e, zw + rise * .92), .055, wood); beam((x0 + .32, y0 - e, zw + rise * .38), (x1 - .32, y0 - e, zw + rise * .38), .05, wood)
+    for k in (-1, 1): beam((mid + k * .62, y0 - e, zw), (mid + k * .1, y0 - e, zw + rise * .6), .045, wood)
+    shingle_roof(x0, y0, x1, y1, zw + .07, rise, slate, .13, 9, rng)
+    box(x0 - .05, -.24, 0, x0 + .02, .24, .92, c['door']); beam((x0 - .06, 0, 0), (x0 - .06, 0, .92), .025, dark)
+    for k in (-1, 1): box(x0 - .08, k * .3 - .06, 0, x0 + .02, k * .3 + .06, 1.0, stone)
+    box(x0 - .09, -.37, .95, x0 + .02, .37, 1.07, stone); box(x0 - .2, -.34, 0, x0 - .04, .34, .05, stone)
+    for z in (.3, .62): beam((x0 - .062, -.23, z), (x0 - .062, .23, z), .035, iron)
+    for y in (-.95, -.6): window('x', x0, y, .72, .1, wood, dark, bars=(-1, 1))
+    for x in (mid - .5, mid + .5): window('y', y0, x, .72, .11, wood, dark, bars=(-1, 1))
+    def shield(x, y, z, face):
+        p = (lambda d, u, h: (x - d, y + u, z + h)) if face == 'x' else (lambda d, u, h: (x + u, y - d, z + h))
+        out = [(-.13, .14), (.13, .14), (.13, 0), (0, -.17), (-.13, 0)]; i = [(a * .72, b * .72) for a, b in out]
+        mesh('sh', [p(.045, *q) for q in out], [(0, 1, 2, 3, 4)], iron); mesh('sh', [p(.06, *q) for q in i], [(0, 1, 2, 3, 4)], red)
+    shield(mid, y0, .82, 'y'); shield(mid, y0, zw + .2, 'y')
+    # watchtower
+    tx0, tx1, ty0, ty1 = -.62, .3, .5, 1.42; zt = 2.75; ashlar(tx0, ty0, tx1, ty1, 0, zt, cut, rng, .19, .34)
+    box(tx0 - .09, ty0 - .09, zt, tx1 + .09, ty1 + .09, zt + .14, stone); crenels(tx0 - .09, ty0 - .09, tx1 + .09, ty1 + .09, zt + .14, stone, .25, .19, .11); box(tx0 - .02, ty0 - .02, 1.42, tx1 + .02, ty1 + .02, 1.5, stone)
+    tc = ((tx0 + tx1) / 2, (ty0 + ty1) / 2)
+    for z in (.85, 2.05): box(tx0 - .012, tc[1] - .045, z, tx0 + .02, tc[1] + .045, z + .34, dark)
+    box(tc[0] - .045, ty0 - .012, 2.05, tc[0] + .045, ty0 + .02, 2.39, dark)
+    box(tx0 - .06, tc[1] - .19, 1.72, tx0 - .035, tc[1] + .19, 1.76, wood)
+    cyl((*tc, zt), (*tc, zt + 1.15), .025, .018, wood, 6); ball((*tc, zt + 1.16), .04, gold, 2)
+    for k in range(7): box(tc[0] - .012, tc[1] - .075 * (k + 1), zt + .74 + .015 * k, tc[0] + .012, tc[1] - .075 * k, zt + 1.08 - .012 * k, red)
+    for y in (-.42, .42): box(x0 - .07, y - .1, .42, x0 - .05, y + .1, 1.12, red); box(x0 - .075, y - .035, .75, x0 - .05, y + .035, .86, gold); beam((x0 - .06, y - .13, 1.13), (x0 - .06, y + .13, 1.13), .03, wood)
+    # yard: dummy, weapon rack, chopping block with a helmet
+    dx, dy = -1.1, .98; beam((dx, dy, 0), (dx, dy, .8), .05, wood); beam((dx, dy - .27, .56), (dx, dy + .27, .56), .045, wood); cyl((dx, dy, .3), (dx, dy, .68), .12, .11, straw, 9); ball((dx, dy, .8), .09, straw, 2)
+    mesh('tgt', [(dx - .13, dy - .07, .42), (dx - .13, dy + .07, .42), (dx - .13, dy + .07, .56), (dx - .13, dy - .07, .56)], [(0, 1, 2, 3)], red)
+    for y in (-1.25, -.78): beam((-.98, y, 0), (-.98, y, .5), .05, wood)
+    beam((-.98, -1.3, .44), (-.98, -.73, .44), .045, wood)
+    for k in range(4): y = -1.18 + k * .115; cyl((-1.1, y, 0), (-.96, y, .86), .014, .014, wood, 5); cyl((-.96, y, .86), (-.94, y, .98), .03, .003, iron, 5)
+    cyl((-.75, 1.22, 0), (-.75, 1.22, .16), .13, .13, c['log'], 9)
+
+VILLAGERS = {                                                 # shirt, hair, skirt or None, beard
+    'red': (('#7d2f2a', '#a3473c', '#c4695a'), ('#5a3015', '#7d451f', '#9c5b2b'), None, True),
+    'blue': (('#2f4f6e', '#44708f', '#6a94ad'), ('#2c1c12', '#3d2819', '#5a3a22'), None, False),
+    'cream': (('#a08a63', '#c9b489', '#e4d4ac'), ('#9a6a20', '#c98f34', '#e8b85a'), ('#5c3d22', '#7a5533', '#96704a'), False),
+    'sky': (('#4b75a0', '#6a94ad', '#a0bccc'), ('#6b2f1a', '#94452a', '#b8623d'), ('#a08a63', '#c9b489', '#e4d4ac'), False)}
+POSES = {'idle': 1, 'walk': 8, 'chop': 4, 'build': 4, 'pick': 4}   # frames of each
+
+def villager(kind='red', pose='walk', frame=0, heading=0):
+    """0.88 tile high (1.75 m), head a little large so that it reads at 34 px. heading: degrees on the grid, 0 = towards +x."""
+    SNOW['on'] = False; shirt, hair_c, skirt, beard = VILLAGERS[kind]; flat = dict(snow=False, per_object=False)
+    skin = mat('skin', ('#d89a6c', '#eeb98a', '#f8cfa4'), 2, **flat); sh = mat('shirt', shirt, 3, **flat); pant = mat('pant', ('#4a3a2a', '#66513a', '#7d664a'), 3, **flat)
+    boot = mat('boot', ('#2c1c12', '#3d2819', '#4a3222'), 2, **flat); hair = mat('hair', hair_c, 5, **flat); belt = mat('belt', ('#33200f', '#33200f', '#4a3018'), 2, **flat)
+    eye = mat('eye', ('#1c1310', '#1c1310', '#1c1310'), 2, **flat); handle = mat('handle', ('#6b4a2c', '#8a6440', '#a87c50'), 5, **flat); iron = mat('iron', ('#6f7a80', '#98a4aa', '#d0d8dc'), 3, **flat)
     h = math.radians(heading); f = Vector((math.cos(h), math.sin(h), 0)); s = Vector((-math.sin(h), math.cos(h), 0)); up = Vector((0, 0, 1))
-    a = math.sin(phase * 2 * math.pi) if walking else 0; bob = .022 * abs(math.cos(phase * 2 * math.pi)) if walking else 0
-    hip = up * (.34 + bob)
+    walk = pose == 'walk'; t = frame / 8 * 2 * math.pi; a = math.sin(t) if walk else 0; bob = .022 * abs(math.cos(t)) if walk else 0
+    crouch, lean = {'pick': (.13, .15), 'chop': (.03, (.0, .03, .1, .06)[frame % 4]), 'build': (.02, .05)}.get(pose, (0, .012 if walk else 0))
+    hip = up * (.34 + bob - crouch) - f * crouch * .35; chest = hip + up * .27 + f * lean; neck = chest + up * .05 + f * lean * .3
     for side in (1, -1):
-        sw = a * side; p = hip + s * .062 * side; lift = max(0, math.cos(phase * 2 * math.pi) * side) * .07 if walking else 0
-        foot = s * .062 * side + f * sw * .17 + up * (.045 + lift); knee = (p + foot) / 2 + f * (.035 + lift * .6)
+        p = hip + s * .062 * side; lift = max(0, math.cos(t) * side) * .07 if walk else 0; step = a * side * .17 if walk else {'chop': .07 * side, 'build': .05 * side, 'pick': .06 * side}.get(pose, 0)
+        foot = s * .062 * side + f * step + up * (.045 + lift); knee = (p + foot) / 2 + f * (.035 + lift * .6 + crouch * .8)
         cyl(p, knee, .062, .052, pant, 8); cyl(knee, foot, .052, .042, pant, 8); ball(foot + f * .03, (.055, .055, .042), boot, 2)
-        shd = hip + up * .27 + s * .125 * side; hand = shd - up * .22 - f * sw * .13 + s * .03 * side; el = (shd + hand) / 2 - f * .025
+        shd = chest + s * .125 * side
+        if pose in ('chop', 'build') and (pose == 'chop' or side == 1):   # both hands on the axe, one on the hammer
+            an = math.radians({'chop': (100, 60, -28, 5), 'build': (75, 35, -12, 25)}[pose][frame]); d = f * math.cos(an) + up * math.sin(an); hand = chest + d * .24 + (s * .02 * side if pose == 'chop' else s * .08)
+            if side == 1:
+                L = .34 if pose == 'chop' else .2; end = hand + d * L; beam(hand - d * .08, end, .034, handle); n = (up * math.cos(an) - f * math.sin(an))
+                if pose == 'chop': beam(end - d * .03 - n * .12, end - d * .03 + n * .025, .075, iron, .03)
+                else: beam(end - n * .085, end + n * .06, .07, iron)
+        elif pose == 'pick': hand = chest + f * (.15 + .05 * math.sin(frame * math.pi / 2 + side)) - up * (.16 + .06 * math.sin(frame * math.pi / 2 + side * 1.2)) + s * .02 * side
+        else: hand = shd - up * .22 - f * a * side * .13 + s * .03 * side
+        el = (shd + hand) / 2 - f * .025 - (up * .03 if pose != 'walk' else up * 0)
         cyl(shd, el, .047, .042, sh, 8); cyl(el, hand, .042, .034, sh, 8); ball(hand, .04, skin, 2); ball(shd, .052, sh, 2)
-    cyl(hip - up * .07, hip + up * .06, .135, .105, sh, 12); cyl(hip + up * .05, hip + up * .09, .11, .11, belt, 12)
-    cyl(hip + up * .08, hip + up * .3, .108, .128, sh, 12); ball(hip + up * .29, (.125, .125, .06), sh, 2)
-    head = hip + up * .425 + f * .012; ball(head, .118, skin, 3)
-    ball(head + up * .045 - f * .05, .122, hair, 3); 
-    ball(head + f * .112 - up * .005, .02, skin, 1)
+    if skirt: cyl(hip - up * (.2 - crouch) + f * a * .0, hip + up * .06, .17, .1, mat('skirt', skirt, 3, **flat), 14)
+    else: cyl(hip - up * .07, hip + up * .06, .135, .105, sh, 12)
+    cyl(hip + up * .05, hip + up * .09 + f * lean * .2, .11, .11, belt, 12); cyl(hip + up * .08 + f * lean * .2, chest + up * .03, .108, .128, sh, 12); ball(chest + up * .02, (.125, .125, .06), sh, 2)
+    head = chest + up * .155 + f * (.012 + lean * .5); ball(head, .122, skin, 3)
+    ball(head + up * .052 - f * .045, .124, hair, 3)
+    if skirt: ball(head - up * .05 - f * .085, (.085, .085, .13), hair, 2)
+    if beard: ball(head - up * .065 + f * .045, (.085, .085, .07), hair, 2)
+    for side in (1, -1): ball(head + f * .108 + s * .048 * side - up * .002, .027, eye, 1)
+    ball(head + f * .122 - up * .03, .018, skin, 1)
 
 def block(n, h, roof, col=('#a9a39a', '#b9b3a9', '#c9c3b9'), tower=None, season='summer'):
     """Placeholder volume for a building of n x n tiles: walls of height h, gable of height roof. Entrance marked in orange."""

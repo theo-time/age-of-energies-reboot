@@ -141,7 +141,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 4.22338, y: 4.87725, z: 0}
-  m_LocalScale: {x: 0.4617567, y: 0.4617567, z: 0.4617567}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3259723657513113817}
@@ -197,7 +197,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.42, y: 2.42, z: 2.42}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 4909807934865564346}
@@ -261,28 +261,23 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!95 &8054342958260280092
-Animator:
-  serializedVersion: 7
+--- !u!114 &8054342958260280092
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4144972905531772493}
   m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 7be6378e3b588dd47ac02a09aebcda7f, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727d6e8b78ee5a9c1091f8f86351db04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VillagerView
+  looks:
+  - {fileID: 2800000, guid: e9f93306fb5b9ec5b72f3c25c5a53601, type: 3}
+  - {fileID: 2800000, guid: dddb7b295e357b93bc73f4030ec7c435, type: 3}
+  - {fileID: 2800000, guid: ff552af2a0b7b7a840b751ba23d85c21, type: 3}
+  - {fileID: 2800000, guid: 849d379dd3f60b1036bc5a22a9d4e38e, type: 3}
 --- !u!1 &4204392382779025412
 GameObject:
   m_ObjectHideFlags: 0

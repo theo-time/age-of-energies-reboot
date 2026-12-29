@@ -13,8 +13,6 @@ public class Agent : MonoBehaviour, IGiftReceiver
   public Tile targetTile;
   public Tile currentTile;
 
-  private Animator animator;
-
   // Home building with automatic cleanup
   private Building _homeBuilding;
   public Building homeBuilding
@@ -82,11 +80,9 @@ public class Agent : MonoBehaviour, IGiftReceiver
   private Walk walk;
   private Tile walkTarget;
   private int knownWays;
-  private Vector2 shownDirection;
   private Population populationManager;
 
-  // Sprite renderer for sorting order
-  private SpriteRenderer spriteRenderer;
+  private VillagerView view;
   private Transform cachedTransform;
   private float renderZ;
   private int lastSortingOrder = int.MinValue;
@@ -103,9 +99,16 @@ public class Agent : MonoBehaviour, IGiftReceiver
   /// <summary>The berries or the tree this villager is busy with.</summary>
   public GatheringWork Gathering { get; } = new GatheringWork();
 
-  /// <summary>Whether the last moment of work was picking berries. Only for the animation.</summary>
-  [System.NonSerialized] public bool IsPicking;
-  private bool isShownPicking;
+  private VillagerPose workPose; // Idle when the last moment was not work
+  private Vector2 workHeading;
+
+  /// <summary>Shows the villager at work until they think again. Looks only.</summary>
+  /// <param name="heading">Where they work, on the grid. Zero to keep facing the same way.</param>
+  public void ShowWork(VillagerPose pose, Vector2 heading = default)
+  {
+    workPose = pose;
+    workHeading = heading;
+  }
 
   /// <summary>Out of energy: asleep on the spot, and deaf to every need until there is enough to walk home.</summary>
   public bool HasCollapsed { get; private set; }
@@ -188,15 +191,9 @@ public class Agent : MonoBehaviour, IGiftReceiver
     brain = new AgentBrain(this, config);
     Knowledge = new VillagerKnowledge(this, config.knowledge, gridEnvironmentRef.Land, manager.VillagersByPlace, id);
 
-    // Get sprite renderer for sorting
-    spriteRenderer = cachedTransform.GetChild(0).GetComponent<SpriteRenderer>();
-    if (spriteRenderer == null)
-      Debug.LogError($"SpriteRenderer not found for agent {name}");
-
-    // Get Animator on child object Sprite
-    animator = cachedTransform.GetChild(0).GetComponent<Animator>();
-    if (animator == null)
-      Debug.LogError($"Animator not found for agent {name}");
+    view = GetComponentInChildren<VillagerView>();
+    view.Initialize(id);
+    lastRenderedGridPosition = gridPosition;
 
     UpdateCurrentTile();
     UpdateSpriteVisibility();
@@ -210,14 +207,11 @@ public class Agent : MonoBehaviour, IGiftReceiver
 
   void LateUpdate()
   {
-    if (IsPicking != isShownPicking)
-    {
-      isShownPicking = IsPicking;
-      animator.SetBool("isPicking", IsPicking);
-    }
-
+    float walked = Vector2.Distance(gridPosition, lastRenderedGridPosition);
     if (IsMoving)
-      ShowDirection(walk.Heading);
+      view.Show(VillagerPose.Walk, walk.Heading, walked);
+    else
+      view.Show(workPose, workHeading, walked);
 
     // Update rendering once per frame, after all simulation ticks
     UpdateRendering();
@@ -264,7 +258,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
     }
     else if ((age + brainTickOffset) % config.agent.brainTickRate == 0)
     {
-      IsPicking = false;
+      ShowWork(VillagerPose.Idle);
       IsTired |= energy < Mathf.Max(config.agent.energyThreshold, EnergyToReachHome);
       brain.Tick();
     }
@@ -327,7 +321,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
     int sortingOrder = IsometricUtils.CalculateSortingOrder(isoPos);
     if (sortingOrder != lastSortingOrder)
     {
-      spriteRenderer.sortingOrder = sortingOrder;
+      view.SetSortingOrder(sortingOrder);
       lastSortingOrder = sortingOrder;
     }
   }
@@ -396,23 +390,10 @@ public class Agent : MonoBehaviour, IGiftReceiver
     SetIsMoving(true);
   }
 
-  private void ShowDirection(Vector2 heading)
-  {
-    Vector2 direction = heading.normalized;
-    if (direction == Vector2.zero || direction == shownDirection)
-      return;
-    shownDirection = direction;
-    // Convert grid direction to isometric direction for animator (NOT a position conversion!)
-    Vector2 isoDirection = IsometricUtils.GridDirToIsoDir(direction);
-
-    animator.SetFloat("MoveX", isoDirection.x);
-    animator.SetFloat("MoveY", isoDirection.y);
-  }
-
   private void Collapse()
   {
     HasCollapsed = true;
-    IsPicking = false;
+    ShowWork(VillagerPose.Idle);
     energy = 0f;
     brain.Stop();
     RestAction.StartResting(this);
@@ -546,21 +527,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
     {
       ExitBuildingAction.Execute(this, homeBuilding);
     }
-    animator.SetBool("isRunning", IsMoving);
   }
 
-  /// <summary>
-  /// Updates sprite and animator visibility based on whether agent is inside a building.
-  /// Hides sprite when inside, shows when outside.
-  /// </summary>
-  private void UpdateSpriteVisibility()
-  {
-    if (spriteRenderer != null && animator != null)
-    {
-      bool shouldBeVisible = !_isInHome;
-      spriteRenderer.enabled = shouldBeVisible;
-      animator.enabled = shouldBeVisible;
-    }
-  }
-
+  private void UpdateSpriteVisibility() => view.SetVisible(!_isInHome);
 }
