@@ -3,12 +3,12 @@ using System.Linq;
 
 /// <summary>
 /// Takes notes while a run goes on: who lives, who dies of what, and what villagers really do with their time.
-/// </summary>
+///</summary>
 public class BalanceWatch
 {
   private readonly BalanceResult result;
   private readonly Dictionary<string, int> activities = new Dictionary<string, int>();
-  private readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+  private readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
 
   private readonly int samplesPerDay;
   private int seasonsSeen;
@@ -23,8 +23,17 @@ public class BalanceWatch
     result.villagersBySeason.Add(Population.Instance.populationSize);
   }
 
-  /// <summary>Looks at every villager once. Called samplesPerDay times a day.</summary>
-  public void Sample()
+  /// <summary>Lets time go by, and measures how long the computer needs for it.</summary>
+  public void Play(int ticks)
+  {
+    clock.Start();
+    TimeManager.Instance.RunTicks(ticks);
+    clock.Stop();
+    Sample();
+  }
+
+  /// <summary>Looks at every villager once.</summary>
+  private void Sample()
   {
     List<Agent> villagers = Population.Instance.GetAgents();
     foreach (Agent villager in villagers)

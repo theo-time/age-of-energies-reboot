@@ -120,10 +120,7 @@ public static class BalanceRunner
     {
       double sliceEnd = EditorApplication.timeSinceStartup + SliceSeconds;
       while (EditorApplication.timeSinceStartup < sliceEnd && time.totalTicks < lastTick)
-      {
-        time.RunTicks(ticksPerSample);
-        watch.Sample();
-      }
+        watch.Play(ticksPerSample);
       await AsyncTask.Yield();
       if (!EditorApplication.isPlaying)
         throw new OperationCanceledException("Play Mode was left during the runs.");
