@@ -12,6 +12,8 @@ public class Tile : MonoBehaviour
 
   // What the tile looks like. MapView draws it.
   private MapView map;
+  private LandMap land;
+  private int[] reportedAmounts; // What the land map knows, by resource
   private Sprite bareGround;
   private int treeVariant;
   private bool isHovered;
@@ -38,12 +40,14 @@ public class Tile : MonoBehaviour
   }
 
 
-  public void Initialize(Vector2Int position, MapView mapView)
+  public void Initialize(Vector2Int position, MapView mapView, LandMap landMap)
   {
     GridPosition = position;
     name = $"Tile_{position.x}_{position.y}";
 
     map = mapView;
+    land = landMap;
+    reportedAmounts = new int[landMap.ResourceCount];
     treeVariant = UnityEngine.Random.Range(0, map.TreeVariantCount);
 
     // Pre-populate all resource types for zero-check access
@@ -95,7 +99,20 @@ public class Tile : MonoBehaviour
 
   private void HandleResourcesChanged()
   {
+    ReportToLandMap();
     UpdateResourceVisuals();
+  }
+
+  private void ReportToLandMap()
+  {
+    for (int i = 0; i < reportedAmounts.Length; i++)
+    {
+      int amount = Resources.GetAmount((ResourceType)i);
+      if (amount == reportedAmounts[i])
+        continue;
+      land.RecordChange(GridPosition, (ResourceType)i, reportedAmounts[i], amount);
+      reportedAmounts[i] = amount;
+    }
   }
 
   public void SetSnowy(bool snowy)
@@ -200,7 +217,7 @@ public class Tile : MonoBehaviour
     UnsubscribeFromResources(Resources);
     Resources = newResources ?? new ResourceContainer();
     SubscribeToResources(Resources);
-    UpdateResourceVisuals();
+    HandleResourcesChanged();
   }
 
   public ResourceContainer GetResources()

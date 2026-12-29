@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -106,6 +105,6 @@ public class GameSession : MonoBehaviour
 
   private static long CountStandingWood()
   {
-    return GridEnvironment.Instance.GetAllTiles().Sum(tile => (long)tile.GetResourceAmount(ResourceType.Wood));
+    return GridEnvironment.Instance.Land.GetTotal(ResourceType.Wood);
   }
 }

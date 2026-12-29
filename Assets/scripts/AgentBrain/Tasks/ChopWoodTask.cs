@@ -27,7 +27,7 @@ public class ChopWoodTask : Task
     }
     else
     {
-      agent.Brain.FindResource(ResourceType.Wood);
+      agent.Knowledge.Search(ResourceType.Wood);
     }
   }
 

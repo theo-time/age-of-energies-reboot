@@ -95,6 +95,12 @@ public class Agent : MonoBehaviour, IGiftReceiver
   private AgentBrain brain;
   private int brainTickOffset; // Random offset to distribute brain computation across ticks
 
+  /// <summary>What this villager knows about the land.</summary>
+  public VillagerKnowledge Knowledge { get; private set; }
+
+  /// <summary>From the moment energy gets low until it is full again.</summary>
+  public bool IsTired { get; private set; }
+
   // Debug
   public AgentLogger logger;
 
@@ -154,6 +160,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
     // Initialize brain and logger immediately at creation
     logger = new AgentLogger(this, config);
     brain = new AgentBrain(this, config);
+    Knowledge = new VillagerKnowledge(this, config.knowledge, gridEnvironmentRef.Land, manager.VillagersByPlace, id);
 
     // Get sprite renderer for sorting
     spriteRenderer = cachedTransform.GetChild(0).GetComponent<SpriteRenderer>();
@@ -186,6 +193,12 @@ public class Agent : MonoBehaviour, IGiftReceiver
     // Life logic 
     age += 1;
     hunger += config.agent.hungerIncreasePerTick;
+
+    // Before energy goes down again: a full night is over as soon as it is reached
+    if (energy < config.agent.energyThreshold)
+      IsTired = true;
+    else if (energy >= config.agent.maxEnergy)
+      IsTired = false;
 
     // Only decrease energy if not resting
     if (!isResting)
@@ -312,13 +325,10 @@ public class Agent : MonoBehaviour, IGiftReceiver
       Debug.LogError($"Is on tile resolved to null at grid position ({gridPosition.x}, {gridPosition.y}) for agent {name}");
       return;
     }
-    // if (newTile.name == currentTile.name)
-    //   return;
-    // Fast null check
-    // if ((object)currentTile != null)
-    //   currentTile.SetHasAgentOnIt(false);
+    if ((object)newTile == (object)currentTile)
+      return;
     currentTile = newTile;
-    // currentTile.SetHasAgentOnIt(true);
+    Knowledge.OnTileChanged(newTile);
   }
 
   public void ChooseHomePosition()
@@ -400,6 +410,8 @@ public class Agent : MonoBehaviour, IGiftReceiver
   // Frees every place this agent holds in the world, before it goes
   private void LeaveEverything()
   {
+    Knowledge.OnGone();
+
     // Clear state flags using centralized action
     if (isResting)
     {

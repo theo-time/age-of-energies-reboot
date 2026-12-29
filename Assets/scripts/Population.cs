@@ -22,6 +22,9 @@ public class Population : MonoBehaviour
 
   private List<Agent> agents = new List<Agent>();
 
+  /// <summary>Who is where. Available once the map is generated.</summary>
+  public VillagersByPlace VillagersByPlace { get; private set; }
+
   private static int agentId = 0;
 
   void Awake()
@@ -48,6 +51,7 @@ public class Population : MonoBehaviour
 
   void Start()
   {
+    VillagersByPlace = new VillagersByPlace(GridEnvironment.Instance.Land.PlaceCount);
     for (int i = 0; i < config.population.startingSize; i++)
     {
       // Spawn in grid space, then project to isometric

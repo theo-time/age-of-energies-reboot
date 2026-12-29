@@ -4,9 +4,6 @@ using UnityEngine;
 
 public class AgentBrain
 {
-  private const int ExplorationDirectionLockTicks = 800;
-  private const int explorationCheckEachTick = 60;
-
   public int brainTick { get; private set; } = 0;
 
   private readonly Agent agent;
@@ -26,8 +23,6 @@ public class AgentBrain
   private Need currentNeed;
   private Task currentTask;
 
-  public int? exploringSinceTick { get; private set; }
-  public int? explorationLastCheckedTick { get; private set; }
   public Task CurrentTask => currentTask;
   public Need CurrentNeed => currentNeed;
 
@@ -40,8 +35,10 @@ public class AgentBrain
     needs = new Need[]
     {
             new DepartureNeed(),
+            new StarvationNeed(config),
+            new ExhaustionNeed(config),
             new HungerNeed(config),
-            new RestNeed(config),
+            new RestNeed(),
             new WarmthNeed(config),
             new ShelterNeed(),
             new FoodReserveNeed(config),
@@ -54,6 +51,8 @@ public class AgentBrain
     Strategy[] registeredStrategies = new Strategy[]
     {
             new DepartureStrategy(),
+            new StarvationStrategy(),
+            new ExhaustionStrategy(),
             new ForageStrategy(),
             new SedentaryStrategy(),
             new RestStrategy(),
@@ -73,7 +72,7 @@ public class AgentBrain
     brainTick++;
     if (config?.debug.enableAgentStateLogs ?? true)
     {
-      logger?.LogStateIfChanged(agent, currentNeed, currentTask, exploringSinceTick, ExplorationDirectionLockTicks);
+      logger?.LogStateIfChanged(agent, currentNeed, currentTask);
     }
 
     // Execute current task if one exists
@@ -112,8 +111,7 @@ public class AgentBrain
   private void StartOrResumeTaskForNeed(Need need)
   {
     Task taskToStart = null;
-    exploringSinceTick = null; // Reset exploration state
-    explorationLastCheckedTick = null;
+    agent.Knowledge.StopSearching();
 
     // Check if we have a resumable task for this need
     if (activeTasks.TryGetValue(need.Name, out Task existingTask) && existingTask != null)
@@ -157,88 +155,13 @@ public class AgentBrain
     return null;
   }
 
-  public Tile FindResource(ResourceType resourceName, int minAmount = 1)
-  {
-
-    // If in explorationMode, only search every N ticks to avoid excessive pathfinding while wandering
-    if (explorationLastCheckedTick.HasValue && (agent.age - explorationLastCheckedTick.Value) <= explorationCheckEachTick)
-    {
-      // agent.logger?.LogInfo($"Currently exploring. Skipping resource search for {resourceName} this tick {explorationLastCheckedTick}/{agent.age}.");
-      // Ensure agent keeps moving during exploration (in case stopMoving was called elsewhere)
-      agent.SetIsMoving(true);
-      return null;
-    }
-
-    // logger?.LogInfo($"Searching for nearby tiles with at least {minAmount} {resourceName}. last checked at tick {explorationLastCheckedTick}, now tick {agent.age}.");
-    explorationLastCheckedTick = agent.age;
-
-    Tile tileWithResource = GridEnvironment.Instance.FindClosestTile(agent.currentTile, 4, tile => tile.GetResourceAmount(resourceName) > minAmount && agent.MayUseTile(tile));
-    if (tileWithResource != null)
-    {
-      // agent.logger?.LogInfo($"Resetting target tile to {tileWithResource.name} with {tileWithResource.GetResourceAmount(resourceName)} {resourceName} on it.");
-      agent.setTargetTile(tileWithResource);
-      exploringSinceTick = null;
-      explorationLastCheckedTick = null;
-      return tileWithResource;
-    }
-
-    // logger?.LogInfo($"No nearby tiles with resource {resourceName} found. Exploring randomly.");
-    if (exploringSinceTick.HasValue && agent.age - exploringSinceTick.Value < ExplorationDirectionLockTicks)
-    {
-      // Keep moving in current direction
-      agent.SetIsMoving(true);
-      return null;
-    }
-    if (exploringSinceTick.HasValue)
-      logger?.LogInfo($"Changing exploration direction for resource {resourceName} after {(agent.age - exploringSinceTick.Value).ToString()} ticks of exploration.");
-
-    if (exploringSinceTick.HasValue)
-      agent.SetMovementDirection(GetRandomExplorationDirectionInCone(agent.Direction));
-    else
-      agent.SetMovementDirection(GetRandomExplorationDirection());
-    agent.SetIsMoving(true);  // Start moving in the exploration direction
-    exploringSinceTick = agent.age;
-    return null;
-  }
-
-  private Vector2 GetRandomExplorationDirection()
-  {
-    Vector2 randomDirection = Random.insideUnitCircle;
-    if (randomDirection.sqrMagnitude <= 0.000001f)
-    {
-      randomDirection = Vector2.right;
-    }
-
-    return randomDirection.normalized;
-  }
-
-  public Vector2 GetRandomExplorationDirectionInCone(Vector2 forward, int angle = 90)
-  {
-    float halfAngle = angle / 2f;
-    float randomAngle = Random.Range(-halfAngle, halfAngle);
-    Quaternion rotation = Quaternion.Euler(0, 0, randomAngle);
-    Vector2 randomDirection = rotation * forward;
-    return randomDirection.normalized;
-  }
-
   /// <summary>The villager was about to walk out of the map.</summary>
   public void OnHitBoundary()
   {
-    if (exploringSinceTick.HasValue)
-    {
-      // Back inland, not along the edge
-      Vector2 toCenter = new Vector2(config.environment.gridWidth, config.environment.gridHeight) * 0.5f - agent.gridPosition;
-      agent.SetMovementDirection(GetRandomExplorationDirectionInCone(toCenter, 150));
-    }
-    else if ((object)agent.targetTile != null)
-    {
-      // A target was just found, and the villager still walks in the direction of the search
+    if ((object)agent.targetTile != null)
       agent.moveTowardsTile(agent.targetTile);
-    }
     else
-    {
       agent.stopMoving();
-    }
   }
 
 }

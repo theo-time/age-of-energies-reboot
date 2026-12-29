@@ -4,6 +4,8 @@
 public enum NeedPriority
 {
   Departure, // Nothing matters any more to somebody who has decided to go
+  Starvation, // Hunger and tiredness come twice: once when they become dangerous, once in time
+  Exhaustion,
   Hunger,
   Rest,
   Warmth,

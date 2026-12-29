@@ -1,22 +1,19 @@
 using UnityEngine;
 
 /// <summary>
-/// Need for rest/sleep. Agent needs to rest when energy falls below threshold.
-/// Priority 3 (after Hunger and Shelter).
+/// Need for rest/sleep, from the moment energy falls below the threshold until it is full again:
+/// somebody woken up by hunger goes back to sleep after the meal.
 /// </summary>
 public class RestNeed : Need
 {
-  private readonly GameConfig config;
-
-  public RestNeed(GameConfig gameConfig) : base(NeedPriority.Rest)
+  public RestNeed() : base(NeedPriority.Rest)
   {
-    config = gameConfig;
   }
 
   public override string Name => "Rest";
 
   public override bool IsFulfilled(Agent agent)
   {
-    return agent.energy >= config.agent.energyThreshold;
+    return !agent.IsTired;
   }
 }

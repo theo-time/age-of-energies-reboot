@@ -31,6 +31,9 @@ public class GameConfig : ScriptableObject
   [Header("Settlement Configuration")]
   public SettlementConfig settlement = new SettlementConfig();
 
+  [Header("Knowledge Configuration")]
+  public KnowledgeConfig knowledge = new KnowledgeConfig();
+
   [Header("Gift Configuration")]
   public GiftConfig gifts = new GiftConfig();
 
@@ -101,6 +104,16 @@ public class GameConfig : ScriptableObject
 
     [Tooltip("Energy level below which rest is needed")]
     public float energyThreshold = 30f;
+
+    [Min(0f)]
+    [Tooltip("Days of food a villager takes along when leaving the bushes after a meal")]
+    public float provisionDays = 5f;
+
+    [Tooltip("Hunger from which a villager looks for food even when exhausted")]
+    public float starvingHunger = 60f;
+
+    [Tooltip("Energy a villager wants to have left once back home. Below, rest comes before a meal")]
+    public float exhaustedEnergy = 10f;
 
     [Tooltip("Maximum energy")]
     public float maxEnergy = 100f;
@@ -274,6 +287,58 @@ public class GameConfig : ScriptableObject
     [Min(1)]
     [Tooltip("Days before trying again after giving up")]
     public int reserveRetryDays = 5;
+  }
+
+  /// <summary>How villagers find resources. Costs are in tiles to walk.</summary>
+  [System.Serializable]
+  public class KnowledgeConfig
+  {
+    [Min(1)]
+    [Tooltip("Side of a place, in tiles. Villagers see the place where they are and those around it")]
+    public int placeSize = 5;
+
+    [Min(0)]
+    [Tooltip("A tile with this many berries or less is not worth a trip")]
+    public int minimumBerries = 15;
+
+    [Min(0)]
+    [Tooltip("A tile with this much wood or less is not worth a trip")]
+    public int minimumWood = 1;
+
+    [Header("Sharing")]
+    [Tooltip("Villagers tell those they meet what they know about the land")]
+    public bool shareKnowledge = true;
+
+    [Min(0)]
+    [Tooltip("How many villagers they talk to when they come to a place")]
+    public int talksPerPlace = 3;
+
+    [Header("Choosing where to go")]
+    [Tooltip("What not knowing a place costs")]
+    public float unknownPlaceCost = 20f;
+
+    [Tooltip("What each day since the last news of a full place costs")]
+    public float doubtPerDay = 0.1f;
+
+    [Tooltip("Days after which a place seen empty is worth a look again")]
+    public int daysToGrowBack = 20;
+
+    [Tooltip("What each day missing before that costs")]
+    public float emptyPlaceCostPerDay = 5f;
+
+    [Tooltip("How much the distance to home counts, compared to the distance to walk now")]
+    public float homePull = 0.5f;
+
+    [Tooltip("Random part of the choice, so that villagers spread out")]
+    public float scatter = 6f;
+
+    public int[] GetMinimumAmounts()
+    {
+      var amounts = new int[System.Enum.GetValues(typeof(ResourceType)).Length];
+      amounts[(int)ResourceType.Berries] = minimumBerries;
+      amounts[(int)ResourceType.Wood] = minimumWood;
+      return amounts;
+    }
   }
 
   [System.Serializable]

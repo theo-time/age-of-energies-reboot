@@ -216,7 +216,7 @@ public class StatisticsManager : MonoBehaviour
       if (agent.Brain != null)
       {
         // Check if exploring
-        if (agent.Brain.exploringSinceTick.HasValue)
+        if (agent.Knowledge.IsExploring)
         {
           exploringCount++;
           taskCounts["Exploration"]++;
@@ -332,35 +332,30 @@ public class StatisticsManager : MonoBehaviour
     if (gridEnvironment == null)
       return new BuildingStatistics();
 
-    var allTiles = gridEnvironment.GetAllTiles();
     int houseCount = 0;
     int constructionSiteCount = 0;
     int publicBuildingCount = 0;
     int inhabitedHouseCount = 0;
     int abandonedHouseCount = 0;
 
-    foreach (var tile in allTiles)
+    foreach (Building building in gridEnvironment.Buildings)
     {
-      if (tile.HasBuilding())
+      if (building is ConstructionSite)
       {
-        var building = tile.GetBuilding();
-        if (building is ConstructionSite)
-        {
-          constructionSiteCount++;
-        }
-        else if (building.HousingCapacity == 0)
-        {
-          publicBuildingCount++;
-        }
-        else
-        {
-          houseCount++;
+        constructionSiteCount++;
+      }
+      else if (building.HousingCapacity == 0)
+      {
+        publicBuildingCount++;
+      }
+      else
+      {
+        houseCount++;
 
-          if (building.Inhabitants.Count > 0)
-            inhabitedHouseCount++;
-          else
-            abandonedHouseCount++;
-        }
+        if (building.Inhabitants.Count > 0)
+          inhabitedHouseCount++;
+        else
+          abandonedHouseCount++;
       }
     }
 
@@ -379,7 +374,6 @@ public class StatisticsManager : MonoBehaviour
     if (gridEnvironment == null)
       return new ResourceStatistics();
 
-    var allTiles = gridEnvironment.GetAllTiles();
     var resourceData = new Dictionary<ResourceType, ResourceData>();
 
     // Initialize resource data for each resource type
@@ -401,13 +395,8 @@ public class StatisticsManager : MonoBehaviour
     foreach (var resourceType in resourceTypes)
     {
       ResourceData data = resourceData[resourceType];
-      foreach (var tile in allTiles)
-      {
-        int amount = tile.GetResourceAmount(resourceType);
-        data.totalInTiles += amount;
-        if (amount > 0)
-          data.tileCount++;
-      }
+      data.totalInTiles = (int)gridEnvironment.Land.GetTotal(resourceType);
+      data.tileCount = gridEnvironment.Land.GetTileCount(resourceType);
     }
 
     // Count resources in agents
@@ -415,14 +404,8 @@ public class StatisticsManager : MonoBehaviour
     {
       foreach (var agent in population.GetAgents())
       {
-        var agentResources = agent.resources.getResources();
-        foreach (var kvp in agentResources)
-        {
-          if (resourceData.ContainsKey(kvp.Key))
-          {
-            resourceData[kvp.Key].totalInAgents += kvp.Value;
-          }
-        }
+        foreach (var resourceType in resourceTypes)
+          resourceData[resourceType].totalInAgents += agent.resources.GetAmount(resourceType);
       }
     }
 

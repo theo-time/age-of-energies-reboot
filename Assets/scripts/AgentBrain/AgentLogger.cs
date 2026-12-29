@@ -23,7 +23,7 @@ public class AgentLogger
   private string lastLoggedNeedName = null;
   private string lastLoggedTaskName = null;
   private Vector2 lastLoggedPosition = Vector2.negativeInfinity;
-  private int? lastLoggedExploringSinceTick = null;
+  private bool lastLoggedIsExploring;
   private bool lastLoggedIsInHome = false;
   private bool lastLoggedIsResting = false;
   private Dictionary<ResourceType, int> lastLoggedResources = new Dictionary<ResourceType, int>();
@@ -150,15 +150,15 @@ public class AgentLogger
   /// <summary>
   /// Log agent state only if something has changed since last log.
   /// </summary>
-  public void LogStateIfChanged(Agent agent, Need currentNeed, Task currentTask, int? exploringSinceTick, int explorationDirectionLockTicks)
+  public void LogStateIfChanged(Agent agent, Need currentNeed, Task currentTask)
   {
-    if (!HasStateChanged(agent, currentNeed, currentTask, exploringSinceTick))
+    if (!HasStateChanged(agent, currentNeed, currentTask))
       return;
 
-    LogState(agent, currentNeed, currentTask, exploringSinceTick, explorationDirectionLockTicks);
+    LogState(agent, currentNeed, currentTask);
   }
 
-  private bool HasStateChanged(Agent agent, Need currentNeed, Task currentTask, int? exploringSinceTick)
+  private bool HasStateChanged(Agent agent, Need currentNeed, Task currentTask)
   {
     // Round values to match display precision
     float currentHunger = Mathf.Round(agent.hunger);
@@ -174,7 +174,7 @@ public class AgentLogger
       currentNeedName != lastLoggedNeedName ||
       currentTaskName != lastLoggedTaskName ||
       currentPos != lastLoggedPosition ||
-      exploringSinceTick != lastLoggedExploringSinceTick ||
+      agent.Knowledge.IsExploring != lastLoggedIsExploring ||
       agent.isInHome != lastLoggedIsInHome ||
       agent.isResting != lastLoggedIsResting;
 
@@ -199,19 +199,10 @@ public class AgentLogger
     return changed;
   }
 
-  private void LogState(Agent agent, Need currentNeed, Task currentTask, int? exploringSinceTick, int explorationDirectionLockTicks)
+  private void LogState(Agent agent, Need currentNeed, Task currentTask)
   {
     string needName = currentNeed != null ? currentNeed.Name : "none";
     string taskName = currentTask != null ? currentTask.name.ToString() : "none";
-    string explorationStatus = "idle";
-    if (exploringSinceTick.HasValue)
-    {
-      int explorationDuration = agent.Brain.brainTick - exploringSinceTick.Value;
-      bool isDirectionLocked = explorationDuration < explorationDirectionLockTicks;
-      explorationStatus = isDirectionLocked
-        ? $"LOCKED ({explorationDuration}/{explorationDirectionLockTicks}t)"
-        : $"REFRESH ({explorationDuration}/{explorationDirectionLockTicks}t)";
-    }
 
     // Format key stats with fixed width for easier scanning
     string hungerStatus = agent.hunger < 30 ? "✓" : agent.hunger > 80 ? "!" : " ";
@@ -223,7 +214,7 @@ public class AgentLogger
     string stats = $"H:{agent.hunger:F0}{hungerStatus} E:{agent.energy:F0}{energyStatus}{homeStatus}{restingStatus}";
     string needTask = $"Need={needName,-8} Task={taskName}";
     string position = $"Pos=({agent.gridPosition.x:F0},{agent.gridPosition.y:F0})";
-    string exploration = explorationStatus != "idle" ? $"Exploring:{explorationStatus}" : "";
+    string exploration = agent.Knowledge.IsExploring ? "Exploring" : "";
 
     // Build compact log line
     string logLine = $"[STATE] {brainTick} | {stats} | {needTask} | {position}";
@@ -246,7 +237,7 @@ public class AgentLogger
     lastLoggedNeedName = needName;
     lastLoggedTaskName = taskName;
     lastLoggedPosition = new Vector2(Mathf.Round(agent.gridPosition.x), Mathf.Round(agent.gridPosition.y));
-    lastLoggedExploringSinceTick = exploringSinceTick;
+    lastLoggedIsExploring = agent.Knowledge.IsExploring;
     lastLoggedIsInHome = agent.isInHome;
     lastLoggedIsResting = agent.isResting;
     lastLoggedResources.Clear();

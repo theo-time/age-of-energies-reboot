@@ -28,6 +28,9 @@ public class GridEnvironment : MonoBehaviour
   /// <summary>Draws the ground and what grows on it.</summary>
   public MapView Map => map;
 
+  /// <summary>What the land holds, summed up by place. Tiles keep it up to date.</summary>
+  public LandMap Land { get; private set; }
+
   void Awake()
   {
     // Singleton setup
@@ -57,6 +60,7 @@ public class GridEnvironment : MonoBehaviour
   public void GenerateEnvironment(int x, int y)
   {
     tileMap = new Tile[x, y];
+    Land = new LandMap(x, y, config.knowledge.placeSize, config.knowledge.GetMinimumAmounts());
 
     for (int i = x - 1; i >= 0; i--)
     {
@@ -71,7 +75,7 @@ public class GridEnvironment : MonoBehaviour
         GameObject tileObj = Instantiate(tilePrefab, isoPos, Quaternion.identity, transform);
 
         Tile tile = tileObj.GetComponent<Tile>();
-        tile.Initialize(new Vector2Int(i, j), Map);
+        tile.Initialize(new Vector2Int(i, j), Map, Land);
 
         tileMap[i, j] = tile;
       }
@@ -147,6 +151,28 @@ public class GridEnvironment : MonoBehaviour
   {
     Vector2 gridPos = IsometricUtils.IsoToGrid(worldPos);
     return GetTileAtGridPos(gridPos);
+  }
+
+  /// <summary>The tile at a position, or the closest one on the map if it is outside.</summary>
+  public Tile GetClosestTile(Vector2 gridPos)
+  {
+    int x = Mathf.Clamp(Mathf.FloorToInt(gridPos.x + 0.5f), 0, tileMap.GetLength(0) - 1);
+    int y = Mathf.Clamp(Mathf.FloorToInt(gridPos.y + 0.5f), 0, tileMap.GetLength(1) - 1);
+    return tileMap[x, y];
+  }
+
+  /// <summary>The tiles of one place of the LandMap.</summary>
+  public IEnumerable<Tile> GetTilesOfPlace(int place)
+  {
+    int startX = place % Land.Columns * Land.PlaceSize;
+    int startY = place / Land.Columns * Land.PlaceSize;
+    int endX = Mathf.Min(startX + Land.PlaceSize, tileMap.GetLength(0));
+    int endY = Mathf.Min(startY + Land.PlaceSize, tileMap.GetLength(1));
+    for (int x = startX; x < endX; x++)
+    {
+      for (int y = startY; y < endY; y++)
+        yield return tileMap[x, y];
+    }
   }
 
   // Function to get neighboring tiles in an certain discrete radius (number of tiles) around a given tile

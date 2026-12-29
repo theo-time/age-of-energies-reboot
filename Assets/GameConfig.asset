@@ -26,6 +26,9 @@ MonoBehaviour:
     hungerThreshold: 30
     maxHunger: 100
     energyThreshold: 30
+    provisionDays: 5
+    starvingHunger: 60
+    exhaustedEnergy: 10
     maxEnergy: 100
     energyRestorePerTickOutside: 0.2
     energyRestorePerTickInHome: 0.8
@@ -81,6 +84,18 @@ MonoBehaviour:
     crowdingCost: 2
     wildLandCost: 3
     scatter: 1.5
+  knowledge:
+    placeSize: 5
+    minimumBerries: 15
+    minimumWood: 1
+    shareKnowledge: 1
+    talksPerPlace: 3
+    unknownPlaceCost: 20
+    doubtPerDay: 0.1
+    daysToGrowBack: 20
+    emptyPlaceCostPerDay: 5
+    homePull: 0.5
+    scatter: 6
   gifts:
     foodPerVillager: 20
     woodPerVillager: 25

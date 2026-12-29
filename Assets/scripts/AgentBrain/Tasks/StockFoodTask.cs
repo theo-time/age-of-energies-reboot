@@ -15,7 +15,7 @@ public class StockFoodTask : GatherBerriesTask
 
   protected override void Perform()
   {
-    if (GatherBerries())
+    if (GatherBerries() != SearchResult.Exploring)
     {
       searchingSinceAge = null;
       return;

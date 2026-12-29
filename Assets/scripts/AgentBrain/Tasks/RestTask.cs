@@ -27,8 +27,12 @@ public class RestTask : CompositeTask
       // Add home tile to context for MoveToTileTask
       this.context.Set("TargetTile", agent.homeBuilding.Tile);
 
-      subTasks.Enqueue(new MoveToTileTask(agent, this.context, "TargetTile"));
-      subTasks.Enqueue(new EnterHomeTask(agent, this.context));
+      // Somebody who had a meal at home is still inside
+      if (!agent.isInHome)
+      {
+        subTasks.Enqueue(new MoveToTileTask(agent, this.context, "TargetTile"));
+        subTasks.Enqueue(new EnterHomeTask(agent, this.context));
+      }
       subTasks.Enqueue(new PerformRestTask(agent, this.context));
       subTasks.Enqueue(new ExitHomeTask(agent, this.context));
 
