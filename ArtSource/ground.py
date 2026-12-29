@@ -73,3 +73,31 @@ def tile_with_skirt(t, v):
         ys = np.nonzero(a[:H, x, 3])[0]
         if len(ys): a[ys[-1] + 1:ys[-1] + 1 + SKIRT, x] = a[ys[-1], x]
     return a
+
+# ---- fields: worked land with crops, 4 rows per tile along the grid x axis
+TALL = 14                                                                        # rows above the diamond, for the crops
+SOIL = hx('5a3f2a', '6f4f35', '85613f', '9b744e')
+CROPS = {'sprouts': (3, hx('4f8a32', '6fae43', '92cc58')), 'grown': (8, hx('3f7a30', '5f9a3c', '86b84c')), 'ripe': (11, hx('a8792c', 'd9a63c', 'f4cf6a'))}
+def field(look):
+    """look: soil, soil_snowy or a crop."""
+    r = np.random.default_rng(7); a = np.zeros((TALL + H + SKIRT, W, 4), 'uint8'); f = GY * 4 % 1
+    k = np.where(f < .22, 0, np.where(f < .55, 1, np.where(f < .85, 2, 1))); g = SOIL[k]; n = r.random((H, W)); g = np.where((n < .07)[..., None], SOIL[3], np.where((n > .93)[..., None], SOIL[0], g))
+    if look == 'soil_snowy': g = np.where(((f > .30) & (n > .12) | (n > .8))[..., None], np.where((f > .8)[..., None], TERRAIN['snow'][0], TERRAIN['snow'][1]), g)
+    a[TALL:TALL + H] = np.dstack([g, MASK * 255.])
+    for x in range(W):
+        ys = np.nonzero(a[:TALL + H, x, 3])[0]
+        if len(ys): a[ys[-1] + 1:ys[-1] + 1 + SKIRT, x] = a[ys[-1], x]
+    if look in CROPS:
+        h, c = CROPS[look]; step = {'sprouts': 8, 'grown': 13, 'ripe': 15}[look]
+        for gx, gy in sorted((((i + .5) / step, (j + .55) / 4) for i in range(step) for j in range(4)), key=lambda p: -(p[0] + p[1])):
+            gx += r.uniform(-.02, .02); x = int((gx - gy) * W / 2 + W / 2); y = int(H - (gx + gy) * H / 2) + TALL; t = h + r.integers(-1, 2)
+            def dot(dx, dy, q):
+                if 0 <= x + dx < W and 0 <= y - dy: a[y - dy, x + dx] = (*c[q], 255)
+            if look == 'sprouts': dot(0, 0, 0); dot(0, 1, 1); dot(-1, 2, 2); dot(1, 2, 1)
+            else:
+                for q in range(t): dot(0, q, 0 if q < t * .45 else 1); dot(1, q, 0)
+                if look == 'grown': dot(-1, t - 2, 2); dot(0, t, 2); dot(2, t - 3, 1); dot(-1, t - 5, 1)
+                else:
+                    for q in range(4): dot(0, t - q, 2 if q < 3 else 1); dot(-1, t - 1 - q, 2 if q % 2 else 1); dot(1, t - q, 1)
+    return a
+FIELDS = ['soil', 'soil_snowy', *CROPS]

@@ -138,10 +138,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CropField
   config: {fileID: 11400000, guid: 2df29e6a05d0397479e8509c2f2f6c51, type: 2}
-  bareSoil: {fileID: 21300000, guid: d548f5ff3ea306241a8e704fe30b5700, type: 3}
-  sprouts: {fileID: 21300000, guid: 672a8d6d1d8120e4a95bf270c4352a39, type: 3}
-  grown: {fileID: 21300000, guid: 5253cdc9e7c355142938500798489ebb, type: 3}
-  ripe: {fileID: 21300000, guid: b283371178b927a4d9f51896d8d04f76, type: 3}
+  bareSoil: {fileID: 21300000, guid: 24770acc700f32e56d8822ffdb3f3235, type: 3}
+  snowySoil: {fileID: 21300000, guid: 9bef5413a8e3985c8cda963791ca20a5, type: 3}
+  sprouts: {fileID: 21300000, guid: 123a84c11cd6f16e70011d952cb5f45a, type: 3}
+  grown: {fileID: 21300000, guid: fdd01ec2eae5a1dbe5e92e29a0067e79, type: 3}
+  ripe: {fileID: 21300000, guid: 91ca70afa62a36bc3104c224b918836a, type: 3}
 --- !u!1 &6459588265168066405
 GameObject:
   m_ObjectHideFlags: 0

@@ -15,6 +15,16 @@ MonoBehaviour:
   buildingName: Granary
   prefab: {fileID: 1715040596204921734, guid: 6a4519aa3319f1149b014b0467e77dfa, type: 3}
   constructionSitePrefab: {fileID: 1715040596204921734, guid: d3256c2977b9276419504273f9aebbd6, type: 3}
+  look:
+    plain: {fileID: 21300000, guid: d5483419af473630e44bc2b172c20050, type: 3}
+    snowy: {fileID: 21300000, guid: 8561b64bdc5622b435e3a6bcd4a905b4, type: 3}
+  siteLooks:
+  - plain: {fileID: 21300000, guid: f5625f52d48bf9eb7da03b6ca7af3962, type: 3}
+    snowy: {fileID: 21300000, guid: c97a0e740cf964671b027abe258b04c2, type: 3}
+  - plain: {fileID: 21300000, guid: 29312e6ea8916d555ff96db0e44787c2, type: 3}
+    snowy: {fileID: 21300000, guid: 4f929619b81c9ec88b99aec237cc6858, type: 3}
+  - plain: {fileID: 21300000, guid: 05aaef3acc00765aaecd76ba78bfa8f2, type: 3}
+    snowy: {fileID: 21300000, guid: 794546de9ebddb1438d132935e333d3e, type: 3}
   constructionCost:
   - resourceType: 0
     amount: 500

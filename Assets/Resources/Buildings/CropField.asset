@@ -15,6 +15,12 @@ MonoBehaviour:
   buildingName: Farm
   prefab: {fileID: 1715040596204921734, guid: 0f8d5cebc4dd298459f34d6b0eaa9a3f, type: 3}
   constructionSitePrefab: {fileID: 1715040596204921734, guid: d3256c2977b9276419504273f9aebbd6, type: 3}
+  look:
+    plain: {fileID: 21300000, guid: 2ffa7337ed07df4d3aad8712f89c0d6a, type: 3}
+    snowy: {fileID: 21300000, guid: f71bec60eccee8e5b8cf2b40c37de073, type: 3}
+  siteLooks:
+  - plain: {fileID: 21300000, guid: efb6b0bcfd0b6bbfe918798f9676c54d, type: 3}
+    snowy: {fileID: 21300000, guid: 12bb12d5ebd1111624306a2488141808, type: 3}
   constructionCost:
   - resourceType: 0
     amount: 300

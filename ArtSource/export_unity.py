@@ -26,7 +26,7 @@ def export(root, name, folder):
     im = F.pixel(f'{OUT}/{name}.png'); x0, y0, x1, y1 = im.getbbox(); im = im.crop((x0, y0, x1, y1))
     rel = f'Assets/Sprites/{folder}/{name}.png'; im.save(f'{root}/{rel}')
     sprite_meta(root, rel, (w // 2 - x0) / im.width, (y1 - (h - below)) / im.height); return rel
-BUILDINGS = ('house_', 'hall_')
+BUILDINGS = ('house_', 'hall_', 'granary_', 'field_')
 GAME = {'sand': 'desert'}                                        # names used in the game
 def export_ground(root):
     from PIL import Image; import ground as G
@@ -34,6 +34,9 @@ def export_ground(root):
         for v in range(4):
             rel = f'Assets/Sprites/Nature/Ground/{GAME.get(t, t)}_{v + 1}.png'; im = Image.fromarray(G.tile_with_skirt(t, v), 'RGBA'); im.save(f'{root}/{rel}')
             sprite_meta(root, rel, .5, 1 - G.H / 2 / im.height); yield rel
+    for look in G.FIELDS:
+        rel = f'Assets/Sprites/Buildings/field_{look}.png'; im = Image.fromarray(G.field(look), 'RGBA'); im.save(f'{root}/{rel}')
+        sprite_meta(root, rel, .5, (G.H / 2 + G.SKIRT) / im.height); yield rel
     for t in G.SPREADING:
         for m in G.MASKS:
             rel = f'Assets/Sprites/Nature/Ground/Edges/{GAME.get(t, t)}_{m:03d}.png'; Image.fromarray(G.edge(t, m), 'RGBA').save(f'{root}/{rel}')
@@ -46,4 +49,4 @@ if __name__ == '__main__':
     for n in names: print(guid(export(root, n, 'Nature/Trees' if n[0] == 't' else 'Nature/Bushes')), n)
     for n in J:
         if n.startswith(BUILDINGS) and os.path.exists(f'{OUT}/{n}.png'): print(guid(export(root, n, 'Buildings')), n)
-    for rel in export_ground(root): print(guid(rel), rel.split('Nature/')[1][:-4])
+    for rel in export_ground(root): print(guid(rel), rel.split('Sprites/')[1][:-4])

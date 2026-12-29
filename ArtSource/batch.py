@@ -16,6 +16,9 @@ for se in ('summer', 'winter'):
   add(f'house_{se}', lambda se=se: M.house(se), 232, 152, 44); add(f'hall_{se}', lambda se=se: M.hall(se), 560, 380, 90, plane=12)
   for i in range(3): add(f'house_site{i+1}_{se}', lambda se=se, i=i: M.house(se, stage=i), 232, 152, 44)
 for se in ('summer', 'winter'):
+  add(f'granary_{se}', lambda se=se: M.granary(se), 360, 240, 64, plane=9); add(f'field_site_{se}', lambda se=se: M.field_site(se), 240, 150, 64); add(f'field_scarecrow_{se}', lambda se=se: M.scarecrow(se), 96, 80, 16)
+  for i in range(3): add(f'granary_site{i+1}_{se}', lambda se=se, i=i: M.granary(se, stage=i), 360, 240, 64, plane=9)
+for se in ('summer', 'winter'):
   for i in range(6): add(f'windmill_{se}_{i}', lambda i=i, se=se: M.windmill(10 + 15 * i, se), 240, 208, 44)
 DIRS = {'SW': 180, 'SE': 270, 'NE': 0, 'NW': 90}
 SHIRTS = {'red': ('#7d2f2a', '#a3473c', '#c4695a'), 'blue': ('#2f4f6e', '#44708f', '#6a94ad'), 'cream': ('#a08a63', '#c9b489', '#e4d4ac')}

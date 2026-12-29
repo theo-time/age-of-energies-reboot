@@ -170,7 +170,7 @@ def house(season='summer', seed=5, stage=None):
     box(x0 - .24, dy - .24, 0, x0 - .03, dy + .24, .06, stone)
     window('x', x0, .3, .62, .13, wood, dark); window('y', y0, mid, .6, .14, wood, dark)
     if stage == 2: return
-    thatch_roof(x0, y0, x1, y1, zw, rise, .13, 'y', rng)
+    thatch_roof(x0, y0, x1, y1, zw + .06, rise, .13, 'y', rng)
     cx, cy = mid + .28, .38                                   # chimney
     for k in range(7):
         w = .15; z = 1.25 + k * .125
@@ -231,7 +231,7 @@ def hall(season='summer', seed=9):
     window('x', X0, -1.32, 1.7, .17, wood, dark); window('x', x0, -1.32, .68, .16, wood, dark)
     for x in (mid - .8, mid, mid + .8): window('y', y0, x, .68, .16, wood, dark); window('y', Y0, x, 1.7, .17, wood, dark)
     window('y', Y0, mid + .0, z2 + rise * .2 + .06, .14, wood, dark)
-    shingle_roof(X0, Y0, X1, Y1, z2, rise, red, .13, 12, rng)
+    shingle_roof(X0, Y0, X1, Y1, z2 + .07, rise, red, .13, 12, rng)
     # belfry: the door below, a clock, open bell floor, spire
     ty = -.5; q = .5; tx0, tx1 = x0 - .32, x0 - .32 + 2 * q; zt = 3.55
     ashlar(tx0, ty - q, tx1, ty + q, 0, zt, cut, rng, .19, .36)
@@ -276,6 +276,90 @@ def hall(season='summer', seed=9):
     for y in (-1.5, .22):
         box(x0 - .34, y - .13, 0, x0 - .12, y + .13, .14, wood); ball((x0 - .23, y, .2), (.13, .15, .1), green, 2, rough=.3)
         for _ in range(5): ball((x0 - .28 + rng.uniform(-.06, .06), y + rng.uniform(-.1, .1), .28), .028, red2, 1)
+
+def sack(x, y, z, m, r=.12, lean=0):
+    ball((x, y, z + r * .95), (r, r * .85, r * 1.15), m, 2, rough=.12, seed=x * 9 + y); cyl((x, y, z + r * 1.95), (x + lean, y, z + r * 2.4), r * .28, r * .45, m, 7)
+
+def granary(season='summer', seed=12, stage=None):
+    """3x3 tiles. A plank store on stone feet, away from damp and mice, with a loading ramp on the entrance tile."""
+    rng = random.Random(seed); SNOW['on'] = season == 'winter'
+    c = common(); stone, wood, dark = c['stone'], c['wood'], c['dark']
+    plank = [mat(f'plank{i}', p, 7, (1, 1, .35), snow=False) for i, p in enumerate((('#7d5a3a', '#a07850', '#bd9468'), ('#735234', '#946c47', '#b0875c'), ('#896443', '#ad845a', '#c79f72')))]
+    shake = mat('shake', ('#5e4c3b', '#7e6a54', '#a08b70'), 6, snow_min=.38); burlap = mat('burlap', ('#a5854f', '#c9a76c', '#e3c892'), 6, snow=False); straw = mat('strawload', ('#bf9650', '#dcbb74', '#f2d894'), 9, snow=False)
+    x0, x1, y0, y1 = -.42, 1.3, -1.28, 1.28; zf, zw = .4, 1.75; rise = 1.35; mid = (x0 + x1) / 2
+    if stage is not None:
+        plot(-.62, -1.3, 1.32, 1.3, c, rng); logs(.0, -1.62, c['log'], 6, 3, .24)
+        for j in range(5): beam((-1.0 + j * .1, .55, .05 + .0 * j), (-1.0 + j * .1, 1.25, .05), .07, c['raw'])
+        wood = c['raw']
+    for x in (x0 + .1, mid, x1 - .1):                         # mushroom stones
+        for y in (y0 + .1, y0 / 2, 0, y1 / 2, y1 - .1): cyl((x, y, 0), (x, y, zf - .1), .13, .08, stone, 8); cyl((x, y, zf - .12), (x, y, zf - .03), .17, .13, stone, 8)
+    if stage == 0: return
+    for y in (y0 + .1, 0, y1 - .1): beam((x0, y, zf), (x1, y, zf), .09, wood)
+    box(x0 - .05, y0 - .05, zf, x1 + .05, y1 + .05, zf + .08, wood)
+    posts_y = [y0 + (y1 - y0) * k / 4 for k in range(5)]; posts_x = [x0 + (x1 - x0) * k / 3 for k in range(4)]
+    if stage != 1:
+        n = round((y1 - y0) / .16)
+        for j in range(n):
+            a = y0 + (y1 - y0) * j / n; box(x0 + rng.uniform(-.012, .006), a, zf + .08, x0 + .06, a + (y1 - y0) / n - .012, zw, plank[rng.randrange(3)])
+        n = round((x1 - x0) / .16)
+        for j in range(n):
+            a = x0 + (x1 - x0) * j / n; b_ = a + (x1 - x0) / n - .012; t = 1 - abs((a + b_) / 2 - mid) / ((x1 - x0) / 2)
+            box(a, y0 + rng.uniform(-.012, .006), zf + .08, b_, y0 + .06, zw + (rise * t * .98 if stage is None else 0), plank[rng.randrange(3)])
+        box(x0 + .03, y0 + .03, zf + .06, x1, y1, zw, dark)
+    e = .03
+    for y in posts_y: beam((x0 - e, y, zf + .05), (x0 - e, y, zw), .075, wood)
+    for x in posts_x: beam((x, y0 - e, zf + .05), (x, y0 - e, zw), .075, wood)
+    for z in (zf + .1, zw): beam((x0 - e, y0, z), (x0 - e, y1, z), .075, wood); beam((x0, y0 - e, z), (x1, y0 - e, z), .075, wood)
+    for a, b_ in ((0, 1), (4, 3)): beam((x0 - e, posts_y[a], zf + .1), (x0 - e, posts_y[b_], zw - .03), .055, wood)
+    beam((posts_x[0], y0 - e, zf + .1), (posts_x[1], y0 - e, zw - .03), .055, wood); beam((posts_x[3], y0 - e, zf + .1), (posts_x[2], y0 - e, zw - .03), .055, wood)
+    if stage == 1:
+        for y in posts_y: beam((x1, y, zf + .05), (x1, y, zw), .075, wood)
+        beam((x1, y0, zw), (x1, y1, zw), .075, wood); beam((x0, y1, zw), (x1, y1, zw), .075, wood)
+        for x in posts_x: beam((x, y1, zf), (x, y1, zw), .075, wood)
+        return
+    if stage == 2:
+        for j in range(8):
+            y = y0 + (y1 - y0) * j / 7
+            for s_ in (x0 - .12, x1 + .12): beam((s_, y, zw - .14), (mid, y, zw + rise), .055, wood)
+        beam((mid, y0 - .1, zw + rise + .02), (mid, y1 + .1, zw + rise + .02), .07, wood)
+        for t in (.28, .56, .82): [beam((mid + k * .98 * (1 - t), y0, zw + rise * t), (mid + k * .98 * (1 - t), y1, zw + rise * t), .035, wood) for k in (-1, 1)]
+    # double door and ramp
+    box(x0 - .05, -.32, zf + .1, x0 + .02, .32, zf + 1.02, c['door'] if stage is None else dark)
+    for k in (-1, 0, 1): beam((x0 - .06, k * .33, zf + .08), (x0 - .06, k * .33, zf + 1.06), .06 if k else .03, c['wood'])
+    beam((x0 - .06, -.38, zf + 1.05), (x0 - .06, .38, zf + 1.05), .08, c['wood'])
+    if stage is None:
+        for k in (-1, 1): beam((x0 - .065, k * .29, zf + .2), (x0 - .065, k * .04, zf + .92), .04, c['wood'])
+    for j in range(7):                                        # ramp of planks on the entrance tile
+        t0, t1 = j / 7, (j + .9) / 7; X = lambda t: x0 - .82 + .78 * t; Z = lambda t: .04 + (zf + .06) * t
+        mesh('ramp', [(X(t0), -.34, Z(t0)), (X(t1), -.34, Z(t1)), (X(t1), .34, Z(t1)), (X(t0), .34, Z(t0)), (X(t0), -.34, Z(t0) - .05), (X(t1), -.34, Z(t1) - .05), (X(t1), .34, Z(t1) - .05), (X(t0), .34, Z(t0) - .05)],
+             [(0, 1, 2, 3), (0, 4, 5, 1), (0, 3, 7, 4), (3, 2, 6, 7)], plank[j % 3] if stage is None else c['raw'])
+    for k in (-1, 1): beam((x0 - .82, k * .34, .02), (x0 - .04, k * .34, zf + .04), .06, wood)
+    if stage == 2: return
+    shingle_roof(x0, y0, x1, y1, zw + .1, rise, shake, .2, 11, rng)
+    # hoist under the gable, a hatch, sacks
+    box(mid - .2, y0 - .05, zw + .12, mid + .2, y0 + .02, zw + .62, dark); [beam((mid + k * .22, y0 - .06, zw + .1), (mid + k * .22, y0 - .06, zw + .66), .05, c['wood']) for k in (-1, 1)]; beam((mid - .25, y0 - .06, zw + .66), (mid + .25, y0 - .06, zw + .66), .05, c['wood']); beam((mid - .25, y0 - .06, zw + .1), (mid + .25, y0 - .06, zw + .1), .05, c['wood'])
+    beam((mid, y0 + .1, zw + .9), (mid, y0 - .5, zw + .9), .08, c['wood']); cyl((mid, y0 - .44, zw + .9), (mid, y0 - .44, zw - .12), .014, .014, burlap, 5); sack(mid, y0 - .44, zw - .42, burlap, .13)
+    for x, y, z in ((-.78, .66, 0), (-.66, .93, 0), (-.95, .9, 0), (-.8, .8, .2), (-.7, -.62, 0), (-.92, -.72, 0)): sack(x, y, z, burlap, .125, rng.uniform(-.04, .04))
+    cyl((-.72, -1.05, 0), (-.72, -1.05, .34), .15, .15, mat('barrel', ('#4a2f18', '#7a5230', '#9a6d42'), 8, (1, 1, .3)), 12)
+    box(-.86, 1.1, 0, -.52, 1.42, .06, wood); ball((-.69, 1.24, .1), (.19, .17, .13), straw, 2, rough=.35)
+
+def field_site(season='summer', seed=3):
+    """3x3 tiles of land being cleared for a field: stakes, first furrows, tools."""
+    rng = random.Random(seed); SNOW['on'] = season == 'winter'; c = common(); plot(-1.36, -1.36, 1.36, 1.36, c, rng)
+    for x in range(5):
+        for j in range(9):
+            if rng.random() < .82 - .14 * x: ball((-1.1 + x * .5, -1.2 + j * .3, .02), (.13, .17, .07), c['earth'], 1, rough=.3, seed=x + j)
+    logs(.5, .9, c['log'], 5, 2, .3)
+    for k in range(7): ball((1 + rng.uniform(-.16, .16), -.9 + rng.uniform(-.2, .2), .06 + .06 * (k > 4)), .09, c['stone'], 1)
+    beam((.1, -.3, 0), (.1, -.3, .72), .035, c['raw']); box(-.0, -.34, .0, .2, -.26, .12, c['dark'])
+
+def scarecrow(season='summer', seed=1):
+    """Stands in the middle of a field."""
+    rng = random.Random(seed); SNOW['on'] = season == 'winter'; c = common(); shirt = mat('scare', ('#2f4f6e', '#44708f', '#6a94ad'), 4); straw = mat('strawload', ('#bf9650', '#dcbb74', '#f2d894'), 9, snow=False)
+    beam((0, 0, 0), (0, 0, 1.0), .05, c['wood']); beam((.0, -.4, .72), (0, .4, .72), .045, c['wood'])
+    cyl((0, 0, .42), (0, 0, .78), .15, .1, shirt, 9)
+    for s in (-1, 1): cyl((0, s * .08, .72), (0, s * .32, .7), .065, .075, shirt, 8); [cyl((0, s * .32, .7), (rng.uniform(-.05, .05), s * .44, .68 + rng.uniform(-.06, .06)), .02, .008, straw, 4) for _ in range(5)]
+    ball((0, 0, .92), .115, mat('burlap', ('#a5854f', '#c9a76c', '#e3c892'), 6, snow=False), 2); cyl((0, 0, .98), (0, 0, 1.0), .22, .21, straw, 12); cyl((0, 0, .99), (0, 0, 1.17), .12, .05, straw, 10)
 
 def windmill(angle=0, season='summer', seed=2):
     """2x2 tiles. angle: turn of the sails, in degrees."""

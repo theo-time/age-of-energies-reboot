@@ -4,6 +4,8 @@ import scene
 def village(season):
     r = random.Random(4); taken = {(x, y) for x in range(-3, 2) for y in range(-2, 2)}; it = [('hall_' + season, -.5, -.5)]
     homes = [(-7, -4), (-4, -6), (0, -6), (3, -3), (3, 1), (0, 4), (-4, 4), (-8, 0), (-1, -9), (4, -7), (6, -1)]
+    it += [('granary_' + season, -9, -8), ('field_scarecrow_' + season, 6, -11)]; taken |= {(x, y) for x in range(-11, -7) for y in range(-9, -6)} | {(x, y) for x in range(4, 8) for y in range(-12, -9)}
+    it += [('land_' + ('soil_snowy' if season == 'winter' else 'ripe'), x, y) for x in (5, 6, 7) for y in (-12, -11, -10)]
     for i, (x, y) in enumerate(homes):                        # x, y: the entrance
         n = {8: 'house_site1_', 9: 'house_site2_', 10: 'house_site3_'}.get(i, 'house_') + season; it.append((n, x + .5, y + .5)); taken |= {(x + a, y + b) for a in (-1, 0, 1) for b in (0, 1)}
     for x in range(-17, 18):

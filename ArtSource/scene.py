@@ -5,9 +5,10 @@ from PIL import Image, ImageDraw, ImageFont
 import ground as G, finish as F
 from functools import lru_cache
 RAW = os.environ.get('ART_RAW', '/tmp/art/r')
-BELOW = {'tree': 26, 'bush': 18, 'house': 44, 'hall': 90, 'windmill': 44, 'villager': 12, 'block_house': 44, 'block_granary': 60, 'block_barracks': 60, 'block_hall': 80}
+BELOW = {'tree': 26, 'bush': 18, 'house': 44, 'hall': 90, 'granary': 64, 'field_site': 64, 'field_scarecrow': 16, 'windmill': 44, 'villager': 12, 'block_house': 44, 'block_granary': 60, 'block_barracks': 60, 'block_hall': 80}
 @lru_cache(None)
 def spr(n, style='pixel'):
+    if n.startswith('land_'): im = Image.fromarray(G.field(n[5:]), 'RGBA'); return im, 32, G.TALL + 16
     im = F.pixel(f'{RAW}/{n}.png') if style == 'pixel' else F.smooth(f'{RAW}/{n}.png')
     b = next(BELOW[k] for k in sorted(BELOW, key=len, reverse=True) if n.startswith(k)); return im, im.width // 2, im.height - b * (1 if style == 'pixel' else 2)
 def draw(gx0, gy0, w, h, terrain, items, style='pixel'):
@@ -29,7 +30,7 @@ def draw(gx0, gy0, w, h, terrain, items, style='pixel'):
             t_ = Image.fromarray(a, 'RGBA')
             if k > 1: t_ = t_.resize((64 * k, 32 * k), 0)
             im.alpha_composite(t_, (0, 0)) if False else im.paste(t_, (int(px - 32 * k), int(py - 16 * k)), t_)
-    for n, x, y in sorted(items, key=lambda i: -(i[1] + i[2])):
+    for n, x, y in sorted(items, key=lambda i: (not i[0].startswith('land_'), -(i[1] + i[2]))):
         s, ax, ay = spr(n, style); px, py = P(x, y)
         t = Image.new('RGBA', im.size); t.paste(s, (int(round(px - ax)), int(round(py - ay)))); im = Image.alpha_composite(im, t)
     return im

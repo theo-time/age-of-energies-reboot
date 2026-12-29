@@ -21,6 +21,8 @@ public class Tile : MonoBehaviour
   private bool hasAutumnLeaves;
   private bool showsTree;
   private BushState shownBush;
+  private Sprite field;
+  private Sprite snowyField;
 
   private Building currentBuilding;
 
@@ -125,6 +127,7 @@ public class Tile : MonoBehaviour
     UpdateGround();
     UpdateTree();
     UpdateBush();
+    UpdateField();
     if (currentBuilding != null)
       currentBuilding.SetSnowy(snowy);
   }
@@ -146,8 +149,15 @@ public class Tile : MonoBehaviour
     UpdateGround();
   }
 
-  /// <summary>Shows worked land on the tile. Snow does not cover it.</summary>
-  public void SetField(Sprite field) => map.SetField(GridPosition, field);
+  /// <summary>Shows worked land on the tile, instead of the ground.</summary>
+  public void SetField(Sprite plain, Sprite snowy)
+  {
+    field = plain;
+    snowyField = snowy;
+    UpdateField();
+  }
+
+  private void UpdateField() => map.SetField(GridPosition, isSnowy ? snowyField : field);
 
   private void UpdateGround() => map.SetGround(GridPosition, isSnowy && bareGround != GroundType.Water ? GroundType.Snow : bareGround);
 

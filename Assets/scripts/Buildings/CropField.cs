@@ -11,6 +11,7 @@ public class CropField : Workplace
 
   [Header("Look of a tile")]
   [SerializeField] private Sprite bareSoil;
+  [SerializeField] private Sprite snowySoil;
   [SerializeField] private Sprite sprouts;
   [SerializeField] private Sprite grown;
   [SerializeField] private Sprite ripe;
@@ -96,7 +97,7 @@ public class CropField : Workplace
   private void ShowLand(Sprite look)
   {
     foreach (Tile landTile in land)
-      landTile.SetField(look);
+      landTile.SetField(look, look == bareSoil ? snowySoil : look);
   }
 
   private Sprite GetLook()
