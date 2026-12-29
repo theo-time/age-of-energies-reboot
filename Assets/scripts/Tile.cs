@@ -125,6 +125,8 @@ public class Tile : MonoBehaviour
     UpdateGround();
     UpdateTree();
     UpdateBush();
+    if (currentBuilding != null)
+      currentBuilding.SetSnowy(snowy);
   }
 
   public void SetAutumnLeaves(bool autumnLeaves)
@@ -176,6 +178,7 @@ public class Tile : MonoBehaviour
     }
     GridEnvironment.Instance.RegisterBuilding(currentBuilding);
     UpdatebuildingSortingOrder();
+    currentBuilding.SetSnowy(isSnowy);
   }
 
   public void ReplaceBuilding(Building newBuilding)
@@ -192,6 +195,7 @@ public class Tile : MonoBehaviour
     }
     GridEnvironment.Instance.RegisterBuilding(currentBuilding);
     UpdatebuildingSortingOrder();
+    currentBuilding.SetSnowy(isSnowy);
   }
 
   /// <summary>The entrance of the building whose land this is, or null. The building itself is on its entrance.</summary>

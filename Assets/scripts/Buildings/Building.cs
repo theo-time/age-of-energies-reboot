@@ -10,6 +10,7 @@ public abstract class Building : MonoBehaviour
 
   private BuildingData _buildingData;
   private SpriteRenderer assetRenderer;
+  private bool isSnowy;
 
   private string name;
 
@@ -66,6 +67,26 @@ public abstract class Building : MonoBehaviour
 
     if (assetRenderer == null)
       Debug.LogError($"Asset child not found for building {name} on tile {Tile.name}");
+  }
+
+  /// <summary>What it looks like now, or null to keep the sprite of the prefab.</summary>
+  protected virtual BuildingLook GetLook() => _buildingData != null ? _buildingData.look : null;
+
+  public void SetSnowy(bool snowy)
+  {
+    isSnowy = snowy;
+    UpdateLook();
+  }
+
+  protected void UpdateLook()
+  {
+    BuildingLook look = GetLook();
+    if (look == null || look.plain == null)
+      return;
+    assetRenderer.sprite = look.Get(isSnowy);
+    // Prefabs place and scale their own sprite
+    assetRenderer.transform.localPosition = Vector3.zero;
+    assetRenderer.transform.localScale = Vector3.one;
   }
 
   public virtual bool IsOperational()

@@ -75,6 +75,7 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 - Unity's tilemaps were tried: about 5 ms at every zoom, because what is off screen is drawn too.
 - Villagers go straight to their target if nothing is in the way, else `WalkMap` (A* on the tiles) finds the turns. `Walk` follows them and searches again when something is built. Buildings with `BlocksWay` block all their tiles but the entrance, and water blocks too. Whoever stands on a blocked tile can walk out of it; without any way they go straight through, so nobody gets stuck.
 - A building stands on a square of `BuildingData.Size` tiles (`Footprint`): squares only, because one sorting order per picture is only right for squares. `building.Tile` is its entrance, in the middle of the side of low x (front left on screen): villagers enter, build and live there. The tile in front (`Tile.IsDoorstep`) stays free. The object itself is in the middle of the square.
+- `BuildingData.look` and `siteLooks` (construction stages) hold the pictures, plain and snowy, drawn by `ArtSource/` for the size of the building. A building without them keeps the sprite of its prefab.
 - For searches use `GridEnvironment.FindClosestTile(center, radius, predicate)`. It skips the center tile. `GetTileAtGridPos*` throws when out of bounds.
 - Script order: `GridEnvironment` -100, `NaturalResourceManager` -50, `TimeManager` 0, `Population` and `StatisticsManager` 100. Managers are singletons via `Instance`.
 

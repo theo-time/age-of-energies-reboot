@@ -1,12 +1,29 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+[System.Serializable]
+public class BuildingLook
+{
+  public Sprite plain;
+  public Sprite snowy;
+
+  public Sprite Get(bool isSnowy) => isSnowy ? snowy : plain;
+}
+
 [CreateAssetMenu(menuName = "Buildings/BuildingData")]
 public class BuildingData : ScriptableObject
 {
   public string buildingName;
   public GameObject prefab;                // Bâtiment terminé
   public GameObject constructionSitePrefab; // Variante chantier
+
+  [Header("Look (pivot of the sprites in the middle of the land)")]
+  [Tooltip("Leave empty to keep the sprite of the prefab")]
+  public BuildingLook look;
+  [Tooltip("The construction site, from the first day to the last. Leave empty to keep the sprite of its prefab.")]
+  public BuildingLook[] siteLooks;
+
+  [Header("Construction and effects")]
   public List<ResourceAmount> constructionCost;
   public int HousingCapacity;
 

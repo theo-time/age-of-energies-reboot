@@ -15,6 +15,16 @@ MonoBehaviour:
   buildingName: FarmHouse
   prefab: {fileID: 1715040596204921734, guid: ad9ea7ff9f843d24f8a3a01ca0d29860, type: 3}
   constructionSitePrefab: {fileID: 1715040596204921734, guid: d3256c2977b9276419504273f9aebbd6, type: 3}
+  look:
+    plain: {fileID: 21300000, guid: 6eea41ba116814fd05ea4f9ed31d4bca, type: 3}
+    snowy: {fileID: 21300000, guid: 86e0327a9c2d551457d908f39fbd47ce, type: 3}
+  siteLooks:
+  - plain: {fileID: 21300000, guid: 336af436a6b4df884c18785a5deb939d, type: 3}
+    snowy: {fileID: 21300000, guid: 9cf7dd2c277e05f09933b8ca83772b5f, type: 3}
+  - plain: {fileID: 21300000, guid: 08e5abe1c12e8887d20b93a525dc446e, type: 3}
+    snowy: {fileID: 21300000, guid: 0538dfb8472d2ac2d24efa41da5cd50f, type: 3}
+  - plain: {fileID: 21300000, guid: 2322fa3e164ed9526c7c91ce6ca191fa, type: 3}
+    snowy: {fileID: 21300000, guid: 62230bf9184f74d770f08fe645476459, type: 3}
   constructionCost:
   - resourceType: 0
     amount: 200

@@ -1,4 +1,4 @@
-"""python export_unity.py PROJECT  finishes the raw frames of trees and bushes into PROJECT/Assets/Sprites/Nature, with import settings.
+"""python export_unity.py PROJECT  finishes the raw frames into PROJECT/Assets/Sprites, with import settings.
 The guid of a file comes from its path, so exporting again never breaks a reference in Unity."""
 import sys, os, hashlib, re
 import finish as F
@@ -24,8 +24,9 @@ def sprite_meta(root, rel, px, py):
 def export(root, name, folder):
     _, w, h, below, _ = J[name]
     im = F.pixel(f'{OUT}/{name}.png'); x0, y0, x1, y1 = im.getbbox(); im = im.crop((x0, y0, x1, y1))
-    rel = f'Assets/Sprites/Nature/{folder}/{name}.png'; im.save(f'{root}/{rel}')
+    rel = f'Assets/Sprites/{folder}/{name}.png'; im.save(f'{root}/{rel}')
     sprite_meta(root, rel, (w // 2 - x0) / im.width, (y1 - (h - below)) / im.height); return rel
+BUILDINGS = ('house_', 'hall_')
 GAME = {'sand': 'desert'}                                        # names used in the game
 def export_ground(root):
     from PIL import Image; import ground as G
@@ -39,8 +40,10 @@ def export_ground(root):
             sprite_meta(root, rel, .5, .5); yield rel
 if __name__ == '__main__':
     root = sys.argv[1]
-    for d in ('', '/Trees', '/Bushes', '/Ground', '/Ground/Edges'):
-        os.makedirs(f'{root}/Assets/Sprites/Nature{d}', exist_ok=True); folder_meta(root, 'Assets/Sprites/Nature' + d)
+    for d in ('Nature', 'Nature/Trees', 'Nature/Bushes', 'Nature/Ground', 'Nature/Ground/Edges', 'Buildings'):
+        os.makedirs(f'{root}/Assets/Sprites/{d}', exist_ok=True); folder_meta(root, 'Assets/Sprites/' + d)
     names = [n for n in J if n.startswith(('tree_', 'bush_')) and not (n.startswith('tree_pine') and n.endswith('autumn'))]   # pines stay green
-    for n in names: print(guid(export(root, n, 'Trees' if n[0] == 't' else 'Bushes')), n)
+    for n in names: print(guid(export(root, n, 'Nature/Trees' if n[0] == 't' else 'Nature/Bushes')), n)
+    for n in J:
+        if n.startswith(BUILDINGS) and os.path.exists(f'{OUT}/{n}.png'): print(guid(export(root, n, 'Buildings')), n)
     for rel in export_ground(root): print(guid(rel), rel.split('Nature/')[1][:-4])

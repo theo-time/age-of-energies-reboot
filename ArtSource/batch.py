@@ -12,7 +12,9 @@ for kind, h, n in (('oak', 2.5, 3), ('birch', 2.5, 2), ('pine', 2.9, 3)):
 for v in range(2):
     for st in ('ripe', 'picked'):
         for se in ('summer', 'winter'): add(f'bush_{st}_{v+1}_{se}', lambda st=st, se=se, v=v: M.bush(st, se, 3 + v * 5), 64, 48, 18)
-for se in ('summer', 'winter'): add(f'house_{se}', lambda se=se: M.house(se), 232, 152, 44)
+for se in ('summer', 'winter'):
+  add(f'house_{se}', lambda se=se: M.house(se), 232, 152, 44); add(f'hall_{se}', lambda se=se: M.hall(se), 560, 380, 90, plane=12)
+  for i in range(3): add(f'house_site{i+1}_{se}', lambda se=se, i=i: M.house(se, stage=i), 232, 152, 44)
 for se in ('summer', 'winter'):
   for i in range(6): add(f'windmill_{se}_{i}', lambda i=i, se=se: M.windmill(10 + 15 * i, se), 240, 208, 44)
 DIRS = {'SW': 180, 'SE': 270, 'NE': 0, 'NW': 90}

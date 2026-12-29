@@ -1,5 +1,5 @@
 /// <summary>
-/// The heart of a village: a paved square with a well. Villagers settle around it, see HomeSiteChooser.
+/// The heart of a village: the city hall on its paved square. Villagers settle around it, see HomeSiteChooser.
 /// </summary>
 public class VillageCenter : PublicBuilding
 {

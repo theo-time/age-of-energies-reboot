@@ -14,6 +14,10 @@ public class ConstructionSite : Building
 
   public override bool IsOperational() => false;
 
+  private int Stage => Mathf.Min((int)(Progress * TargetData.siteLooks.Length), TargetData.siteLooks.Length - 1);
+
+  protected override BuildingLook GetLook() => TargetData.siteLooks.Length > 0 ? TargetData.siteLooks[Stage] : null;
+
   /// <summary>
   /// Opens a site on a tile that has already been checked and paid for. No owner = public building.
   /// </summary>
@@ -44,9 +48,12 @@ public class ConstructionSite : Building
     if (IsFinished)
       return;
 
+    int stage = Stage;
     Progress = Mathf.Min(Progress + amount, 1f);
     if (Progress >= 1f)
       CompleteConstruction();
+    else if (Stage != stage)
+      UpdateLook();
   }
 
   private void CompleteConstruction()

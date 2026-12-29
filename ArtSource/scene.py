@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 import ground as G, finish as F
 from functools import lru_cache
 RAW = os.environ.get('ART_RAW', '/tmp/art/r')
-BELOW = {'tree': 26, 'bush': 18, 'house': 44, 'windmill': 44, 'villager': 12, 'block_house': 44, 'block_granary': 60, 'block_barracks': 60, 'block_hall': 80}
+BELOW = {'tree': 26, 'bush': 18, 'house': 44, 'hall': 90, 'windmill': 44, 'villager': 12, 'block_house': 44, 'block_granary': 60, 'block_barracks': 60, 'block_hall': 80}
 @lru_cache(None)
 def spr(n, style='pixel'):
     im = F.pixel(f'{RAW}/{n}.png') if style == 'pixel' else F.smooth(f'{RAW}/{n}.png')

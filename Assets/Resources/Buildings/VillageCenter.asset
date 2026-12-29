@@ -12,13 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3b7d19da5161194bb4ca394db90ea08, type: 3}
   m_Name: VillageCenter
   m_EditorClassIdentifier: Assembly-CSharp::BuildingData
-  buildingName: Village centre
+  buildingName: City hall
   prefab: {fileID: 1983750221782362177, guid: b4482a5c62065124a9fd9efb57f8dce1, type: 3}
   constructionSitePrefab: {fileID: 0}
+  look:
+    plain: {fileID: 21300000, guid: e95a9bd48adeb04398b715ee2ec254dd, type: 3}
+    snowy: {fileID: 21300000, guid: c687fe80a080482e4822e13e5dd2e63f, type: 3}
+  siteLooks: []
   constructionCost: []
   HousingCapacity: 0
   WorkDays: 1.5
-  Size: 3
-  BlocksWay: 0
+  Size: 4
+  BlocksWay: 1
   ClearsLand: 1
   FoodStorage: 0

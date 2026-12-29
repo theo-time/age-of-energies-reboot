@@ -101,32 +101,75 @@ def timber_wall(p, q, z0, z1, posts, wood, braces=True):
     if braces:
         beam(at(posts[0], z0 + .02), at(posts[1], z1 - .02), w * .8, wood)
 
-def house(season='summer', seed=5):
-    """2x2 tiles. Door on the front-left face; the front-left row of tiles keeps a doorstep, which is the entrance tile."""
+def window(face, at, c, z, s, wood, dark, bars=(-1, 0, 1)):
+    """face 'x': on a front-left wall at x = at, 'y': on a front-right wall at y = at. c: centre along the wall, s: half its side."""
+    p = (lambda d, u, h: (at - d, u, h)) if face == 'x' else (lambda d, u, h: (u, at - d, h))
+    if face == 'x': box(at - .03, c - s, z - s, at + .01, c + s, z + s, dark)
+    else: box(c - s, at - .03, z - s, c + s, at + .01, z + s, dark)
+    for k in (-1, 1): beam(p(.035, c - s, z + k * s), p(.035, c + s, z + k * s), .04, wood)
+    for k in bars: beam(p(.035, c + k * s, z - s), p(.035, c + k * s, z + s), .04, wood)
+
+def common():
+    """Materials shared by the buildings."""
+    return dict(plaster=mat('plaster', ('#c9b58c', '#e6d6b0', '#f3e8cb'), 4, snow=False), wood=mat('wood', ('#3d2817', '#5c3d22', '#7a5533'), 9, (1, 1, .4), snow_min=.6),
+                stone=mat('stone', ('#6d6a66', '#918d86', '#b3aea4'), 9), dark=mat('dark', ('#1c1310', '#241914', '#2c1f18'), 3, snow=False),
+                door=mat('door', ('#5a3418', '#7d4b22', '#94602f'), 14, (1, 6, 1), snow=False), log=mat('log', ('#5d4127', '#8a6440', '#c99f68'), 5),
+                raw=mat('raw', ('#8a6440', '#b98a55', '#dcb27a'), 9, (1, 1, .4), snow_min=.6), earth=mat('earth', ('#6b4a30', '#85603f', '#9c7450'), 7, snow_min=.3))
+
+def logs(x, y, m, n=4, rows=3, length=.18, r=.062):
+    for k in range(rows):
+        for c in range(n - k): cyl((x + c * 2.1 * r + k * r, y, r + k * 1.75 * r), (x + c * 2.1 * r + k * r, y + length, r + k * 1.75 * r), r, r, m, 8)
+
+def plot(x0, y0, x1, y1, c, rng):
+    """A building site: bare earth, stakes with a rope, stones and wood."""
+    box(x0 - .1, y0 - .1, 0, x1 + .1, y1 + .1, .03, c['earth'])
+    for x, y in ((x0 - .1, y0 - .1), (x1 + .1, y0 - .1), (x1 + .1, y1 + .1), (x0 - .1, y1 + .1)): cyl((x, y, 0), (x, y, .26), .03, .022, c['raw'], 6)
+
+def house(season='summer', seed=5, stage=None):
+    """2x2 tiles, entrance at the front corner. stage: 0 foundations, 1 frame, 2 walls and rafters, None finished."""
     rng = random.Random(seed); SNOW['on'] = season == 'winter'
-    plaster = mat('plaster', ('#c9b58c', '#e6d6b0', '#f3e8cb'), 4, snow=False); wood = mat('wood', ('#3d2817', '#5c3d22', '#7a5533'), 9, (1, 1, .4), snow_min=.6)
-    stone = mat('stone', ('#6d6a66', '#918d86', '#b3aea4'), 9); dark = mat('dark', ('#1c1310', '#241914', '#2c1f18'), 3, snow=False)
-    door = mat('door', ('#5a3418', '#7d4b22', '#94602f'), 14, (1, 6, 1), snow=False)
-    x0, x1, y0, y1 = -.62, .82, -.72, .72; zf, zw = .14, .98; rise = .92
+    c = common(); plaster, wood, stone, dark, door = c['plaster'], c['wood'], c['stone'], c['dark'], c['door']
+    x0, x1, y0, y1 = -.62, .82, -.72, .72; zf, zw = .14, .98; rise = .92; mid = (x0 + x1) / 2; e = .012; dy = -.4
+    if stage is not None:
+        plot(x0, y0, x1, y1, c, rng); logs(-.02, y0 - .3, c['log'], 5, 3, .2)
+        for k in range(9): ball((x0 - .2 + rng.uniform(-.09, .09), .42 + rng.uniform(-.2, .2), .06 + .05 * (k > 5)), .075, stone, 1)
+        wood = c['raw']
+    if stage == 0:                                            # a low ring of stones, open where the door will be
+        for x, y, X, Y in ((x0, y0, x1, y0 + .14), (x0, y1 - .14, x1, y1), (x1 - .14, y0, x1, y1), (x0, dy + .24, x0 + .14, y1), (x0, y0, x0 + .14, dy - .22)):
+            n = max(1, round(max(X - x, Y - y) / .2))
+            for j in range(n):
+                f = lambda a, b, t: a + (b - a) * t; along = X - x > Y - y; h = zf * rng.uniform(.8, 1.35)
+                box(f(x, X, j / n) if along else x, y if along else f(y, Y, j / n), 0, f(x, X, (j + .9) / n) if along else X, Y if along else f(y, Y, (j + .9) / n), h, stone)
+        for j in range(4): beam((.05 + j * .11, -.3, .05), (.12 + j * .11, .45, .05), .06, c['raw'])
+        return
     box(x0 - .05, y0 - .05, 0, x1 + .05, y1 + .05, zf, stone)
-    box(x0, y0, zf, x1, y1, zw, plaster)
-    mid = (x0 + x1) / 2                                      # ridge along y, so the front-right face is a gable
-    mesh('gable', [(x0, y0, zw), (x1, y0, zw), (mid, y0, zw + rise), (x0, y1, zw), (x1, y1, zw), (mid, y1, zw + rise)], [(0, 1, 2), (4, 3, 5)], plaster)
-    e = .012
+    if stage != 1:
+        box(x0, y0, zf, x1, y1, zw, plaster)
+        if stage is None: mesh('gable', [(x0, y0, zw), (x1, y0, zw), (mid, y0, zw + rise), (x0, y1, zw), (x1, y1, zw), (mid, y1, zw + rise)], [(0, 1, 2), (4, 3, 5)], plaster)
     timber_wall((x0 - e, y1), (x0 - e, y0), zf, zw, (0, .3, .62, 1), wood)
     timber_wall((x0, y0 - e), (x1, y0 - e), zf, zw, (0, .34, .68, 1), wood)
-    beam((mid, y0 - e, zw), (mid, y0 - e, zw + rise * .9), .055, wood)
-    beam((x0 + .3, y0 - e, zw + rise * .40), (x1 - .3, y0 - e, zw + rise * .40), .05, wood)
-    # door 0.95 tile high for a 0.88 villager would not fit under the eaves: 0.8, a head bows
-    dy = -.38
-    box(x0 - .035, dy - .17, 0, x0 + .02, dy + .17, .78, door); 
+    if stage == 1:
+        timber_wall((x1, y1), (x1, y0), zf, zw, (0, .5, 1), wood, False); timber_wall((x0, y1), (x1, y1), zf, zw, (0, .5, 1), wood, False)
+        cyl((x0 - .16, .18, 0), (x0 - .02, .18, 1.05), .02, .02, wood, 6); cyl((x0 - .16, .0, 0), (x0 - .02, .0, 1.05), .02, .02, wood, 6)
+        for k in range(6): beam((x0 - .15 + k * .024, -.0, .12 + k * .16), (x0 - .15 + k * .024, .18, .12 + k * .16), .03, wood)
+        return
+    if stage == 2:
+        n = 6
+        for j in range(n + 1):
+            y = y0 + (y1 - y0) * j / n
+            for s in (x0 - .1, x1 + .1): beam((s, y, zw - .1), (mid, y, zw + rise), .05, wood)
+        beam((mid, y0 - .08, zw + rise + .02), (mid, y1 + .08, zw + rise + .02), .06, wood)
+        for t in (.3, .62): [beam((mid + s * (.82 * (1 - t)), y0, zw + rise * t), (mid + s * (.82 * (1 - t)), y1, zw + rise * t), .035, wood) for s in (-1, 1)]
+        box(x0 - .035, dy - .17, zf, x0 + .02, dy + .17, .78, dark)
+    else:
+        beam((mid, y0 - e, zw), (mid, y0 - e, zw + rise * .9), .055, wood)
+        beam((x0 + .3, y0 - e, zw + rise * .40), (x1 - .3, y0 - e, zw + rise * .40), .05, wood)
+        box(x0 - .035, dy - .17, 0, x0 + .02, dy + .17, .78, door)
     for s in (-1, 1): beam((x0 - .03, dy + s * .19, 0), (x0 - .03, dy + s * .19, .82), .06, wood)
     beam((x0 - .03, dy - .22, .81), (x0 - .03, dy + .22, .81), .07, wood)
     box(x0 - .24, dy - .24, 0, x0 - .03, dy + .24, .06, stone)
-    def window(axis, c, z, s=.13):
-        if axis == 'x': box(x0 - .03, c - s, z - s, x0 + .01, c + s, z + s, dark); [beam((x0 - .035, c - s, z + k * s), (x0 - .035, c + s, z + k * s), .04, wood) for k in (-1, 1)]; [beam((x0 - .035, c + k * s, z - s), (x0 - .035, c + k * s, z + s), .04, wood) for k in (-1, 0, 1)]
-        else: box(c - s, y0 - .03, z - s, c + s, y0 + .01, z + s, dark); [beam((c - s, y0 - .035, z + k * s), (c + s, y0 - .035, z + k * s), .04, wood) for k in (-1, 1)]; [beam((c + k * s, y0 - .035, z - s), (c + k * s, y0 - .035, z + s), .04, wood) for k in (-1, 0, 1)]
-    window('x', .3, .62); window('y', mid + .0, .6, .14)
+    window('x', x0, .3, .62, .13, wood, dark); window('y', y0, mid, .6, .14, wood, dark)
+    if stage == 2: return
     thatch_roof(x0, y0, x1, y1, zw, rise, .13, 'y', rng)
     cx, cy = mid + .28, .38                                   # chimney
     for k in range(7):
@@ -134,12 +177,105 @@ def house(season='summer', seed=5):
         for sx in (-1, 1):
             for sy in (-1, 1): box(cx + sx * w / 2 - .07 + rng.uniform(-.01, .01), cy + sy * w / 2 - .07, z, cx + sx * w / 2 + .07, cy + sy * w / 2 + .07 + rng.uniform(-.01, .01), z + .115, stone)
     box(cx - .19, cy - .19, 2.12, cx + .19, cy + .19, 2.19, stone); box(cx - .08, cy - .08, 2.15, cx + .08, cy + .08, 2.2, dark)
-    if season != 'winter':                                    # woodpile and barrel, the lived-in details
-        pass
-    log = mat('log', ('#5d4127', '#8a6440', '#c99f68'), 5)
-    for r_ in range(3):
-        for c_ in range(4 - r_): cyl((.0 + c_ * .13 + r_ * .065, y0 - .24, .065 + r_ * .11), (.0 + c_ * .13 + r_ * .065, y0 - .06, .065 + r_ * .11), .062, .062, log, 8)
+    logs(0, y0 - .24, c['log'])
     cyl((x0 - .17, .5, 0), (x0 - .17, .5, .3), .11, .11, mat('barrel', ('#4a2f18', '#7a5230', '#9a6d42'), 8, (1, 1, .3)), 10)
+
+def shingle_roof(x0, y0, x1, y1, z, rise, m, over=.12, rows=11, rng=random):
+    """Gable roof of flat tiles, ridge along y."""
+    mid = (x0 + x1) / 2; half = (x1 - x0) / 2 + over; low = z - rise * over / ((x1 - x0) / 2); a0, a1 = y0 - over, y1 + over; top = z + rise
+    for side in (-1, 1):
+        for i in range(rows):
+            t0, t1 = i / rows, min(1, (i + 1.25) / rows); n = int((a1 - a0) / .155); shift = .5 * (i % 2)
+            for j in range(-1, n + 1):
+                u0, u1 = (max(a0, min(a1, a0 + (a1 - a0) * (j + shift + k) / n)) for k in (0, .94))
+                if u1 - u0 < .02: continue
+                d = rng.uniform(-.008, .012); w0, w1 = mid + side * half * (1 - t0), mid + side * half * (1 - t1); h0, h1 = low + (top - low) * t0, low + (top - low) * t1
+                mesh('tile', [(w0, u0, h0 + .06 + d), (w0, u1, h0 + .06 + d), (w1, u1, h1 + .025), (w1, u0, h1 + .025), (w0, u0, h0), (w0, u1, h0), (w1, u1, h1 - .03), (w1, u0, h1 - .03)],
+                     [(0, 1, 2, 3), (0, 4, 5, 1), (0, 3, 7, 4), (1, 5, 6, 2), (7, 6, 5, 4)], m).data.validate()
+    n = int((a1 - a0) / .2)
+    for j in range(n): cyl((mid, a0 + (a1 - a0) * j / n, top + .04), (mid, a0 + (a1 - a0) * (j + .93) / n, top + .04), .06, .06, m, 8)
+
+def ashlar(x0, y0, x1, y1, z0, z1, m, rng, course=.17, length=.34):
+    """Block of cut stones, drawn on the two walls that show."""
+    box(x0 + .02, y0 + .02, z0, x1, y1, z1, mat('mortar', ('#5c5955', '#6d6a66', '#6d6a66'), 6, snow=False)); rows = round((z1 - z0) / course); h = (z1 - z0) / rows
+    for r in range(rows):
+        for a, b, f in ((x0, x1, 0), (y0, y1, 1)):
+            u = a - (r % 2) * length / 2
+            while u < b - .01:
+                e = u + length * rng.uniform(.85, 1.15); s, t = max(a, u), min(b, e) - .018; u = e
+                if t - s < .03: continue
+                k = rng.uniform(-.008, .012)
+                if f: box(x0 - k, s, z0 + r * h, x0 + .03, t, z0 + r * h + h - .018, m)
+                else: box(s, y0 - k, z0 + r * h, t, y0 + .03, z0 + r * h + h - .018, m)
+
+def hall(season='summer', seed=9):
+    """City hall, 4x4 tiles. Its belfry stands over the entrance tile's side; the front-left row is a court with the old well."""
+    rng = random.Random(seed); SNOW['on'] = season == 'winter'
+    c = common(); plaster, wood, stone, dark, door = c['plaster'], c['wood'], c['stone'], c['dark'], c['door']
+    cut = mat('cut', ('#8b8579', '#aaa395', '#c4bdab'), 5, snow_min=.55); red = mat('shinglehall', ('#6b2f22', '#8c4433', '#a8563f'), 5, snow_min=.38)
+    gold = mat('gold', ('#c98f24', '#f0b838', '#ffe08a'), 2, snow=False); cloth = mat('banner', ('#22557c', '#2f6f9e', '#5c9ac0'), 3, snow=False)
+    x0, x1, y0, y1 = -.8, 1.72, -1.68, 1.68; z1, z2 = 1.2, 2.15; rise = 1.55; mid = (x0 + x1) / 2; e = .012; o = .1
+    box(x0 - .1, y0 - .1, 0, x1 + .1, y1 + .1, .1, stone); ashlar(x0, y0, x1, y1, .1, z1, cut, rng)
+    box(x0 - o, y0 - o, z1, x1 + o, y1 + o, z2, plaster)      # upper floor, a little wider
+    X0, X1, Y0, Y1 = x0 - o, x1 + o, y0 - o, y1 + o
+    for j in range(11): beam((x0 - o - .05, y0 + (y1 - y0) * j / 10, z1 - .03), (x0 + .1, y0 + (y1 - y0) * j / 10, z1 - .03), .07, wood)
+    for j in range(9): beam((x0 + (x1 - x0) * j / 8, y0 - o - .05, z1 - .03), (x0 + (x1 - x0) * j / 8, y0 + .1, z1 - .03), .07, wood)
+    timber_wall((X0 - e, Y1), (X0 - e, Y0), z1 + .03, z2, (0, .14, .28, .42, .62, .8, 1), wood)
+    timber_wall((X0, Y0 - e), (X1, Y0 - e), z1 + .03, z2, (0, .17, .39, .61, .83, 1), wood)
+    beam((X1 - .02, Y0 - e, z1 + .05), (X0 + (X1 - X0) * .83, Y0 - e, z2 - .02), .044, wood)
+    mesh('gable', [(X0, Y0, z2), (X1, Y0, z2), (mid, Y0, z2 + rise), (X0, Y1, z2), (X1, Y1, z2), (mid, Y1, z2 + rise)], [(0, 1, 2), (4, 3, 5)], plaster)
+    beam((mid, Y0 - e, z2), (mid, Y0 - e, z2 + rise * .95), .06, wood)
+    for t in (.36, .68): beam((mid - (1 - t) * 1.32, Y0 - e, z2 + rise * t), (mid + (1 - t) * 1.32, Y0 - e, z2 + rise * t), .055, wood)
+    for s in (-1, 1): beam((mid + s * .9, Y0 - e, z2 + .02), (mid + s * .45, Y0 - e, z2 + rise * .36), .045, wood)
+    for y in (1.2, .62): window('x', x0, y, .68, .16, wood, dark); window('x', X0, y, 1.7, .17, wood, dark)
+    window('x', X0, -1.32, 1.7, .17, wood, dark); window('x', x0, -1.32, .68, .16, wood, dark)
+    for x in (mid - .8, mid, mid + .8): window('y', y0, x, .68, .16, wood, dark); window('y', Y0, x, 1.7, .17, wood, dark)
+    window('y', Y0, mid + .0, z2 + rise * .2 + .06, .14, wood, dark)
+    shingle_roof(X0, Y0, X1, Y1, z2, rise, red, .13, 12, rng)
+    # belfry: the door below, a clock, open bell floor, spire
+    ty = -.5; q = .5; tx0, tx1 = x0 - .32, x0 - .32 + 2 * q; zt = 3.55
+    ashlar(tx0, ty - q, tx1, ty + q, 0, zt, cut, rng, .19, .36)
+    for z in (1.25, 2.5, zt): box(tx0 - .06, ty - q - .06, z, tx1 + .06, ty + q + .06, z + .08, stone)
+    box(tx0 - .03, ty - .22, 0, tx0 + .02, ty + .22, .92, door); beam((tx0 - .045, ty, 0), (tx0 - .045, ty, .92), .025, dark)
+    for s in (-1, 1): box(tx0 - .07, ty + s * .27 - .06, 0, tx0 + .02, ty + s * .27 + .06, .98, stone)
+    box(tx0 - .08, ty - .34, .94, tx0 + .02, ty + .34, 1.06, stone)
+    for k in range(2): box(tx0 - .2 + k * .1, ty - .4 + k * .06, 0, tx0, ty + .4 - k * .06, .05 + k * .05, stone)
+    for s in (-1, 1):                                         # banners beside the door
+        b = ty + s * .68; beam((x0 - .16, b, 1.13), (x0, b, 1.13), .03, wood); box(x0 - .14, b - .11, .45, x0 - .12, b + .11, 1.12, cloth); box(x0 - .145, b - .04, .72, x0 - .12, b + .04, .86, gold)
+    window('x', tx0, ty, 1.75, .15, wood, dark); window('y', ty - q, (tx0 + tx1) / 2, 1.75, .15, wood, dark)
+    face = mat('clock', ('#e6dcc0', '#f3ecd6', '#fffaf0'), 3, snow=False); cxm = (tx0 + tx1) / 2
+    cyl((tx0 - .05, ty, 3.02), (tx0, ty, 3.02), .33, .33, wood, 20); cyl((tx0 - .07, ty, 3.02), (tx0 - .04, ty, 3.02), .27, .27, face, 20)
+    beam((tx0 - .085, ty, 3.02), (tx0 - .085, ty, 3.22), .04, dark); beam((tx0 - .085, ty, 3.02), (tx0 - .085, ty - .14, 2.96), .04, dark)
+    cyl((cxm, ty - q - .05, 3.02), (cxm, ty - q, 3.02), .33, .33, wood, 20); cyl((cxm, ty - q - .07, 3.02), (cxm, ty - q - .04, 3.02), .27, .27, face, 20)
+    beam((cxm, ty - q - .085, 3.02), (cxm, ty - q - .085, 3.22), .04, dark); beam((cxm, ty - q - .085, 3.02), (cxm + .14, ty - q - .085, 2.96), .04, dark)
+    zb = zt + .08; h = .62
+    for sx in (-1, 1):
+        for sy in (-1, 1): beam((cxm + sx * (q - .07), ty + sy * (q - .07), zb), (cxm + sx * (q - .07), ty + sy * (q - .07), zb + h), .1, wood)
+    for s in (-1, 1): beam((tx0 + .05, ty + s * (q - .07), zb + .2), (tx1 - .05, ty + s * (q - .07), zb + .2), .04, wood); beam((cxm + s * (q - .07), ty - q + .05, zb + .2), (cxm + s * (q - .07), ty + q - .05, zb + .2), .04, wood)
+    cyl((cxm, ty, zb + .22), (cxm, ty, zb + .5), .19, .09, gold, 12); beam((cxm, ty - q, zb + h - .05), (cxm, ty + q, zb + h - .05), .07, wood)
+    for k in range(8):
+        r0 = (q + .16) * (1 - k / 8) ; r1 = (q + .16) * (1 - (k + 1) / 8) + .015; za = zb + h + k * .155
+        v = [(cxm + sx * r, ty + sy * r, z) for r, z in ((r0 + .02, za), (r1, za + .175)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        mesh('spire', v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (3, 2, 1, 0), (4, 5, 6, 7)], red); n = max(1, 8 - k)
+        for j in range(n):                                   # flat tiles on the two sides that show
+            t0, t1 = (-1 + 2 * (j + g) / n for g in (.03, .95)); d = .02 + rng.uniform(0, .012); R0, R1 = r0 + .02, r1 + .01
+            mesh('st', [(cxm - R0 - d, ty + R0 * t0, za), (cxm - R0 - d, ty + R0 * t1, za), (cxm - R1 - .004, ty + R1 * t1, za + .16), (cxm - R1 - .004, ty + R1 * t0, za + .16)], [(0, 3, 2, 1)], red)
+            mesh('st', [(cxm + R0 * t0, ty - R0 - d, za), (cxm + R0 * t1, ty - R0 - d, za), (cxm + R1 * t1, ty - R1 - .004, za + .16), (cxm + R1 * t0, ty - R1 - .004, za + .16)], [(0, 1, 2, 3)], red)
+    zp = zb + h + 1.24; cyl((cxm, ty, zp - .05), (cxm, ty, zp + .5), .022, .016, wood, 6); ball((cxm, ty, zp + .5), .045, gold, 2)
+    for k in range(6): box(cxm - .012, ty - .07 * (k + 1), zp + .2 + .02 * k, cxm + .012, ty - .07 * k, zp + .44 - .012 * k, cloth)
+    # the old well in the court
+    wx, wy = -1.42, 1.1; water = mat('well', ('#1d3f5c', '#2f6f96', '#4a92b8'), 3, snow=False)
+    for j in range(10):
+        a, b = j * math.pi / 5, (j + .9) * math.pi / 5; m1 = [(wx + math.cos(t) * r, wy + math.sin(t) * r, z) for z in (0, .3) for t, r in ((a, .2), (a, .32), (b, .32), (b, .2))]
+        mesh('ring', m1, [(4, 5, 6, 7), (1, 2, 6, 5), (0, 4, 7, 3), (0, 1, 5, 4), (2, 3, 7, 6)], stone)
+    cyl((wx, wy, 0), (wx, wy, .2), .21, .21, water, 12)
+    for s in (-1, 1): beam((wx, wy + s * .28, .2), (wx, wy + s * .28, .82), .05, wood)
+    for s in (-1, 1): mesh('wr', [(wx, wy - .42, 1.02), (wx, wy + .42, 1.02), (wx + s * .34, wy + .42, .78), (wx + s * .34, wy - .42, .78)], [(0, 1, 2, 3), (3, 2, 1, 0)], red)
+    # planters and a bench, so that the court is lived in
+    green = mat('hedge', ('#2a5a35', '#3f7d3f', '#6ba74e'), 7, snow_min=.42); red2 = mat('flower', ('#c4163a', '#e83350', '#ff7a80'), 1, snow=False)
+    for y in (-1.5, .22):
+        box(x0 - .34, y - .13, 0, x0 - .12, y + .13, .14, wood); ball((x0 - .23, y, .2), (.13, .15, .1), green, 2, rough=.3)
+        for _ in range(5): ball((x0 - .28 + rng.uniform(-.06, .06), y + rng.uniform(-.1, .1), .28), .028, red2, 1)
 
 def windmill(angle=0, season='summer', seed=2):
     """2x2 tiles. angle: turn of the sails, in degrees."""
