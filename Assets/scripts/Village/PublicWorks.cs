@@ -41,9 +41,8 @@ public class PublicWorks
     if (!placement.IsValid)
       return placement;
 
-    foreach (Tile covered in GridEnvironment.Instance.GetFootprint(tile, data.FootprintRadius))
-      covered.Cover(data.ClearsLand);
-    Building center = UnityEngine.Object.Instantiate(data.prefab, tile.transform.position, UnityEngine.Quaternion.identity, tile.transform).GetComponent<Building>();
+    GridEnvironment.Instance.TakeLand(tile, data);
+    Building center = Building.Create<Building>(data.prefab, tile, data);
     center.Initialize(tile, data);
     tile.SetBuilding(center);
     Center = center;

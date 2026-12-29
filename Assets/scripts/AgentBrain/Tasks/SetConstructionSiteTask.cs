@@ -15,7 +15,7 @@ public class SetConstructionSiteTask : Task
 
   protected override void Perform()
   {
-    if (!BuildingPlacementService.IsBuildableTile(agent.targetHomeTile))
+    if (!BuildingPlacementService.Validate(agent.targetHomeTile, buildingData).IsValid)
       agent.ChooseHomePosition();
 
     if (!SetConstructionSiteAction.Execute(agent, agent.targetHomeTile, buildingData))

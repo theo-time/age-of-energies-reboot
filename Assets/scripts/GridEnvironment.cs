@@ -31,6 +31,9 @@ public class GridEnvironment : MonoBehaviour
   /// <summary>What the land holds, summed up by place. Tiles keep it up to date.</summary>
   public LandMap Land { get; private set; }
 
+  /// <summary>Where villagers can walk.</summary>
+  public WalkMap Ways { get; private set; }
+
   void Awake()
   {
     // Singleton setup
@@ -60,6 +63,7 @@ public class GridEnvironment : MonoBehaviour
   public void GenerateEnvironment(int x, int y)
   {
     tileMap = new Tile[x, y];
+    Ways = new WalkMap(x, y);
     Land = new LandMap(x, y, config.knowledge.placeSize, config.knowledge.GetMinimumAmounts());
 
     for (int i = x - 1; i >= 0; i--)
@@ -88,8 +92,8 @@ public class GridEnvironment : MonoBehaviour
   }
 
   /// <summary>
-  /// Lays desert, rock and water where nothing grows, one tile away from trees and bushes. Looks only, so it must not
-  /// change the random numbers of the simulation: a seed gives the same game whatever the ground looks like.
+  /// Lays desert, rock and water where nothing grows, one tile away from trees and bushes. Desert and rock are looks only,
+  /// villagers walk around water. It must not change the random numbers of the simulation: a seed gives the same game whatever the ground looks like.
   /// </summary>
   private void PaintGround()
   {
@@ -112,7 +116,11 @@ public class GridEnvironment : MonoBehaviour
       .Take(tileCount);
 
     foreach (Tile tile in patches)
+    {
       tile.SetBareGround(ground);
+      if (ground == GroundType.Water)
+        Ways.Block(tile.GridPosition);
+    }
   }
 
   /// <summary>
@@ -182,12 +190,13 @@ public class GridEnvironment : MonoBehaviour
     return GetTileAtGridPos(gridPos);
   }
 
-  /// <summary>The tile at a position, or the closest one on the map if it is outside.</summary>
-  public Tile GetClosestTile(Vector2 gridPos)
+  /// <summary>The tile at a position, or the closest one where villagers can walk.</summary>
+  public Tile GetClosestFreeTile(Vector2 gridPos)
   {
     int x = Mathf.Clamp(Mathf.FloorToInt(gridPos.x + 0.5f), 0, tileMap.GetLength(0) - 1);
     int y = Mathf.Clamp(Mathf.FloorToInt(gridPos.y + 0.5f), 0, tileMap.GetLength(1) - 1);
-    return tileMap[x, y];
+    Vector2Int free = Ways.GetClosestFree(new Vector2Int(x, y));
+    return tileMap[free.x, free.y];
   }
 
   /// <summary>The tiles of one place of the LandMap.</summary>
@@ -253,13 +262,32 @@ public class GridEnvironment : MonoBehaviour
   }
 
   /// <summary>
-  /// The tile and those around it: the land a building or a brush covers. Shorter at the edge of the map.
+  /// The tile and those around it, such as what a brush covers. Shorter at the edge of the map.
   /// </summary>
   public List<Tile> GetFootprint(Tile centerTile, int radius)
   {
     List<Tile> footprint = GetNeighboringTiles(centerTile, radius);
     footprint.Add(centerTile);
     return footprint;
+  }
+
+  /// <summary>The tiles a building stands on. They are all on the map once the place has been validated.</summary>
+  public List<Tile> GetLand(Tile entrance, BuildingData data)
+  {
+    return new Footprint(entrance.GridPosition, data.Size).Tiles.Select(position => tileMap[position.x, position.y]).ToList();
+  }
+
+  /// <summary>Gives a building its land, and keeps the way to its entrance free.</summary>
+  public void TakeLand(Tile entrance, BuildingData data)
+  {
+    foreach (Tile tile in GetLand(entrance, data))
+    {
+      tile.Cover(entrance, data.ClearsLand);
+      if (data.BlocksWay && tile != entrance)
+        Ways.Block(tile.GridPosition);
+    }
+    Vector2Int doorstep = new Footprint(entrance.GridPosition, data.Size).Doorstep;
+    tileMap[doorstep.x, doorstep.y].KeepAsDoorstep();
   }
 
   /// <summary>
@@ -372,8 +400,8 @@ public class GridEnvironment : MonoBehaviour
     return null; // No tile found satisfying condition
   }
 
-  // Find buildable tiles for home in a radius around the agents
-  public Tile GetAvailableTileForHome(Agent agent)
+  // Find the entrance of a home that could be built around the agent
+  public Tile GetAvailableTileForHome(Agent agent, BuildingData house)
   {
     if (agent?.currentTile == null) return null;
 
@@ -381,7 +409,7 @@ public class GridEnvironment : MonoBehaviour
     int maxRadius = Mathf.Max(tileMap.GetLength(0), tileMap.GetLength(1));
     for (int radius = 5; ; radius *= 2)
     {
-      Tile tile = FindClosestTile(agent.currentTile, Mathf.Min(radius, maxRadius), candidate => BuildingPlacementService.IsBuildableTile(candidate) && agent.MayUseTile(candidate));
+      Tile tile = FindClosestTile(agent.currentTile, Mathf.Min(radius, maxRadius), candidate => HomeSiteChooser.CanSettle(agent, candidate, house));
       if (tile != null || radius >= maxRadius)
         return tile;
     }

@@ -3,6 +3,7 @@ using UnityEngine;
 
 public abstract class Building : MonoBehaviour
 {
+  /// <summary>Its entrance: where villagers go to enter it or work on it. The rest of its land is in Footprint.</summary>
   public Tile Tile { get; private set; }
   public int HousingCapacity { get; protected set; } = 0;
   public ResourceContainer ConstructionMaterials { get; protected set; }
@@ -23,6 +24,14 @@ public abstract class Building : MonoBehaviour
 
   private int remainingHousingCapacity;
   public int RemainingHousingCapacity => remainingHousingCapacity;
+
+  /// <summary>Puts the picture of a building or of its site on the map, in the middle of its land.</summary>
+  public static T Create<T>(GameObject prefab, Tile entrance, BuildingData data) where T : Building
+  {
+    Vector2 center = IsometricUtils.GridToIso(new Footprint(entrance.GridPosition, data.Size).Center);
+    var position = new Vector3(center.x, center.y, entrance.transform.position.z);
+    return Instantiate(prefab, position, Quaternion.identity, entrance.transform).GetComponent<T>();
+  }
 
   public virtual void Initialize(Tile tile)
   {

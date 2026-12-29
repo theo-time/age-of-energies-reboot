@@ -386,10 +386,10 @@ public class GameConfig : ScriptableObject
   {
     [Min(1)]
     [Tooltip("Villagers look for a home site up to this many tiles from the village centre")]
-    public int radius = 12;
+    public int radius = 16;
 
     [Range(0, 8)]
-    [Tooltip("Built tiles around a house that bother nobody")]
+    [Tooltip("Buildings touching a house that bother nobody")]
     public int comfortableNeighbours = 2;
 
     [Min(0f)]

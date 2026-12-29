@@ -173,13 +173,4 @@ public class AgentBrain
     return null;
   }
 
-  /// <summary>The villager was about to walk out of the map.</summary>
-  public void OnHitBoundary()
-  {
-    if ((object)agent.targetTile != null)
-      agent.moveTowardsTile(agent.targetTile);
-    else
-      agent.stopMoving();
-  }
-
 }

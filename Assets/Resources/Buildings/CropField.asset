@@ -20,6 +20,7 @@ MonoBehaviour:
     amount: 300
   HousingCapacity: 0
   WorkDays: 1.5
-  FootprintRadius: 1
+  Size: 3
+  BlocksWay: 0
   ClearsLand: 1
   FoodStorage: 0

@@ -73,7 +73,8 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 - A `Tile` has no sprites of its own: it tells `MapView` what it looks like. `FlatLayer` groups 16x16 tiles in one mesh; `StandingLayer` groups trees, and bushes in a second one, by row (same x + y, so same depth), so that villagers still pass in front and behind. Never add a `SpriteRenderer` per tile: with 80x80 tiles that cost 22 ms per frame zoomed out, against 2.5 ms now. Buildings and villagers are few and keep their own `SpriteRenderer`.
 - All sprites of a layer must be in `Assets/Sprites/MainAtlas.spriteatlasv2` (no rotation, no compression). Ground is a `GroundType` per tile (looks only): `MapView` picks one of 4 pictures, then each type spreads over the edge of those before it in the enum with a picture chosen by `GroundMap` and `GroundEdges`. `MapView` redraws for at most 2 ms per frame; the rest waits. Redraw both with `ArtSource/ground.py`. What stands on it (trees, bushes) has its pivot where it touches the ground.
 - Unity's tilemaps were tried: about 5 ms at every zoom, because what is off screen is drawn too.
-- Movement is a straight line to the target. There is no pathfinding and there are no obstacles.
+- Villagers go straight to their target if nothing is in the way, else `WalkMap` (A* on the tiles) finds the turns. `Walk` follows them and searches again when something is built. Buildings with `BlocksWay` block all their tiles but the entrance, and water blocks too. Whoever stands on a blocked tile can walk out of it; without any way they go straight through, so nobody gets stuck.
+- A building stands on a square of `BuildingData.Size` tiles (`Footprint`): squares only, because one sorting order per picture is only right for squares. `building.Tile` is its entrance, in the middle of the side of low x (front left on screen): villagers enter, build and live there. The tile in front (`Tile.IsDoorstep`) stays free. The object itself is in the middle of the square.
 - For searches use `GridEnvironment.FindClosestTile(center, radius, predicate)`. It skips the center tile. `GetTileAtGridPos*` throws when out of bounds.
 - Script order: `GridEnvironment` -100, `NaturalResourceManager` -50, `TimeManager` 0, `Population` and `StatisticsManager` 100. Managers are singletons via `Instance`.
 
@@ -84,7 +85,7 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 - `GatherAction` is the only way to take resources from the land: it pays the tax into `CommonStore`. A full store leaves the rest to the villager.
 - The common store is the ruler's. Villagers only take from it what the `DistributionRule` of the resource allows (Nobody by default, Needy, Everyone): `EatAction.EatFromStore` and `HeatingSystem` check it. `Gifts` gives a share to everybody and raises loyalty, once per 5 days and resource.
 - The village centre (`PublicWorks.Center`) is placed once through `PlaceBuilding`, free and at once. `SovereignPanel` pauses the game at the start until it is placed. `HomeSiteChooser` scores home sites around it; without a centre, villagers settle near where they stand.
-- `PublicWorks` holds the open sites and the `Workplace`s. Building effects come from `BuildingData` (`FoodStorage`, `FootprintRadius`, `ClearsLand`) or from a `Workplace` subclass.
+- `PublicWorks` holds the open sites and the `Workplace`s. Building effects come from `BuildingData` (`FoodStorage`, `Size`, `BlocksWay`, `ClearsLand`) or from a `Workplace` subclass.
 - `Loyalty` moves once a day. Below 40 a villager ignores closed land and pays no tax; below 20 they walk off the map (counted as a departure, not a death). `agent.MayUseTile` and `GatherAction` are the two places that check it.
 - Whatever tells the story of the village listens to `Population.Born`, `Died`, `Departed`, `PublicWorks.Finished` and the calendar events, as `VillageLog` does.
 - To add a curve: add a `VillageMetric`, record it in `VillageHistory`, then list it in `VillagePanel.CreatePages`.
@@ -126,7 +127,7 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 
 First guesses, to be tuned by playing.
 
-- Map 80×80, 20 starting villagers in tiles 35 to 45. 1,600 tiles with wood (50) and 1,000 with berries (100), on the densest noise. 350 desert and 250 rock tiles where nothing grows, looks only and drawn without changing the random numbers of the simulation. Water exists but stays at 0 until villagers can walk around it.
+- Map 80×80, 20 starting villagers in tiles 35 to 45. 1,600 tiles with wood (50) and 1,000 with berries (100), on the densest noise. 350 desert and 250 rock tiles where nothing grows, looks only and drawn without changing the random numbers of the simulation. Water exists, villagers walk around it, but it stays at 0 for now.
 - 360 food a year (18 a day), one meal a day. Awake 16 hours, asleep 8 (12 without a home). Death at hunger 100 (5.6 days), warmth 0, or 55 years.
 - In a waking day: walk 64 tiles, pick 500 berries, or chop 250 wood. Any building takes one villager 1.5 waking days.
 - Reproduction: one agent, 0.22 children a year while no meal is late (`Agent.IsFertile`). No parents, cost, age limit or population cap.

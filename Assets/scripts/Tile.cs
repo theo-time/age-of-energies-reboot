@@ -139,6 +139,8 @@ public class Tile : MonoBehaviour
   public void SetBareGround(GroundType ground)
   {
     bareGround = ground;
+    if (ground == GroundType.Water)
+      isConstructible = false;
     UpdateGround();
   }
 
@@ -192,13 +194,18 @@ public class Tile : MonoBehaviour
     UpdatebuildingSortingOrder();
   }
 
-  // Land of a building that is wider than one tile. The building itself is on its center tile.
-  private bool isCovered;
+  /// <summary>The entrance of the building whose land this is, or null. The building itself is on its entrance.</summary>
+  public Tile Entrance { get; private set; }
+
+  /// <summary>Whether this is the way to the entrance of a building: nothing can be built on it.</summary>
+  public bool IsDoorstep { get; private set; }
+
+  public void KeepAsDoorstep() => IsDoorstep = true;
 
   /// <summary>Takes the tile into the land of a building. ClearLand also removes what grows on it, for good.</summary>
-  public void Cover(bool clearLand)
+  public void Cover(Tile entrance, bool clearLand)
   {
-    isCovered = true;
+    Entrance = entrance;
     if (!clearLand)
       return;
 
@@ -210,8 +217,8 @@ public class Tile : MonoBehaviour
     UpdateResourceVisuals();
   }
 
-  /// <summary>Whether something stands here, even if its center is on another tile.</summary>
-  public bool IsOccupied() => isCovered || HasBuilding();
+  /// <summary>Whether this is the land of a building, even if its entrance is on another tile.</summary>
+  public bool IsOccupied() => (object)Entrance != null;
 
   public bool HasBuilding()
   {
@@ -276,7 +283,7 @@ public class Tile : MonoBehaviour
   {
     if (currentBuilding != null)
     {
-      int sortingOrder = IsometricUtils.CalculateSortingOrder(transform.position);
+      int sortingOrder = IsometricUtils.CalculateSortingOrder(currentBuilding.transform.position);
       currentBuilding.SetSortingOrder(sortingOrder + 1);
     }
     else

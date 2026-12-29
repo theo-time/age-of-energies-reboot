@@ -14,9 +14,12 @@ public class BuildingData : ScriptableObject
   [Tooltip("Waking days one villager needs to build it. Several builders share the work.")]
   public float WorkDays = 1.5f;
 
-  [Min(0)]
-  [Tooltip("Tiles taken around the center: 0 = one tile, 1 = 3x3")]
-  public int FootprintRadius;
+  [Min(1)]
+  [Tooltip("Side of the square of tiles it stands on, entrance included. See Footprint.")]
+  public int Size = 1;
+
+  [Tooltip("Villagers walk around it, and only step on its entrance. Off for land such as fields.")]
+  public bool BlocksWay = true;
 
   [Tooltip("Removes trees and bushes from the land when the site opens. They never grow back.")]
   public bool ClearsLand;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 /// <summary>
 /// Places one public building where the player clicks, then goes back to the camera.
@@ -25,7 +26,7 @@ public class PlaceBuildingTool : MapTool
         : $"Click to place the {Building.buildingName.ToLower()}. Right click or Esc to cancel.";
       if (hoveredTile == null)
         return help;
-      BuildingPlacementResult placement = orders.CanPlaceBuilding(Building, hoveredTile);
+      BuildingPlacementResult placement = orders.CanPlaceBuilding(Building, GetEntrance(hoveredTile));
       return placement.IsValid ? help : Explain(placement.FailureReason);
     }
   }
@@ -33,13 +34,24 @@ public class PlaceBuildingTool : MapTool
   public override IEnumerable<Tile> GetPreview(Tile tile)
   {
     hoveredTile = tile;
-    return GridEnvironment.Instance.GetFootprint(tile, Building.FootprintRadius);
+    foreach (Vector2Int position in Footprint.Around(tile.GridPosition, Building.Size).Tiles)
+    {
+      if (GridEnvironment.Instance.TryGetTile(position, out Tile covered))
+        yield return covered;
+    }
   }
 
   public override void Apply(Tile tile)
   {
-    if (orders.PlaceBuilding(Building, tile).IsValid)
+    if (orders.PlaceBuilding(Building, GetEntrance(tile)).IsValid)
       MapToolController.Instance.Select(null);
+  }
+
+  // The mouse holds the middle of the building. Null if its entrance would be out of the map.
+  private Tile GetEntrance(Tile middle)
+  {
+    GridEnvironment.Instance.TryGetTile(Footprint.Around(middle.GridPosition, Building.Size).Entrance, out Tile entrance);
+    return entrance;
   }
 
   private static string Explain(BuildingPlacementFailureReason reason)
@@ -47,6 +59,8 @@ public class PlaceBuildingTool : MapTool
     switch (reason)
     {
       case BuildingPlacementFailureReason.AlreadyOccupied: return "Something is already built here.";
+      case BuildingPlacementFailureReason.BlocksEntrance: return "Leave the way to every entrance free, on the lower left of a building.";
+      case BuildingPlacementFailureReason.MissingTile:
       case BuildingPlacementFailureReason.OutOfMap: return "Too close to the edge of the map.";
       case BuildingPlacementFailureReason.MissingResources: return "Not enough wood in the store.";
       case BuildingPlacementFailureReason.AlreadyFounded: return "Your village already has a centre.";

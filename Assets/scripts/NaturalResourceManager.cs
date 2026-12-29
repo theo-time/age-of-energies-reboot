@@ -236,7 +236,7 @@ public class NaturalResourceManager : MonoBehaviour
 
   private bool isTileSuitableForResource(Tile tile, ResourceType resourceType)
   {
-    if (tile.GetBuilding() != null)
+    if (tile.IsOccupied())
     {
       return false; // No resources on tiles with buildings
     }

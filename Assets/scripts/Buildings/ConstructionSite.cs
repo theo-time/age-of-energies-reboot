@@ -19,13 +19,11 @@ public class ConstructionSite : Building
   /// </summary>
   public static ConstructionSite Create(BuildingData targetData, Tile tile, Agent owner)
   {
-    GameObject siteObject = Instantiate(targetData.constructionSitePrefab, tile.transform.position, Quaternion.identity, tile.transform);
-    ConstructionSite site = siteObject.GetComponent<ConstructionSite>();
+    ConstructionSite site = Create<ConstructionSite>(targetData.constructionSitePrefab, tile, targetData);
     site.TargetData = targetData;
     site.SetOwner(owner);
     tile.SetBuilding(site);
-    foreach (Tile covered in GridEnvironment.Instance.GetFootprint(tile, targetData.FootprintRadius))
-      covered.Cover(targetData.ClearsLand);
+    GridEnvironment.Instance.TakeLand(tile, targetData);
     return site;
   }
 
@@ -57,8 +55,7 @@ public class ConstructionSite : Building
     Agent owner = Owner;
     SetOwner(null);
 
-    GameObject newBuildingGO = Instantiate(TargetData.prefab, Tile.transform.position, Quaternion.identity, Tile.transform);
-    Building newBuilding = newBuildingGO.GetComponent<Building>();
+    Building newBuilding = Create<Building>(TargetData.prefab, Tile, TargetData);
     newBuilding.Initialize(Tile, TargetData);
     Tile.ReplaceBuilding(newBuilding); // Also destroys this site
 

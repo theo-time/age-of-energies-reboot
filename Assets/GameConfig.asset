@@ -82,7 +82,7 @@ MonoBehaviour:
     reserveSearchDays: 0.33
     reserveRetryDays: 2
   settlement:
-    radius: 12
+    radius: 16
     comfortableNeighbours: 2
     crowdingCost: 2
     wildLandCost: 3

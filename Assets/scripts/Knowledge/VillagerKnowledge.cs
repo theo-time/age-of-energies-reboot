@@ -121,7 +121,7 @@ public class VillagerKnowledge
   private void WalkToDestination()
   {
     Vector2 center = land.GetCenter(destination);
-    agent.moveTowardsTile(GridEnvironment.Instance.GetClosestTile(center));
+    agent.moveTowardsTile(GridEnvironment.Instance.GetClosestFreeTile(center));
   }
 
   // The destination may have come in sight, or somebody told that it is empty

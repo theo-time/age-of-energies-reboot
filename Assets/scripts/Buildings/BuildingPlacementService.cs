@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using UnityEngine;
 
 public enum BuildingPlacementFailureReason
 {
@@ -9,7 +9,8 @@ public enum BuildingPlacementFailureReason
   AlreadyOccupied,
   TreeBlocking,
   MissingResources,
-  AlreadyFounded
+  AlreadyFounded,
+  BlocksEntrance
 }
 
 public struct BuildingPlacementResult
@@ -39,38 +40,35 @@ public struct BuildingPlacementResult
 public static class BuildingPlacementService
 {
   // Placement rule set is centralized here so tile choice and placement use identical checks.
-  public static BuildingPlacementResult Validate(Tile tile, BuildingData data, ResourceContainer availableResources = null)
+  public static BuildingPlacementResult Validate(Tile entrance, BuildingData data, ResourceContainer availableResources = null)
   {
-    if (tile == null)
+    if (entrance == null)
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.MissingTile);
 
-    if (!tile.IsConstructible())
-      return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.NotConstructible);
-
-    if (tile.IsOccupied())
-      return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.AlreadyOccupied);
-
-    if (tile.HasTree())
-      return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.TreeBlocking);
-
-    if (data != null && data.FootprintRadius > 0)
+    GridEnvironment grid = GridEnvironment.Instance;
+    var footprint = new Footprint(entrance.GridPosition, data.Size);
+    foreach (Vector2Int position in footprint.Tiles)
     {
-      List<Tile> footprint = GridEnvironment.Instance.GetFootprint(tile, data.FootprintRadius);
-      int side = 2 * data.FootprintRadius + 1;
-      if (footprint.Count < side * side)
+      if (!grid.TryGetTile(position, out Tile tile))
         return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.OutOfMap);
-      if (footprint.Exists(covered => covered.IsOccupied()))
+      if (!tile.IsConstructible())
+        return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.NotConstructible);
+      if (tile.IsOccupied())
         return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.AlreadyOccupied);
+      if (tile.HasTree())
+        return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.TreeBlocking);
+      if (tile.IsDoorstep)
+        return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.BlocksEntrance);
     }
 
-    if (availableResources != null && data != null && !availableResources.HasResources(data.GetCostDictionary()))
+    if (!grid.TryGetTile(footprint.Doorstep, out _))
+      return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.OutOfMap);
+    if (grid.Ways.IsBlocked(footprint.Doorstep))
+      return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.BlocksEntrance);
+
+    if (availableResources != null && !availableResources.HasResources(data.GetCostDictionary()))
       return BuildingPlacementResult.Failure(BuildingPlacementFailureReason.MissingResources);
 
     return BuildingPlacementResult.Success();
-  }
-
-  public static bool IsBuildableTile(Tile tile)
-  {
-    return Validate(tile, null).IsValid;
   }
 }

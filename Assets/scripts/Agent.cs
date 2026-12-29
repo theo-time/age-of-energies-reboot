@@ -79,8 +79,9 @@ public class Agent : MonoBehaviour, IGiftReceiver
 
   public bool IsMoving = false;
 
-  private Vector2 direction = new Vector2(0, 0);
-  public Vector2 Direction => direction;
+  private Walk walk;
+  private Tile walkTarget;
+  private Vector2 shownDirection;
   private Population populationManager;
 
   // Sprite renderer for sorting order
@@ -175,6 +176,8 @@ public class Agent : MonoBehaviour, IGiftReceiver
     // Random offset to distribute brain ticks across simulation ticks
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
 
+    walk = new Walk(gridEnvironmentRef.Ways);
+
     // Initialize grid position from spawn position (convert from isometric to grid space)
     Vector3 spawnPosition = cachedTransform.position;
     gridPosition = IsometricUtils.IsoToGrid(new Vector2(spawnPosition.x, spawnPosition.y));
@@ -211,6 +214,9 @@ public class Agent : MonoBehaviour, IGiftReceiver
       isShownPicking = IsPicking;
       animator.SetBool("isPicking", IsPicking);
     }
+
+    if (IsMoving)
+      ShowDirection(walk.Heading);
 
     // Update rendering once per frame, after all simulation ticks
     UpdateRendering();
@@ -298,19 +304,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
       return;
     }
 
-    gridPosition += direction * rates.WalkPerTick;
-
-    // Clamp grid position to grid bounds
-    // Tiles are at integer positions (0, 1, ..., gridWidth-1) with centered pivots
-    // Each tile "owns" a 1x1 area centered on it: tile N covers (N-0.5) to (N+0.5)
-    // Valid range: -0.4 to (gridWidth-0.6) allows reaching near edges while staying on valid tiles
-    Vector2 clampedGridPosition = gridPosition;
-    clampedGridPosition.x = Mathf.Clamp(gridPosition.x, -0.4f, config.environment.gridWidth - 0.6f);
-    clampedGridPosition.y = Mathf.Clamp(gridPosition.y, -0.4f, config.environment.gridHeight - 0.6f);
-    if (clampedGridPosition.x != gridPosition.x || clampedGridPosition.y != gridPosition.y)
-      brain.OnHitBoundary();
-    gridPosition = clampedGridPosition;
-
+    gridPosition = walk.Advance(gridPosition, rates.WalkPerTick);
     UpdateCurrentTile();
   }
 
@@ -353,10 +347,10 @@ public class Agent : MonoBehaviour, IGiftReceiver
   public void ChooseHomePosition()
   {
     Building center = Village.Works.Center;
-    targetHomeTile = center != null ? HomeSiteChooser.Choose(this, center.Tile, config.settlement) : null;
+    targetHomeTile = center != null ? HomeSiteChooser.Choose(this, center.Tile, config.buildings.house, config.settlement) : null;
     // No centre, or no room left around it: settle close to where they are
     if (targetHomeTile == null)
-      targetHomeTile = GridEnvironment.Instance.GetAvailableTileForHome(this);
+      targetHomeTile = GridEnvironment.Instance.GetAvailableTileForHome(this, config.buildings.house);
 
     // Debug.Log($"<{gameObject.name}>: a choisi la tile {chosenTile.name} comme objectif.");
   }
@@ -379,21 +373,25 @@ public class Agent : MonoBehaviour, IGiftReceiver
       RestAction.StopResting(this);
     }
 
-    // Use grid position for direction calculation, not isometric projected position
-    Vector2 targetGridPosition = targetTile.GridPosition;
-
-    SetMovementDirection(targetGridPosition - gridPosition); // Normalized direction vector
+    // Tasks repeat this on the way
+    if (IsMoving && (object)walkTarget == (object)targetTile)
+      return;
+    walkTarget = targetTile;
+    walk.Start(gridPosition, targetTile.GridPosition);
     SetIsMoving(true);
   }
 
-  public void SetMovementDirection(Vector2 newDirection)
+  private void ShowDirection(Vector2 heading)
   {
-    direction = newDirection.normalized;
+    Vector2 direction = heading.normalized;
+    if (direction == Vector2.zero || direction == shownDirection)
+      return;
+    shownDirection = direction;
     // Convert grid direction to isometric direction for animator (NOT a position conversion!)
-    Vector2 newIsoDirection = IsometricUtils.GridDirToIsoDir(direction);
+    Vector2 isoDirection = IsometricUtils.GridDirToIsoDir(direction);
 
-    animator.SetFloat("MoveX", newIsoDirection.x);
-    animator.SetFloat("MoveY", newIsoDirection.y);
+    animator.SetFloat("MoveX", isoDirection.x);
+    animator.SetFloat("MoveY", isoDirection.y);
   }
 
   private void Collapse()

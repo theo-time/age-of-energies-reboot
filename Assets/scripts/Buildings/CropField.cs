@@ -33,7 +33,7 @@ public class CropField : Workplace
   public override void Initialize(Tile tile, BuildingData buildingData)
   {
     base.Initialize(tile, buildingData);
-    land = GridEnvironment.Instance.GetFootprint(tile, buildingData.FootprintRadius);
+    land = GridEnvironment.Instance.GetLand(tile, buildingData);
     ShowLand(bareSoil);
   }
 
