@@ -130,7 +130,7 @@ public class GameConfig : ScriptableObject
     [Header("Life cycle")]
     [Min(0f)]
     [Tooltip("Children a villager who always eats enough has in a year, on average")]
-    public float childrenPerYear = 0.27f;
+    public float childrenPerYear = 0.22f;
 
     [Min(1f)]
     [Tooltip("Age at which a villager dies of old age")]

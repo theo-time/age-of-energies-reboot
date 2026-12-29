@@ -129,7 +129,7 @@ First guesses, to be tuned by playing.
 - Map 80×80, 20 starting villagers in tiles 35 to 45. 1,600 tiles with wood (50) and 1,000 with berries (100), on the densest noise.
 - 360 food a year (18 a day), one meal a day. Awake 16 hours, asleep 8 (12 without a home). Death at hunger 100 (5.6 days), warmth 0, or 55 years.
 - In a waking day: walk 64 tiles, pick 500 berries, or chop 250 wood. Any building takes one villager 1.5 waking days.
-- Reproduction: one agent, 0.27 children a year while no meal is late (`Agent.IsFertile`). No parents, cost, age limit or population cap.
+- Reproduction: one agent, 0.22 children a year while no meal is late (`Agent.IsFertile`). No parents, cost, age limit or population cap.
 - Regrowth: each tile is checked 3 times a year; it refills to max with a probability that goes from 3% on bare land (`bareLandRegrowthChance`) to 100% with the 3×3 neighbourhood's fill ratio (`Regrowth`), times the season multiplier (0 in winter). Only tiles seeded at world generation regrow, and not under buildings.
 - Winter: a lived-in house burns 150 wood over the season, from its people's inventories, and from the store as the distribution rule allows. 3.7 days without a fire kill.
 - Gifts: 20 food or 25 wood each, +5 loyalty. Homes: within 12 tiles of the centre.

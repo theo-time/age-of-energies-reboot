@@ -21,7 +21,7 @@ MonoBehaviour:
     woodPerWakingDay: 250
     foodPerYear: 360
     daysBetweenMeals: 1
-    childrenPerYear: 0.27
+    childrenPerYear: 0.22
     lifespanYears: 55
     startingHunger: 10
     startingEnergy: 80
