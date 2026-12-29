@@ -19,9 +19,10 @@ public class BalanceWindow : EditorWindow
 
   private int page;
   private string newName = "latest";
-  private int years = 3;
-  private string leftName = "reference", rightName = "latest";
-  private BalanceReport left, right;
+  private int years = 10;
+  private string leftName = "reference-10-years", rightName = "new-values-10-years";
+  // Unity would replace a missing report by an empty one
+  [NonSerialized] private BalanceReport left, right;
   private Vector2 scroll;
 
   [MenuItem("Window/Game Balance")]
@@ -37,7 +38,7 @@ public class BalanceWindow : EditorWindow
 
   void OnGUI()
   {
-    EditorGUIUtility.labelWidth = 340;
+    EditorGUIUtility.labelWidth = 400;
     scroll = EditorGUILayout.BeginScrollView(scroll);
     page = GUILayout.Toolbar(page, pages);
     EditorGUILayout.Space();
@@ -155,22 +156,23 @@ public class BalanceWindow : EditorWindow
   }
 
   private const string SensitivityName = "sensitivity";
-  private BalanceReport sensitivity;
+  [NonSerialized] private BalanceReport sensitivity;
   private static readonly string[] watched =
   {
-    "Villagers at the end", "Births", "Deaths: Starvation", "Deaths: Cold", "Collapses", "Hunger, average",
+    "Villagers at the end", "Villagers at most", "Births", "Deaths: Starvation", "Deaths: Cold", "Collapses", "Hunger, average",
     "Homeless, % of time", "Walking, % of time", "Time: Rest, %", "Forest left, %"
   };
 
   private void DrawSensitivity()
   {
     EditorGUILayout.HelpBox("Each main setting is moved by 20% down, then up, alone. Two settings moved together can do something else.", MessageType.None);
+    years = EditorGUILayout.IntSlider("Years", years, 1, 10);
     DrawPlayButton($"Play {BalancePlan.Sensitivity(SensitivityName, years).RunCount} games of {years} years", () => BalancePlan.Sensitivity(SensitivityName, years));
     sensitivity ??= BalanceRunner.Load(SensitivityName);
     if (sensitivity == null)
       return;
 
-    DrawSensitivityRow("Average of the maps", name => name, EditorStyles.wordWrappedMiniLabel);
+    DrawSensitivityRow("Average of the maps", name => name, new GUIStyle(EditorStyles.wordWrappedMiniLabel) { margin = EditorStyles.label.margin, padding = EditorStyles.label.padding });
     DrawSensitivityRow("No change", name => GetAverage(name, "").ToString("0.#"), EditorStyles.boldLabel);
     foreach (string change in sensitivity.results.Select(result => result.change.ToString()).Distinct().Where(change => change != ""))
       DrawSensitivityRow(change, name => (GetAverage(name, change) - GetAverage(name, "")).ToString("+0.#;-0.#;0"), EditorStyles.label);

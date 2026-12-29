@@ -78,11 +78,11 @@ public class BalanceSheet
     Add("Without a fire until death", $"{config.cold.daysToFreeze:0.#} days");
     Add("Walking", $"{agent.tilesPerWakingDay:0.#} tiles in a waking day");
     Add("Crossing the map", $"{Walk(config.environment.gridWidth):0.#} waking days");
-    Add("Picking 50 berries", Share(50f / agent.GetGatheringPerWakingDay(ResourceType.Berries)));
-    Add("Chopping 50 wood", Share(50f / agent.GetGatheringPerWakingDay(ResourceType.Wood)));
-    Add("Wood for a house, trips included", Share(WoodWork(house.GetCost(ResourceType.Wood))));
-    Add("Building a house", Share(house.WorkDays));
-    Add("Heating wood for a winter", Share(HeatingWork));
+    Add("Picking 50 berries", $"{Share(50f / agent.GetGatheringPerWakingDay(ResourceType.Berries))} of a waking day");
+    Add("Chopping 50 wood", $"{Share(50f / agent.GetGatheringPerWakingDay(ResourceType.Wood))} of a waking day");
+    Add("Wood for a house, trips included", $"{Share(WoodWork(house.GetCost(ResourceType.Wood)))} of a waking day");
+    Add("Building a house", $"{Share(house.WorkDays)} of a waking day");
+    Add("Heating wood for a winter", $"{Share(HeatingWork)} of a waking day");
     Add("Work on a farm, each year", $"{config.farm.workDaysPerWorker:0.#} waking days per worker");
     Add("Chance to grow back", $"every {DaysPerYear / config.environment.regrowthChecksPerYear:0.#} days");
   }

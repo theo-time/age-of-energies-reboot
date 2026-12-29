@@ -155,7 +155,7 @@ First guesses, to be tuned by playing.
 
 ## Known issues (2026-12-29)
 
-1. With scarce resources, most deaths are starvation of housed villagers: homes stay where they are when the land around is picked bare. Without a ruler, ordinary maps grow to 85 to 100 villagers in 8 to 9 years, pick the berries bare and lose more than half of them (`BalanceReports/new-values-10-years.json`). Starving villagers look for food before resting, so they collapse often.
+1. With scarce resources, most deaths are starvation of housed villagers: homes stay where they are when the land around is picked bare. Without a ruler, ordinary maps grow to 85 to 100 villagers in 8 to 9 years, pick the berries bare and lose more than half of them (`BalanceReports/new-values-10-years.json`). The sensitivity table (`BalanceReports/sensitivity.json`, 3 ordinary maps, so small differences are noise) points to food against births: 20% less food eaten, fewer children, slower walking, faster regrowth or more berry tiles soften the crash. Starving villagers look for food before resting, so they collapse often.
 2. `AgentBrain.currentNeed` is never set, so state logs always show `Need=none`.
 3. `TimeManager` backlog fields (`tickAccumulator`, `droppedTicks`) are never updated.
 4. Harmless warning now and then: "already inside a building".
