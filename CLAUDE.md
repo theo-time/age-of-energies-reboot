@@ -33,6 +33,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 | Buildings | `Buildings/`, `HeatingSystem.cs` | `Building` base, sites, `FarmHouse` (home), `PublicBuilding` (granary), `Workplace` and `CropField` (farm), `VillageCenter`, `HomeSiteChooser`, `Hearth`, placement rules |
 | Interface | `UI/` | `SovereignPanel` (left and top), `VillagePanel` (bars and charts, right), `VillageLog` (bottom right), `EndScreen`, `LineChart`, map tools, closed land overlay |
 | Stats | `StatisticsManager.cs`, `VillageHistory.cs` | Snapshots every 60 ticks, one record per day for the charts, right debug panel, CSV export (`SaveCSV` has no caller) |
+| Paths | `FootPaths.cs`, `Map/GroundWear.cs` | Grass becomes a path where villagers often walk, and grows back, rendering only |
 | Season look | `SnowCover.cs` | Autumn leaves, snow on ground and plants in winter, rendering only |
 | Input | `CameraController.cs`, `DragGesture.cs`, `TileSelectionManager.cs` | Pan and zoom; tile hover (its `Update` is commented out) |
 | Balance tools | `Assets/Editor/Balance/` | Coherence sheet, comparison runs, sensitivity table (Window > Game Balance) |
@@ -143,6 +144,7 @@ First guesses, to be tuned by playing.
 
 - Ground, trees and bushes: `Sprites/Nature`, 64 PPU, made with `ArtSource/` (see its README): never edit them by hand, export them again. The Pixel Art Tree Pack, `Sprites/Berries`, `Sprites/Seasons` and `ground_paved.png` are no longer used.
 - `house.png` and `constructionSite.png`: 100 PPU, bilinear, so not in the same pixel style.
+- `ChimneySmoke`, on a child of `Farm.prefab`, shows while the `Hearth` of the house is lit. Its place is the top of the chimney in `ArtSource/models.py`: move both together.
 - Villagers: 4 looks, one texture each in `Assets/Sprites/Villagers/`, cut by `VillagerSheet` (8 directions, 21 frames: idle, walk, chop, build, pick). `VillagerView` on the child of `Blob.prefab` plays them; tasks and actions call `agent.ShowWork`. There is no Animator.
 - The LPC male sprites and their animations are no longer used. They need attribution (OGA-BY, CC-BY-SA or GPL, per file) if they come back: keep their `credits/` folder. Check the other packs' terms before release.
 

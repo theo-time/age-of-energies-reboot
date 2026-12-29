@@ -18,6 +18,7 @@ public class Tile : MonoBehaviour
   private int plantVariant;
   private bool isHovered;
   private bool isSnowy;
+  private bool isTrodden;
   private bool hasAutumnLeaves;
   private bool showsTree;
   private BushState shownBush;
@@ -159,7 +160,18 @@ public class Tile : MonoBehaviour
 
   private void UpdateField() => map.SetField(GridPosition, isSnowy ? snowyField : field);
 
-  private void UpdateGround() => map.SetGround(GridPosition, isSnowy && bareGround != GroundType.Water ? GroundType.Snow : bareGround);
+  /// <summary>Shows a path where grass was, or lets the grass grow back. Other grounds do not wear out.</summary>
+  public void SetTrodden(bool trodden)
+  {
+    isTrodden = trodden;
+    UpdateGround();
+  }
+
+  private void UpdateGround()
+  {
+    GroundType ground = isTrodden && bareGround == GroundType.Grass ? GroundType.Path : bareGround;
+    map.SetGround(GridPosition, isSnowy && bareGround != GroundType.Water ? GroundType.Snow : ground);
+  }
 
   private void UpdateTree()
   {

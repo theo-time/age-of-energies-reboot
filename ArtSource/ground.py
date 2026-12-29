@@ -4,15 +4,16 @@ from PIL import Image
 W, H = 64, 32
 def hx(*c): return np.array([[int(h[i:i+2], 16) for i in (0, 2, 4)] for h in c], float)
 TERRAIN = {'water': hx('2f6f96', '3a7ea6', '4a92b8', '7fbcd4'), 'sand': hx('c9a565', 'd6b577', 'dfc288', 'ead3a2'), 'rock': hx('656d72', '757d81', '848c8f', '9aa2a4'),
-           'grass': hx('6f9440', '7ba04a', '86ab52', 'a0c063'), 'paved': hx('94785a', 'b8996f', 'c9ad84', 'dcc49c'), 'snow': hx('d3deea', 'e2eaf3', 'ecf2f8', 'ffffff')}
-ORDER = ['water', 'sand', 'rock', 'paved', 'grass', 'snow']            # the later one spreads over the earlier one
+           'path': hx('8a7049', 'a48a5c', 'b59b6b', 'c8b183'), 'grass': hx('6f9440', '7ba04a', '86ab52', 'a0c063'), 'paved': hx('94785a', 'b8996f', 'c9ad84', 'dcc49c'), 'snow': hx('d3deea', 'e2eaf3', 'ecf2f8', 'ffffff')}
+ORDER = ['water', 'sand', 'rock', 'path', 'paved', 'grass', 'snow']            # the later one spreads over the earlier one
+SEED = {'water': 0, 'sand': 1, 'rock': 2, 'paved': 3, 'grass': 4, 'snow': 5, 'path': 6}   # keeps the pictures the same when a terrain is added
 yy, xx = np.mgrid[0:H, 0:W]; cx, cy = (xx + .5 - W / 2) / (W / 2), (H / 2 - yy - .5) / (H / 2)
 GX, GY = (cx + cy) / 2 + .5, (cy - cx) / 2 + .5              # position inside the tile, 0 to 1, same axes as the game grid
 MASK = np.abs(cx) + np.abs(cy) <= 1.0001
 def put(a, x, y, c):
     if 0 <= x < W and 0 <= y < H and MASK[y, x]: a[y, x] = c
 def tile(t, v):
-    r = np.random.default_rng(v * 97 + ORDER.index(t)); c = TERRAIN[t]; a = np.tile(c[1], (H, W, 1))
+    r = np.random.default_rng(v * 97 + SEED[t]); c = TERRAIN[t]; a = np.tile(c[1], (H, W, 1))
     pts = lambda n: zip(r.integers(4, W - 4, n), r.integers(3, H - 3, n))
     if t == 'grass':
         for x, y in pts(16): put(a, x, y, c[2]); put(a, x + 1, y, c[2])
@@ -26,6 +27,11 @@ def tile(t, v):
         for x, y in pts(7):
             for k in range(r.integers(5, 12)): put(a, x + k, y + int(1.3 * np.sin(k * .55)), c[2]); put(a, x + k, y + 1 + int(1.3 * np.sin(k * .55)), c[0])
         for x, y in pts(4): put(a, x, y, c[3])
+    elif t == 'path':                                        # trodden earth, some grass left
+        for x, y in pts(12): [put(a, x + k, y, c[2]) for k in range(r.integers(2, 5))]
+        for x, y in pts(9): [put(a, x + k, y, c[0]) for k in range(r.integers(1, 4))]
+        for x, y in pts(4): put(a, x, y, c[3]); put(a, x, y + 1, c[0])
+        for x, y in pts(5): [put(a, x + d, y - (d == 0), TERRAIN['grass'][1 - (d == 0)]) for d in (-1, 0, 1)]
     elif t == 'rock':
         s = np.column_stack([r.random(9), r.random(9)]); d = np.hypot(GX[..., None] - s[:, 0], GY[..., None] - s[:, 1]); o = np.sort(d, -1); near = d.argmin(-1)
         a = c[1 + near % 2]; a = np.where((o[..., 1] - o[..., 0] < .035)[..., None], c[0], a)

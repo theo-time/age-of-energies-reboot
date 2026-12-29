@@ -7,6 +7,7 @@ public enum GroundType
   Water,
   Desert,
   Rock,
+  Path,
   Paved,
   Grass,
   Snow

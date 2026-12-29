@@ -50,12 +50,15 @@ def export_ground(root):
         for m in G.MASKS:
             rel = f'Assets/Sprites/Nature/Ground/Edges/{GAME.get(t, t)}_{m:03d}.png'; Image.fromarray(G.edge(t, m), 'RGBA').save(f'{root}/{rel}')
             sprite_meta(root, rel, .5, .5); yield rel
+def export_smoke(root):
+    import smoke as S
+    for i in range(S.FRAMES): rel = f'Assets/Sprites/Buildings/Smoke/smoke_{i + 1:02d}.png'; S.frame(i).save(f'{root}/{rel}'); sprite_meta(root, rel, .5, 0); yield rel
 if __name__ == '__main__':
     root = sys.argv[1]
-    for d in ('Nature', 'Nature/Trees', 'Nature/Bushes', 'Nature/Ground', 'Nature/Ground/Edges', 'Buildings', 'Villagers'):
+    for d in ('Nature', 'Nature/Trees', 'Nature/Bushes', 'Nature/Ground', 'Nature/Ground/Edges', 'Buildings', 'Buildings/Smoke', 'Villagers'):
         os.makedirs(f'{root}/Assets/Sprites/{d}', exist_ok=True); folder_meta(root, 'Assets/Sprites/' + d)
     names = [n for n in J if n.startswith(('tree_', 'bush_')) and not (n.startswith('tree_pine') and n.endswith('autumn'))]   # pines stay green
     for n in names: print(guid(export(root, n, 'Nature/Trees' if n[0] == 't' else 'Nature/Bushes')), n)
     for n in J:
         if n.startswith(BUILDINGS) and os.path.exists(f'{OUT}/{n}.png'): print(guid(export(root, n, 'Buildings')), n)
-    for rel in (*export_ground(root), *export_villagers(root)): print(guid(rel), rel.split('Sprites/')[1][:-4])
+    for rel in (*export_ground(root), *export_villagers(root), *export_smoke(root)): print(guid(rel), rel.split('Sprites/')[1][:-4])
