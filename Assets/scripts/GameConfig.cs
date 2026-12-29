@@ -132,9 +132,6 @@ public class GameConfig : ScriptableObject
     [Tooltip("Children a villager who always eats enough has in a year, on average")]
     public float childrenPerYear = 0.27f;
 
-    [Tooltip("Hunger level above which reproduction is suppressed")]
-    public float reproductionHungerThreshold = 30f;
-
     [Min(1f)]
     [Tooltip("Age at which a villager dies of old age")]
     public float lifespanYears = 55f;

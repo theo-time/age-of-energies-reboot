@@ -37,6 +37,7 @@ public class VillageLog : MonoBehaviour
   private Population population;
   private PublicWorks works;
   private Gifts gifts;
+  private int lastCollapseDay = -1;
   private GameCalendar calendar;
 
   void Start()
@@ -72,7 +73,17 @@ public class VillageLog : MonoBehaviour
   private void OnBorn(Agent agent) => Add("A new villager was born", GoodClass);
   private void OnDied(Agent agent, string cause) => Add($"A villager died of {cause.ToLower()}", BadClass);
   private void OnDeparted(Agent agent) => Add("A villager left, tired of your rule", BadClass);
-  private void OnCollapsed(Agent agent) => Add("A villager collapsed, exhausted", BadClass);
+
+  // Once a day at most: in a famine many villagers collapse, some of them several times
+  private void OnCollapsed(Agent agent)
+  {
+    int today = TimeManager.Instance.Calendar.Day;
+    if (today == lastCollapseDay)
+      return;
+    lastCollapseDay = today;
+    Add("Villagers collapse, exhausted", BadClass);
+  }
+
   private void OnFinished(BuildingData building) => Add($"The {building.buildingName.ToLower()} is finished", GoodClass);
 
   private void OnGiven(ResourceType resourceType) =>

@@ -25,7 +25,6 @@ MonoBehaviour:
     lifespanYears: 55
     startingHunger: 10
     startingEnergy: 80
-    reproductionHungerThreshold: 30
     brainTickRate: 5
     maxHunger: 100
     energyThreshold: 30

@@ -136,8 +136,8 @@ public class Agent : MonoBehaviour, IGiftReceiver
   /// <summary>1 = fine, 0 = dead: the worse of hunger and cold. Tiredness is told apart by energy.</summary>
   public float Health01 => Mathf.Clamp01(Mathf.Min(1f - hunger / config.agent.maxHunger, warmth / config.cold.maxWarmth));
 
-  /// <summary>Whether this villager eats enough to have children.</summary>
-  public bool IsFertile => hunger < config.agent.reproductionHungerThreshold;
+  /// <summary>Whether this villager eats enough to have children: not when a meal is late.</summary>
+  public bool IsFertile => hunger < HungerThreshold;
 
   // Public config accessors
   public SimulationRates Rates => rates;
