@@ -215,21 +215,9 @@ public class StatisticsManager : MonoBehaviour
       // Task tracking
       if (agent.Brain != null)
       {
-        // Check if exploring
         if (agent.Knowledge.IsExploring)
-        {
           exploringCount++;
-          taskCounts["Exploration"]++;
-        }
-        else
-        {
-          // Count by task name
-          string taskName = GetCurrentTaskName(agent);
-          if (taskCounts.ContainsKey(taskName))
-            taskCounts[taskName]++;
-          else
-            taskCounts["Other"]++;
-        }
+        taskCounts[GetActivity(agent)]++;
       }
       else
       {
@@ -266,10 +254,13 @@ public class StatisticsManager : MonoBehaviour
     };
   }
 
-  private string GetCurrentTaskName(Agent agent)
+  /// <summary>What a villager is doing, as one of the task categories.</summary>
+  public static string GetActivity(Agent agent)
   {
     if (agent.Brain == null)
       return "Idle";
+    if (agent.Knowledge.IsExploring)
+      return "Exploration";
 
     var currentTask = agent.Brain.CurrentTask;
     if (currentTask == null)
@@ -282,7 +273,7 @@ public class StatisticsManager : MonoBehaviour
   /// <summary>
   /// Maps a TaskName to a statistics category for grouping
   /// </summary>
-  private string GetTaskCategory(TaskName taskName)
+  private static string GetTaskCategory(TaskName taskName)
   {
     switch (taskName)
     {
