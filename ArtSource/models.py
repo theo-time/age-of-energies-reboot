@@ -11,17 +11,22 @@ def tree(kind, seed=1, season='summer', height=2.4):
     rng = random.Random(seed); snow = season == 'winter'; SNOW['on'] = snow
     bark = mat('birchbark', ('#6b6a66', '#d9d6cc', '#f1efe8'), 9, (1, 1, 3)) if kind == 'birch' else mat('bark', ('#3b2a1e', '#5d4330', '#7d5d41'), 8, (3, 3, .6))
     if kind == 'pine':
-        m = mat('pine', LEAF['pine']['autumn' if snow else season], 5, snow_min=.80)
+        m = mat('pine', LEAF['pine']['autumn' if snow else season], 5, snow=False); white = mat('snowload', ('#cfdcec', '#e9f0f8', '#ffffff'), 4, snow=False)
         cyl((0, 0, 0), (0, 0, height * .5), .075, .05, bark)
-        v, f = [], []; n = 7
+        v, f = [], []; sv, sf = [], []; n = 7
         for k in range(n):                                   # drooping skirts of needles
             t = k / (n - 1); z = height * (.2 + .68 * t); r = height * (.27 * (1 - t) + .05) * rng.uniform(.92, 1.08)
             for j in range(150 - 14 * k):
                 a = rng.uniform(0, 6.283); rr = r * rng.uniform(.45, 1.05); top = Vector((0, 0, z + height * .13))
-                p = Vector((math.cos(a) * rr, math.sin(a) * rr, z - rr * .28 + rng.uniform(-.03, .03)))
+                p = Vector((math.cos(a) * rr, math.sin(a) * rr, z - rr * .22 + rng.uniform(-.03, .03)))
                 q = top.lerp(p, .35); s = Vector((-math.sin(a), math.cos(a), 0)) * rng.uniform(.035, .06); i = len(v)
                 v += [q - s * .5, p - s, p + s, q + s * .5]; f.append((i, i + 1, i + 2, i + 3))
-        mesh('needles', v, f, m); return
+                if snow and rng.random() < .42:              # snow lies on some boughs, at every height, and leaves their tips green
+                    e = q.lerp(p, rng.uniform(.55, .85)); lift = Vector((p.x, p.y, 0)).normalized() * .012 + Vector((0, 0, .016)); i = len(sv)
+                    sv += [q - s * .55 + lift, e - s * 1.05 + lift, e + s * 1.05 + lift, q + s * .55 + lift]; sf.append((i, i + 1, i + 2, i + 3))
+        mesh('needles', v, f, m)
+        if snow: mesh('snow', sv, sf, white); cyl((0, 0, height * .975), (0, 0, height * 1.02), .045, .008, white, 7)
+        return
     trunk_h = height * (.42 if kind == 'oak' else .5); lean = Vector((rng.uniform(-.1, .1), rng.uniform(-.1, .1), 0))
     top = Vector((0, 0, trunk_h)) + lean; r = .085 if kind == 'oak' else .05
     cyl((0, 0, 0), top, r * 1.25, r * .8, bark)

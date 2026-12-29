@@ -8,7 +8,7 @@ def add(name, fn, w, h, below, **k): J[name] = (fn, w, h, below, k)
 for kind, h, n in (('oak', 2.5, 3), ('birch', 2.5, 2), ('pine', 2.9, 3)):
     for v in range(n):
         for se in ('summer', 'autumn', 'winter'):
-            add(f'tree_{kind}_{v+1}_{se}', lambda kind=kind, v=v, se=se, h=h: M.tree(kind, 11 + v * 7, se, h * (1, .82, 1.1)[v]), 176, 136, 26)
+            add(f'tree_{kind}_{v+1}_{se}', lambda kind=kind, v=v, se=se, h=h: M.tree(kind, 11 + v * 7, se, h * (1, .82, 1.1)[v]), 200, 160, 26)
 for v in range(2):
     for st in ('ripe', 'picked'):
         for se in ('summer', 'winter'): add(f'bush_{st}_{v+1}_{se}', lambda st=st, se=se, v=v: M.bush(st, se, 3 + v * 5), 64, 48, 18)
