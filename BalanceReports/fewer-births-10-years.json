@@ -1,0 +1,838 @@
+{
+    "name": "fewer-births-10-years",
+    "years": 10,
+    "results": [
+        {
+            "map": "Ordinary A",
+            "change": {
+                "path": "",
+                "factor": 1.0
+            },
+            "villagersBySeason": [
+                20,
+                21,
+                23,
+                27,
+                27,
+                29,
+                32,
+                33,
+                33,
+                36,
+                39,
+                40,
+                43,
+                44,
+                45,
+                45,
+                46,
+                48,
+                49,
+                51,
+                51,
+                52,
+                54,
+                55,
+                56,
+                56,
+                58,
+                60,
+                61,
+                63,
+                66,
+                67,
+                69,
+                69,
+                70,
+                74,
+                77,
+                82,
+                82,
+                82,
+                82
+            ],
+            "values": [
+                {
+                    "name": "Villagers at the end",
+                    "value": 82.0
+                },
+                {
+                    "name": "Villagers at most",
+                    "value": 82.0
+                },
+                {
+                    "name": "Births",
+                    "value": 67.0
+                },
+                {
+                    "name": "Departures",
+                    "value": 0.0
+                },
+                {
+                    "name": "Deaths: Cold",
+                    "value": 5.0
+                },
+                {
+                    "name": "Collapses",
+                    "value": 418.0
+                },
+                {
+                    "name": "Hunger, average",
+                    "value": 17.83521842956543
+                },
+                {
+                    "name": "Energy, average",
+                    "value": 56.758056640625
+                },
+                {
+                    "name": "Loyalty, average",
+                    "value": 98.0304183959961
+                },
+                {
+                    "name": "Homeless, % of time",
+                    "value": 1.9945471286773682
+                },
+                {
+                    "name": "Food gathered per villager and year",
+                    "value": 364.802001953125
+                },
+                {
+                    "name": "Wood gathered per villager and year",
+                    "value": 125.99968719482422
+                },
+                {
+                    "name": "Forest left, %",
+                    "value": 66.62750244140625
+                },
+                {
+                    "name": "Walking, % of time",
+                    "value": 33.87056350708008
+                },
+                {
+                    "name": "Time: Rest, %",
+                    "value": 49.42377471923828
+                },
+                {
+                    "name": "Time: Idle, %",
+                    "value": 27.343568801879884
+                },
+                {
+                    "name": "Time: Berries, %",
+                    "value": 19.54810905456543
+                },
+                {
+                    "name": "Time: Heating, %",
+                    "value": 2.552401542663574
+                },
+                {
+                    "name": "Time: BuildHome, %",
+                    "value": 0.9571505784988403
+                },
+                {
+                    "name": "Time: Exploration, %",
+                    "value": 0.17499420046806336
+                },
+                {
+                    "name": "Computing, ms per villager and year",
+                    "value": 41.86417770385742
+                }
+            ]
+        },
+        {
+            "map": "Ordinary B",
+            "change": {
+                "path": "",
+                "factor": 1.0
+            },
+            "villagersBySeason": [
+                20,
+                21,
+                23,
+                24,
+                24,
+                24,
+                25,
+                25,
+                25,
+                25,
+                27,
+                29,
+                30,
+                33,
+                35,
+                40,
+                42,
+                43,
+                45,
+                46,
+                47,
+                51,
+                52,
+                54,
+                57,
+                58,
+                62,
+                62,
+                64,
+                68,
+                72,
+                73,
+                77,
+                80,
+                81,
+                81,
+                82,
+                84,
+                86,
+                85,
+                75
+            ],
+            "values": [
+                {
+                    "name": "Villagers at the end",
+                    "value": 75.0
+                },
+                {
+                    "name": "Villagers at most",
+                    "value": 87.0
+                },
+                {
+                    "name": "Births",
+                    "value": 71.0
+                },
+                {
+                    "name": "Departures",
+                    "value": 0.0
+                },
+                {
+                    "name": "Deaths: Starvation",
+                    "value": 13.0
+                },
+                {
+                    "name": "Deaths: Cold",
+                    "value": 3.0
+                },
+                {
+                    "name": "Collapses",
+                    "value": 640.0
+                },
+                {
+                    "name": "Hunger, average",
+                    "value": 17.501039505004884
+                },
+                {
+                    "name": "Energy, average",
+                    "value": 56.9069938659668
+                },
+                {
+                    "name": "Loyalty, average",
+                    "value": 97.87606048583985
+                },
+                {
+                    "name": "Homeless, % of time",
+                    "value": 1.8705793619155884
+                },
+                {
+                    "name": "Food gathered per villager and year",
+                    "value": 358.9525451660156
+                },
+                {
+                    "name": "Wood gathered per villager and year",
+                    "value": 127.54708862304688
+                },
+                {
+                    "name": "Forest left, %",
+                    "value": 69.21624755859375
+                },
+                {
+                    "name": "Walking, % of time",
+                    "value": 30.221330642700197
+                },
+                {
+                    "name": "Time: Rest, %",
+                    "value": 47.32178497314453
+                },
+                {
+                    "name": "Time: Idle, %",
+                    "value": 30.978303909301759
+                },
+                {
+                    "name": "Time: Berries, %",
+                    "value": 16.85905647277832
+                },
+                {
+                    "name": "Time: Heating, %",
+                    "value": 3.0278947353363039
+                },
+                {
+                    "name": "Time: BuildHome, %",
+                    "value": 0.938766598701477
+                },
+                {
+                    "name": "Time: Exploration, %",
+                    "value": 0.8741953372955322
+                },
+                {
+                    "name": "Computing, ms per villager and year",
+                    "value": 17.297657012939454
+                }
+            ]
+        },
+        {
+            "map": "Ordinary C",
+            "change": {
+                "path": "",
+                "factor": 1.0
+            },
+            "villagersBySeason": [
+                20,
+                21,
+                23,
+                23,
+                24,
+                24,
+                29,
+                33,
+                34,
+                35,
+                38,
+                38,
+                38,
+                38,
+                39,
+                45,
+                45,
+                49,
+                54,
+                56,
+                59,
+                60,
+                62,
+                63,
+                65,
+                66,
+                69,
+                73,
+                74,
+                78,
+                79,
+                80,
+                83,
+                84,
+                84,
+                84,
+                82,
+                80,
+                66,
+                60,
+                53
+            ],
+            "values": [
+                {
+                    "name": "Villagers at the end",
+                    "value": 53.0
+                },
+                {
+                    "name": "Villagers at most",
+                    "value": 84.0
+                },
+                {
+                    "name": "Births",
+                    "value": 74.0
+                },
+                {
+                    "name": "Departures",
+                    "value": 0.0
+                },
+                {
+                    "name": "Deaths: Starvation",
+                    "value": 30.0
+                },
+                {
+                    "name": "Deaths: Cold",
+                    "value": 11.0
+                },
+                {
+                    "name": "Collapses",
+                    "value": 1285.0
+                },
+                {
+                    "name": "Hunger, average",
+                    "value": 20.185562133789064
+                },
+                {
+                    "name": "Energy, average",
+                    "value": 55.16755676269531
+                },
+                {
+                    "name": "Loyalty, average",
+                    "value": 97.3781509399414
+                },
+                {
+                    "name": "Homeless, % of time",
+                    "value": 2.0137059688568117
+                },
+                {
+                    "name": "Food gathered per villager and year",
+                    "value": 356.9112854003906
+                },
+                {
+                    "name": "Wood gathered per villager and year",
+                    "value": 121.27005767822266
+                },
+                {
+                    "name": "Forest left, %",
+                    "value": 71.18499755859375
+                },
+                {
+                    "name": "Walking, % of time",
+                    "value": 34.52106857299805
+                },
+                {
+                    "name": "Time: Rest, %",
+                    "value": 49.01057815551758
+                },
+                {
+                    "name": "Time: Idle, %",
+                    "value": 26.61669921875
+                },
+                {
+                    "name": "Time: Berries, %",
+                    "value": 19.144426345825197
+                },
+                {
+                    "name": "Time: Heating, %",
+                    "value": 2.3669073581695558
+                },
+                {
+                    "name": "Time: Exploration, %",
+                    "value": 1.8999477624893189
+                },
+                {
+                    "name": "Time: BuildHome, %",
+                    "value": 0.9614414572715759
+                },
+                {
+                    "name": "Computing, ms per villager and year",
+                    "value": 17.68543815612793
+                }
+            ]
+        },
+        {
+            "map": "Scarce A",
+            "change": {
+                "path": "",
+                "factor": 1.0
+            },
+            "villagersBySeason": [
+                20,
+                21,
+                23,
+                26,
+                26,
+                27,
+                28,
+                30,
+                31,
+                31,
+                31,
+                34,
+                35,
+                37,
+                37,
+                38,
+                39,
+                39,
+                39,
+                39,
+                38,
+                38,
+                30,
+                28,
+                16,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                7,
+                7,
+                7,
+                7,
+                7
+            ],
+            "values": [
+                {
+                    "name": "Villagers at the end",
+                    "value": 7.0
+                },
+                {
+                    "name": "Villagers at most",
+                    "value": 40.0
+                },
+                {
+                    "name": "Births",
+                    "value": 26.0
+                },
+                {
+                    "name": "Departures",
+                    "value": 0.0
+                },
+                {
+                    "name": "Deaths: Starvation",
+                    "value": 29.0
+                },
+                {
+                    "name": "Deaths: Cold",
+                    "value": 10.0
+                },
+                {
+                    "name": "Collapses",
+                    "value": 704.0
+                },
+                {
+                    "name": "Hunger, average",
+                    "value": 22.728740692138673
+                },
+                {
+                    "name": "Energy, average",
+                    "value": 53.60102462768555
+                },
+                {
+                    "name": "Loyalty, average",
+                    "value": 96.69107818603516
+                },
+                {
+                    "name": "Homeless, % of time",
+                    "value": 3.1597142219543459
+                },
+                {
+                    "name": "Food gathered per villager and year",
+                    "value": 355.584228515625
+                },
+                {
+                    "name": "Wood gathered per villager and year",
+                    "value": 159.13343811035157
+                },
+                {
+                    "name": "Forest left, %",
+                    "value": 90.71111297607422
+                },
+                {
+                    "name": "Walking, % of time",
+                    "value": 38.47660827636719
+                },
+                {
+                    "name": "Time: Rest, %",
+                    "value": 51.136207580566409
+                },
+                {
+                    "name": "Time: Idle, %",
+                    "value": 21.50034523010254
+                },
+                {
+                    "name": "Time: Berries, %",
+                    "value": 18.67020034790039
+                },
+                {
+                    "name": "Time: Exploration, %",
+                    "value": 4.23138952255249
+                },
+                {
+                    "name": "Time: Heating, %",
+                    "value": 2.975339889526367
+                },
+                {
+                    "name": "Time: BuildHome, %",
+                    "value": 1.4865176677703858
+                },
+                {
+                    "name": "Computing, ms per villager and year",
+                    "value": 18.093524932861329
+                }
+            ]
+        },
+        {
+            "map": "Scarce B",
+            "change": {
+                "path": "",
+                "factor": 1.0
+            },
+            "villagersBySeason": [
+                20,
+                21,
+                23,
+                24,
+                24,
+                24,
+                25,
+                25,
+                25,
+                25,
+                27,
+                27,
+                29,
+                29,
+                31,
+                34,
+                39,
+                40,
+                41,
+                41,
+                42,
+                43,
+                43,
+                31,
+                8,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+            ],
+            "values": [
+                {
+                    "name": "Villagers at the end",
+                    "value": 4.0
+                },
+                {
+                    "name": "Villagers at most",
+                    "value": 44.0
+                },
+                {
+                    "name": "Births",
+                    "value": 26.0
+                },
+                {
+                    "name": "Departures",
+                    "value": 0.0
+                },
+                {
+                    "name": "Deaths: Starvation",
+                    "value": 38.0
+                },
+                {
+                    "name": "Deaths: Cold",
+                    "value": 4.0
+                },
+                {
+                    "name": "Collapses",
+                    "value": 418.0
+                },
+                {
+                    "name": "Hunger, average",
+                    "value": 18.716230392456056
+                },
+                {
+                    "name": "Energy, average",
+                    "value": 56.30646514892578
+                },
+                {
+                    "name": "Loyalty, average",
+                    "value": 96.7348861694336
+                },
+                {
+                    "name": "Homeless, % of time",
+                    "value": 3.089139461517334
+                },
+                {
+                    "name": "Food gathered per villager and year",
+                    "value": 352.40777587890627
+                },
+                {
+                    "name": "Wood gathered per villager and year",
+                    "value": 154.88729858398438
+                },
+                {
+                    "name": "Forest left, %",
+                    "value": 91.52666473388672
+                },
+                {
+                    "name": "Walking, % of time",
+                    "value": 29.25204849243164
+                },
+                {
+                    "name": "Time: Rest, %",
+                    "value": 46.247440338134769
+                },
+                {
+                    "name": "Time: Idle, %",
+                    "value": 31.278175354003908
+                },
+                {
+                    "name": "Time: Berries, %",
+                    "value": 13.557888984680176
+                },
+                {
+                    "name": "Time: Heating, %",
+                    "value": 3.7295081615448
+                },
+                {
+                    "name": "Time: Exploration, %",
+                    "value": 3.6526639461517336
+                },
+                {
+                    "name": "Time: BuildHome, %",
+                    "value": 1.534323811531067
+                },
+                {
+                    "name": "Computing, ms per villager and year",
+                    "value": 17.783143997192384
+                }
+            ]
+        },
+        {
+            "map": "Large",
+            "change": {
+                "path": "",
+                "factor": 1.0
+            },
+            "villagersBySeason": [
+                60,
+                67,
+                71,
+                73,
+                80,
+                83,
+                85,
+                88,
+                90,
+                92,
+                95,
+                96,
+                99,
+                101,
+                107,
+                109,
+                111,
+                115,
+                118,
+                126,
+                115,
+                115,
+                115,
+                119,
+                113,
+                118,
+                118,
+                120,
+                101,
+                102,
+                108,
+                111,
+                105,
+                106,
+                107,
+                109,
+                110,
+                111,
+                114,
+                117,
+                110
+            ],
+            "values": [
+                {
+                    "name": "Villagers at the end",
+                    "value": 110.0
+                },
+                {
+                    "name": "Villagers at most",
+                    "value": 126.0
+                },
+                {
+                    "name": "Births",
+                    "value": 112.0
+                },
+                {
+                    "name": "Departures",
+                    "value": 0.0
+                },
+                {
+                    "name": "Deaths: Cold",
+                    "value": 62.0
+                },
+                {
+                    "name": "Collapses",
+                    "value": 4317.0
+                },
+                {
+                    "name": "Hunger, average",
+                    "value": 25.001506805419923
+                },
+                {
+                    "name": "Energy, average",
+                    "value": 52.153568267822269
+                },
+                {
+                    "name": "Loyalty, average",
+                    "value": 97.43482208251953
+                },
+                {
+                    "name": "Homeless, % of time",
+                    "value": 1.9168435335159302
+                },
+                {
+                    "name": "Food gathered per villager and year",
+                    "value": 362.4628601074219
+                },
+                {
+                    "name": "Wood gathered per villager and year",
+                    "value": 114.66043090820313
+                },
+                {
+                    "name": "Forest left, %",
+                    "value": 85.27937316894531
+                },
+                {
+                    "name": "Walking, % of time",
+                    "value": 43.642677307128909
+                },
+                {
+                    "name": "Time: Rest, %",
+                    "value": 54.09222412109375
+                },
+                {
+                    "name": "Time: Berries, %",
+                    "value": 23.455045700073243
+                },
+                {
+                    "name": "Time: Idle, %",
+                    "value": 16.867643356323243
+                },
+                {
+                    "name": "Time: Heating, %",
+                    "value": 4.426008224487305
+                },
+                {
+                    "name": "Time: BuildHome, %",
+                    "value": 0.9709627628326416
+                },
+                {
+                    "name": "Time: Exploration, %",
+                    "value": 0.1881149858236313
+                },
+                {
+                    "name": "Computing, ms per villager and year",
+                    "value": 18.77873420715332
+                }
+            ]
+        }
+    ]
+}
