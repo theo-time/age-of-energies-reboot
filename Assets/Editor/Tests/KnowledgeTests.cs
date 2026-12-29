@@ -73,7 +73,10 @@ public class PlaceMemoryTests
 public class PlaceChooserTests
 {
   private const int Size = 100; // 20 x 20 places
-  private readonly GameConfig.KnowledgeConfig config = new GameConfig.KnowledgeConfig { scatter = 0f };
+  private readonly GameConfig.KnowledgeConfig config = new GameConfig.KnowledgeConfig
+  {
+    scatter = 0f, unknownPlaceCost = 20f, doubtPerDay = 0.1f, daysToGrowBack = 20, emptyPlaceCostPerDay = 5f
+  };
   private readonly LandMap land = new LandMap(Size, Size, 5, new[] { 1, 15 });
   private PlaceMemory memory;
 

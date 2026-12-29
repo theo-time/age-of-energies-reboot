@@ -2,9 +2,16 @@ using NUnit.Framework;
 
 public class LoyaltyTests
 {
+  // Not the settings of the game: these tests are about the rules
+  private static readonly GameConfig.LoyaltyConfig config = new GameConfig.LoyaltyConfig
+  {
+    starting = 70f, goodDayGain = 1f, hungryAbove = 60f, hungryLoss = 2f, acceptedTaxRate = 0.2f, lossPerTaxPoint = 0.05f,
+    disobeyBelow = 40f, leaveBelow = 20f
+  };
+
   private static Loyalty After(int days, float hunger, bool isWarm, bool isHoused, float taxRate)
   {
-    var loyalty = new Loyalty(new GameConfig.LoyaltyConfig());
+    var loyalty = new Loyalty(config);
     for (int day = 0; day < days; day++)
       loyalty.EndDay(hunger, isWarm, isHoused, taxRate);
     return loyalty;

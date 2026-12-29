@@ -38,7 +38,11 @@ public static class RestAction
 
     float oldEnergy = agent.energy;
     agent.energy += restoreRate * ticks;
-    agent.energy = Mathf.Min(agent.energy, config.agent.maxEnergy);
+    if (agent.energy >= config.agent.maxEnergy)
+    {
+      agent.energy = config.agent.maxEnergy;
+      agent.OnRested();
+    }
     float energyRestored = agent.energy - oldEnergy;
 
     return energyRestored;

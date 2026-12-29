@@ -108,8 +108,21 @@ public class Agent : MonoBehaviour, IGiftReceiver
   /// <summary>Out of energy: asleep on the spot, and deaf to every need until there is enough to walk home.</summary>
   public bool HasCollapsed { get; private set; }
 
-  /// <summary>From the moment energy gets low until it is full again.</summary>
+  /// <summary>From the moment it is time to go and rest, until energy is full again.</summary>
   public bool IsTired { get; private set; }
+
+  /// <summary>Energy below which this villager would not get home without collapsing, with a margin. Grows with the distance.</summary>
+  public float EnergyToReachHome
+  {
+    get
+    {
+      float walk = HasHome() ? Vector2.Distance(gridPosition, _homeBuilding.Tile.GridPosition) : 0f;
+      return config.agent.exhaustedEnergy + walk / rates.WalkPerTick * rates.EnergyLossPerTick;
+    }
+  }
+
+  /// <summary>A full rest is over.</summary>
+  public void OnRested() => IsTired = false;
 
   // Debug
   public AgentLogger logger;
@@ -209,12 +222,6 @@ public class Agent : MonoBehaviour, IGiftReceiver
     age += 1;
     hunger += rates.HungerPerTick;
 
-    // Before energy goes down again: a full night is over as soon as it is reached
-    if (energy < config.agent.energyThreshold)
-      IsTired = true;
-    else if (energy >= config.agent.maxEnergy)
-      IsTired = false;
-
     // Only decrease energy if not resting
     if (!isResting)
     {
@@ -249,6 +256,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
     else if ((age + brainTickOffset) % config.agent.brainTickRate == 0)
     {
       IsPicking = false;
+      IsTired |= energy < Mathf.Max(config.agent.energyThreshold, EnergyToReachHome);
       brain.Tick();
     }
 

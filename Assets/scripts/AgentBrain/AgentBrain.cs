@@ -40,7 +40,7 @@ public class AgentBrain
     {
             new DepartureNeed(),
             new StarvationNeed(config),
-            new ExhaustionNeed(config),
+            new ExhaustionNeed(),
             new HungerNeed(),
             new RestNeed(),
             new WarmthNeed(config),
