@@ -13,8 +13,8 @@ for v in range(2):
     for st in ('ripe', 'picked'):
         for se in ('summer', 'winter'): add(f'bush_{st}_{v+1}_{se}', lambda st=st, se=se, v=v: M.bush(st, se, 3 + v * 5), 64, 48, 18)
 for se in ('summer', 'winter'):
-  add(f'house_{se}', lambda se=se: M.house(se), 232, 152, 44); add(f'hall_{se}', lambda se=se: M.hall(se), 560, 380, 90, plane=12)
-  for i in range(3): add(f'house_site{i+1}_{se}', lambda se=se, i=i: M.house(se, stage=i), 232, 152, 44)
+  add(f'house_{se}', lambda se=se: M.house(se), 232, 168, 44); add(f'hall_{se}', lambda se=se: M.hall(se), 560, 380, 90, plane=12)
+  for i in range(3): add(f'house_site{i+1}_{se}', lambda se=se, i=i: M.house(se, stage=i), 232, 168, 44)
 for se in ('summer', 'winter'):
   add(f'granary_{se}', lambda se=se: M.granary(se), 360, 240, 64, plane=9); add(f'field_site_{se}', lambda se=se: M.field_site(se), 240, 150, 64); add(f'field_scarecrow_{se}', lambda se=se: M.scarecrow(se), 96, 80, 16)
   for i in range(3): add(f'granary_site{i+1}_{se}', lambda se=se, i=i: M.granary(se, stage=i), 360, 240, 64, plane=9)

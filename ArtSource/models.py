@@ -129,7 +129,7 @@ def house(season='summer', seed=5, stage=None):
     """2x2 tiles, entrance at the front corner. stage: 0 foundations, 1 frame, 2 walls and rafters, None finished."""
     rng = random.Random(seed); SNOW['on'] = season == 'winter'
     c = common(); plaster, wood, stone, dark, door = c['plaster'], c['wood'], c['stone'], c['dark'], c['door']
-    x0, x1, y0, y1 = -.62, .82, -.72, .72; zf, zw = .14, .98; rise = .92; mid = (x0 + x1) / 2; e = .012; dy = -.4
+    x0, x1, y0, y1 = -.62, .82, -.72, .72; zf, zw = .14, 1.24; rise = .92; mid = (x0 + x1) / 2; e = .012; dy = -.4
     if stage is not None:
         plot(x0, y0, x1, y1, c, rng); logs(-.02, y0 - .3, c['log'], 5, 3, .2)
         for k in range(9): ball((x0 - .2 + rng.uniform(-.09, .09), .42 + rng.uniform(-.2, .2), .06 + .05 * (k > 5)), .075, stone, 1)
@@ -150,8 +150,8 @@ def house(season='summer', seed=5, stage=None):
     timber_wall((x0, y0 - e), (x1, y0 - e), zf, zw, (0, .34, .68, 1), wood)
     if stage == 1:
         timber_wall((x1, y1), (x1, y0), zf, zw, (0, .5, 1), wood, False); timber_wall((x0, y1), (x1, y1), zf, zw, (0, .5, 1), wood, False)
-        cyl((x0 - .16, .18, 0), (x0 - .02, .18, 1.05), .02, .02, wood, 6); cyl((x0 - .16, .0, 0), (x0 - .02, .0, 1.05), .02, .02, wood, 6)
-        for k in range(6): beam((x0 - .15 + k * .024, -.0, .12 + k * .16), (x0 - .15 + k * .024, .18, .12 + k * .16), .03, wood)
+        cyl((x0 - .16, .18, 0), (x0 - .02, .18, 1.31), .02, .02, wood, 6); cyl((x0 - .16, .0, 0), (x0 - .02, .0, 1.31), .02, .02, wood, 6)
+        for k in range(6): beam((x0 - .15 + k * .024, -.0, .12 + k * .2), (x0 - .15 + k * .024, .18, .12 + k * .2), .03, wood)
         return
     if stage == 2:
         n = 6
@@ -160,23 +160,23 @@ def house(season='summer', seed=5, stage=None):
             for s in (x0 - .1, x1 + .1): beam((s, y, zw - .1), (mid, y, zw + rise), .05, wood)
         beam((mid, y0 - .08, zw + rise + .02), (mid, y1 + .08, zw + rise + .02), .06, wood)
         for t in (.3, .62): [beam((mid + s * (.82 * (1 - t)), y0, zw + rise * t), (mid + s * (.82 * (1 - t)), y1, zw + rise * t), .035, wood) for s in (-1, 1)]
-        box(x0 - .035, dy - .17, zf, x0 + .02, dy + .17, .78, dark)
+        box(x0 - .035, dy - .17, zf, x0 + .02, dy + .17, 1.04, dark)
     else:
         beam((mid, y0 - e, zw), (mid, y0 - e, zw + rise * .9), .055, wood)
         beam((x0 + .3, y0 - e, zw + rise * .40), (x1 - .3, y0 - e, zw + rise * .40), .05, wood)
-        box(x0 - .035, dy - .17, 0, x0 + .02, dy + .17, .78, door)
-    for s in (-1, 1): beam((x0 - .03, dy + s * .19, 0), (x0 - .03, dy + s * .19, .82), .06, wood)
-    beam((x0 - .03, dy - .22, .81), (x0 - .03, dy + .22, .81), .07, wood)
+        box(x0 - .035, dy - .17, 0, x0 + .02, dy + .17, 1.04, door)
+    for s in (-1, 1): beam((x0 - .03, dy + s * .19, 0), (x0 - .03, dy + s * .19, 1.08), .06, wood)
+    beam((x0 - .03, dy - .22, 1.07), (x0 - .03, dy + .22, 1.07), .07, wood)
     box(x0 - .24, dy - .24, 0, x0 - .03, dy + .24, .06, stone)
-    window('x', x0, .3, .62, .13, wood, dark); window('y', y0, mid, .6, .14, wood, dark)
+    window('x', x0, .3, .76, .14, wood, dark); window('y', y0, mid, .74, .15, wood, dark)
     if stage == 2: return
     thatch_roof(x0, y0, x1, y1, zw + .06, rise, .13, 'y', rng)
     cx, cy = mid + .28, .38                                   # chimney
     for k in range(7):
-        w = .15; z = 1.25 + k * .125
+        w = .15; z = 1.51 + k * .125
         for sx in (-1, 1):
             for sy in (-1, 1): box(cx + sx * w / 2 - .07 + rng.uniform(-.01, .01), cy + sy * w / 2 - .07, z, cx + sx * w / 2 + .07, cy + sy * w / 2 + .07 + rng.uniform(-.01, .01), z + .115, stone)
-    box(cx - .19, cy - .19, 2.12, cx + .19, cy + .19, 2.19, stone); box(cx - .08, cy - .08, 2.15, cx + .08, cy + .08, 2.2, dark)
+    box(cx - .19, cy - .19, 2.38, cx + .19, cy + .19, 2.45, stone); box(cx - .08, cy - .08, 2.41, cx + .08, cy + .08, 2.46, dark)
     logs(0, y0 - .24, c['log'])
     cyl((x0 - .17, .5, 0), (x0 - .17, .5, .3), .11, .11, mat('barrel', ('#4a2f18', '#7a5230', '#9a6d42'), 8, (1, 1, .3)), 10)
 
@@ -236,9 +236,9 @@ def hall(season='summer', seed=9):
     ty = -.5; q = .5; tx0, tx1 = x0 - .32, x0 - .32 + 2 * q; zt = 3.55
     ashlar(tx0, ty - q, tx1, ty + q, 0, zt, cut, rng, .19, .36)
     for z in (1.25, 2.5, zt): box(tx0 - .06, ty - q - .06, z, tx1 + .06, ty + q + .06, z + .08, stone)
-    box(tx0 - .03, ty - .22, 0, tx0 + .02, ty + .22, .92, door); beam((tx0 - .045, ty, 0), (tx0 - .045, ty, .92), .025, dark)
-    for s in (-1, 1): box(tx0 - .07, ty + s * .27 - .06, 0, tx0 + .02, ty + s * .27 + .06, .98, stone)
-    box(tx0 - .08, ty - .34, .94, tx0 + .02, ty + .34, 1.06, stone)
+    box(tx0 - .03, ty - .22, 0, tx0 + .02, ty + .22, 1.06, door); beam((tx0 - .045, ty, 0), (tx0 - .045, ty, 1.06), .025, dark)
+    for s in (-1, 1): box(tx0 - .07, ty + s * .27 - .06, 0, tx0 + .02, ty + s * .27 + .06, 1.1, stone)
+    box(tx0 - .08, ty - .34, 1.07, tx0 + .02, ty + .34, 1.19, stone)
     for k in range(2): box(tx0 - .2 + k * .1, ty - .4 + k * .06, 0, tx0, ty + .4 - k * .06, .05 + k * .05, stone)
     for s in (-1, 1):                                         # banners beside the door
         b = ty + s * .68; beam((x0 - .16, b, 1.13), (x0, b, 1.13), .03, wood); box(x0 - .14, b - .11, .45, x0 - .12, b + .11, 1.12, cloth); box(x0 - .145, b - .04, .72, x0 - .12, b + .04, .86, gold)
@@ -324,11 +324,11 @@ def granary(season='summer', seed=12, stage=None):
         beam((mid, y0 - .1, zw + rise + .02), (mid, y1 + .1, zw + rise + .02), .07, wood)
         for t in (.28, .56, .82): [beam((mid + k * .98 * (1 - t), y0, zw + rise * t), (mid + k * .98 * (1 - t), y1, zw + rise * t), .035, wood) for k in (-1, 1)]
     # double door and ramp
-    box(x0 - .05, -.32, zf + .1, x0 + .02, .32, zf + 1.02, c['door'] if stage is None else dark)
-    for k in (-1, 0, 1): beam((x0 - .06, k * .33, zf + .08), (x0 - .06, k * .33, zf + 1.06), .06 if k else .03, c['wood'])
-    beam((x0 - .06, -.38, zf + 1.05), (x0 - .06, .38, zf + 1.05), .08, c['wood'])
+    box(x0 - .05, -.32, zf + .1, x0 + .02, .32, zf + 1.12, c['door'] if stage is None else dark)
+    for k in (-1, 0, 1): beam((x0 - .06, k * .33, zf + .08), (x0 - .06, k * .33, zf + 1.16), .06 if k else .03, c['wood'])
+    beam((x0 - .06, -.38, zf + 1.15), (x0 - .06, .38, zf + 1.15), .08, c['wood'])
     if stage is None:
-        for k in (-1, 1): beam((x0 - .065, k * .29, zf + .2), (x0 - .065, k * .04, zf + .92), .04, c['wood'])
+        for k in (-1, 1): beam((x0 - .065, k * .29, zf + .2), (x0 - .065, k * .04, zf + 1.02), .04, c['wood'])
     for j in range(7):                                        # ramp of planks on the entrance tile
         t0, t1 = j / 7, (j + .9) / 7; X = lambda t: x0 - .82 + .78 * t; Z = lambda t: .04 + (zf + .06) * t
         mesh('ramp', [(X(t0), -.34, Z(t0)), (X(t1), -.34, Z(t1)), (X(t1), .34, Z(t1)), (X(t0), .34, Z(t0)), (X(t0), -.34, Z(t0) - .05), (X(t1), -.34, Z(t1) - .05), (X(t1), .34, Z(t1) - .05), (X(t0), .34, Z(t0) - .05)],
@@ -375,9 +375,9 @@ def windmill(angle=0, season='summer', seed=2):
     for k in range(7):                                        # conical cap in shingle rows
         r0 = .64 * (1 - k / 7.6); cyl((X, X, 2.06 + k * .1), (X, X, 2.06 + k * .1 + .13), r0, r0 - .1 if r0 > .11 else .01, shingle, 16)
     d = Vector((-1, 0, 0))                                    # door and sails on the front-left side
-    box(X - .82, X - .17, 0, X - .66, X + .17, .74, door)
-    for s in (-1, 1): beam((X - .82, X + s * .2, 0), (X - .82, X + s * .2, .8), .06, wood)
-    beam((X - .82, X - .23, .79), (X - .82, X + .23, .79), .07, wood)
+    box(X - .8, X - .22, 0, X - .5, X + .22, 1.1, stone); box(X - .83, X - .17, 0, X - .66, X + .17, 1.02, door)   # a small porch, as the wall leans back
+    for s in (-1, 1): beam((X - .82, X + s * .2, 0), (X - .82, X + s * .2, 1.08), .06, wood)
+    beam((X - .82, X - .23, 1.07), (X - .82, X + .23, 1.07), .07, wood)
     box(X - .64, X - .1, 1.2, X - .55, X + .1, 1.42, dark)
     hub = Vector((X - .78, X, 2.0)); cyl((X - .3, X, 2.05), hub + d * .06, .06, .06, wood, 8)
     for k in range(4):
@@ -407,9 +407,9 @@ def barracks(season='summer', seed=14):
     e = .012; beam((x0, y0 - e, zw), (x1, y0 - e, zw), .06, wood); beam((mid, y0 - e, zw), (mid, y0 - e, zw + rise * .92), .055, wood); beam((x0 + .32, y0 - e, zw + rise * .38), (x1 - .32, y0 - e, zw + rise * .38), .05, wood)
     for k in (-1, 1): beam((mid + k * .62, y0 - e, zw), (mid + k * .1, y0 - e, zw + rise * .6), .045, wood)
     shingle_roof(x0, y0, x1, y1, zw + .07, rise, slate, .13, 9, rng)
-    box(x0 - .05, -.24, 0, x0 + .02, .24, .92, c['door']); beam((x0 - .06, 0, 0), (x0 - .06, 0, .92), .025, dark)
-    for k in (-1, 1): box(x0 - .08, k * .3 - .06, 0, x0 + .02, k * .3 + .06, 1.0, stone)
-    box(x0 - .09, -.37, .95, x0 + .02, .37, 1.07, stone); box(x0 - .2, -.34, 0, x0 - .04, .34, .05, stone)
+    box(x0 - .05, -.24, 0, x0 + .02, .24, 1.05, c['door']); beam((x0 - .06, 0, 0), (x0 - .06, 0, 1.05), .025, dark)
+    for k in (-1, 1): box(x0 - .08, k * .3 - .06, 0, x0 + .02, k * .3 + .06, 1.08, stone)
+    box(x0 - .09, -.37, 1.06, x0 + .02, .37, 1.18, stone); box(x0 - .2, -.34, 0, x0 - .04, .34, .05, stone)
     for z in (.3, .62): beam((x0 - .062, -.23, z), (x0 - .062, .23, z), .035, iron)
     for y in (-.95, -.6): window('x', x0, y, .72, .1, wood, dark, bars=(-1, 1))
     for x in (mid - .5, mid + .5): window('y', y0, x, .72, .11, wood, dark, bars=(-1, 1))
@@ -442,6 +442,7 @@ VILLAGERS = {                                                 # shirt, hair, ski
     'cream': (('#a08a63', '#c9b489', '#e4d4ac'), ('#9a6a20', '#c98f34', '#e8b85a'), ('#5c3d22', '#7a5533', '#96704a'), False),
     'sky': (('#4b75a0', '#6a94ad', '#a0bccc'), ('#6b2f1a', '#94452a', '#b8623d'), ('#a08a63', '#c9b489', '#e4d4ac'), False)}
 POSES = {'idle': 1, 'walk': 8, 'chop': 4, 'build': 4, 'pick': 4}   # frames of each
+STRIDE = .24                                                  # tiles a foot swings to each side. Four of them pass in the 8 frames of a walk: WalkFramesPerTile in VillagerView.cs
 
 def villager(kind='red', pose='walk', frame=0, heading=0):
     """0.88 tile high (1.75 m), head a little large so that it reads at 34 px. heading: degrees on the grid, 0 = towards +x."""
@@ -450,11 +451,11 @@ def villager(kind='red', pose='walk', frame=0, heading=0):
     boot = mat('boot', ('#2c1c12', '#3d2819', '#4a3222'), 2, **flat); hair = mat('hair', hair_c, 5, **flat); belt = mat('belt', ('#33200f', '#33200f', '#4a3018'), 2, **flat)
     eye = mat('eye', ('#1c1310', '#1c1310', '#1c1310'), 2, **flat); handle = mat('handle', ('#6b4a2c', '#8a6440', '#a87c50'), 5, **flat); iron = mat('iron', ('#6f7a80', '#98a4aa', '#d0d8dc'), 3, **flat)
     h = math.radians(heading); f = Vector((math.cos(h), math.sin(h), 0)); s = Vector((-math.sin(h), math.cos(h), 0)); up = Vector((0, 0, 1))
-    walk = pose == 'walk'; t = frame / 8 * 2 * math.pi; a = math.sin(t) if walk else 0; bob = .022 * abs(math.cos(t)) if walk else 0
-    crouch, lean = {'pick': (.13, .15), 'chop': (.03, (.0, .03, .1, .06)[frame % 4]), 'build': (.02, .05)}.get(pose, (0, .012 if walk else 0))
+    walk = pose == 'walk'; t = frame / 8 * 2 * math.pi; a = math.sin(t) if walk else 0; bob = .035 * abs(math.cos(t)) - .02 if walk else 0
+    crouch, lean = {'pick': (.13, .15), 'chop': (.03, (.0, .03, .1, .06)[frame % 4]), 'build': (.02, .05)}.get(pose, (0, .03 if walk else 0))
     hip = up * (.34 + bob - crouch) - f * crouch * .35; chest = hip + up * .27 + f * lean; neck = chest + up * .05 + f * lean * .3
     for side in (1, -1):
-        p = hip + s * .062 * side; lift = max(0, math.cos(t) * side) * .07 if walk else 0; step = a * side * .17 if walk else {'chop': .07 * side, 'build': .05 * side, 'pick': .06 * side}.get(pose, 0)
+        p = hip + s * .062 * side; lift = max(0, math.cos(t) * side) * .09 if walk else 0; step = a * side * STRIDE if walk else {'chop': .07 * side, 'build': .05 * side, 'pick': .06 * side}.get(pose, 0)
         foot = s * .062 * side + f * step + up * (.045 + lift); knee = (p + foot) / 2 + f * (.035 + lift * .6 + crouch * .8)
         cyl(p, knee, .062, .052, pant, 8); cyl(knee, foot, .052, .042, pant, 8); ball(foot + f * .03, (.055, .055, .042), boot, 2)
         shd = chest + s * .125 * side
@@ -465,7 +466,7 @@ def villager(kind='red', pose='walk', frame=0, heading=0):
                 if pose == 'chop': beam(end - d * .03 - n * .12, end - d * .03 + n * .025, .075, iron, .03)
                 else: beam(end - n * .085, end + n * .06, .07, iron)
         elif pose == 'pick': hand = chest + f * (.15 + .05 * math.sin(frame * math.pi / 2 + side)) - up * (.16 + .06 * math.sin(frame * math.pi / 2 + side * 1.2)) + s * .02 * side
-        else: hand = shd - up * .22 - f * a * side * .13 + s * .03 * side
+        else: hand = shd - up * .22 - f * a * side * .16 + s * .03 * side
         el = (shd + hand) / 2 - f * .025 - (up * .03 if pose != 'walk' else up * 0)
         cyl(shd, el, .047, .042, sh, 8); cyl(el, hand, .042, .034, sh, 8); ball(hand, .04, skin, 2); ball(shd, .052, sh, 2)
     if skirt: cyl(hip - up * (.2 - crouch) + f * a * .0, hip + up * .06, .17, .1, mat('skirt', skirt, 3, **flat), 14)

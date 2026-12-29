@@ -7,8 +7,8 @@ public class VillagerView : MonoBehaviour
   [Tooltip("One texture per kind of villager, see VillagerSheet")]
   [SerializeField] private Texture2D[] looks;
 
-  private const float WalkFramesPerTile = 11.8f; // The feet stay in place on the ground at this pace
-  private const float MaxWalkFramesPerSecond = 16f; // When time flies, legs would only be a blur
+  private const float WalkFramesPerTile = 8.3f; // The feet stay in place on the ground at this pace: 8 / (4 * STRIDE) in ArtSource/models.py
+  private const float MaxWalkFramesPerSecond = 24f; // Enough for normal speed, about 2.4 tiles a second. When time flies, legs would only be a blur
   private const float WorkFramesPerSecond = 5f;
 
   private SpriteRenderer spriteRenderer;
