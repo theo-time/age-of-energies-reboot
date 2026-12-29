@@ -85,6 +85,10 @@ public class GameConfig : ScriptableObject
     public float tilesPerWakingDay = 64f;
 
     [Min(1f)]
+    [Tooltip("Berries picked in a waking day of picking")]
+    public float berriesPerWakingDay = 500f;
+
+    [Min(1f)]
     [Tooltip("Wood chopped in a waking day of chopping")]
     public float woodPerWakingDay = 250f;
 
@@ -150,6 +154,7 @@ public class GameConfig : ScriptableObject
     {
       switch (resourceType)
       {
+        case ResourceType.Berries: return berriesPerWakingDay;
         case ResourceType.Wood: return woodPerWakingDay;
         default: throw new System.ArgumentOutOfRangeException(nameof(resourceType));
       }

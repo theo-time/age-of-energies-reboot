@@ -9,6 +9,7 @@ public static class GatherAction
   public static void Work(Agent agent, Tile tile, ResourceType resourceType, int leaveOnTile = 0)
   {
     float work = agent.Rates.GetGatheringPerTick(resourceType) * agent.Brain.ElapsedTicks;
+    agent.IsPicking = resourceType == ResourceType.Berries;
     int units = agent.Gathering.Work(tile, resourceType, work);
     int available = tile.GetResourceAmount(resourceType) - leaveOnTile;
     Execute(agent, tile, resourceType, units < available ? units : available);

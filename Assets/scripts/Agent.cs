@@ -101,6 +101,10 @@ public class Agent : MonoBehaviour, IGiftReceiver
   /// <summary>The berries or the tree this villager is busy with.</summary>
   public GatheringWork Gathering { get; } = new GatheringWork();
 
+  /// <summary>Whether the last moment of work was picking berries. Only for the animation.</summary>
+  [System.NonSerialized] public bool IsPicking;
+  private bool isShownPicking;
+
   /// <summary>From the moment energy gets low until it is full again.</summary>
   public bool IsTired { get; private set; }
 
@@ -186,6 +190,12 @@ public class Agent : MonoBehaviour, IGiftReceiver
 
   void LateUpdate()
   {
+    if (IsPicking != isShownPicking)
+    {
+      isShownPicking = IsPicking;
+      animator.SetBool("isPicking", IsPicking);
+    }
+
     // Update rendering once per frame, after all simulation ticks
     UpdateRendering();
   }
@@ -228,6 +238,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
     // Brain logic (optimized: only tick every N simulation ticks with random offset)
     if ((age + brainTickOffset) % config.agent.brainTickRate == 0)
     {
+      IsPicking = false;
       brain.Tick();
     }
 

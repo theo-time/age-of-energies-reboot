@@ -1,12 +1,9 @@
-using UnityEngine;
-
 /// <summary>
 /// Base of the tasks that go out for berries: harvest here, else walk to the tile already found, else search.
 /// What is worth a trip is decided by GameConfig.knowledge.minimumBerries.
 /// </summary>
 public abstract class GatherBerriesTask : Task
 {
-  private const int MaxBerriesPerHarvest = 50;
   private const int BerriesLeftOnTile = 5;
 
   protected GatherBerriesTask(Agent agent, TaskContext context, Need fulfilledNeed) : base(agent, context, fulfilledNeed)
@@ -17,12 +14,10 @@ public abstract class GatherBerriesTask : Task
   /// <returns>InSight as long as there are berries here or close by</returns>
   protected SearchResult GatherBerries()
   {
-    if (CanHarvest(agent.currentTile))
+    if (CanHarvestHere())
     {
-      int harvested = Mathf.Min(MaxBerriesPerHarvest, agent.currentTile.GetResourceAmount(ResourceType.Berries) - BerriesLeftOnTile);
-      GatherAction.Execute(agent, agent.currentTile, ResourceType.Berries, harvested);
       agent.stopMoving();
-      agent.logger?.LogInfo($" Harvested {harvested} berries from current tile. Remaining hunger: {agent.hunger}.");
+      GatherAction.Work(agent, agent.currentTile, ResourceType.Berries, BerriesLeftOnTile);
       return SearchResult.InSight;
     }
 
@@ -33,6 +28,15 @@ public abstract class GatherBerriesTask : Task
     }
 
     return agent.Knowledge.Search(ResourceType.Berries);
+  }
+
+  /// <summary>A bush that was worth stopping for is picked to the end, even once it is no longer worth a trip.</summary>
+  protected bool CanHarvestHere()
+  {
+    Tile tile = agent.currentTile;
+    return CanHarvest(tile)
+      || agent.Gathering.IsOn(tile, ResourceType.Berries)
+        && tile.GetResourceAmount(ResourceType.Berries) > BerriesLeftOnTile && agent.MayUseTile(tile);
   }
 
   // The law is checked at every step: a tile can be closed while the villager is on the way

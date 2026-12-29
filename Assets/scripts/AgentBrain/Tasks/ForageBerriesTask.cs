@@ -13,32 +13,23 @@ public class ForageBerriesTask : GatherBerriesTask
 
   protected override void Perform()
   {
-    if (IsFed())
+    if (!IsFed())
     {
-      GatherBerries(); // For the road, see CheckIfComplete
-      return;
+      if (EatAction.EatOwnFood(agent) == 0)
+        EatAction.EatFromStore(agent, isNeedy: false);
+      if (IsFed() && !CanHarvestHere())
+        return;
     }
 
-    if (agent.hunger > 0 && EatAction.EatOwnFood(agent) > 0)
-    {
-      agent.stopMoving();
-      return;
-    }
-
-    if (EatAction.EatFromStore(agent, isNeedy: false) > 0)
-    {
-      agent.stopMoving();
-      return;
-    }
-
+    // Once fed, this is for the road: see CheckIfComplete
     bool hasBerriesInSight = GatherBerries() == SearchResult.InSight;
-    if (!hasBerriesInSight && agent.hunger >= agent.StoreMealHungerThreshold)
+    if (!IsFed() && !hasBerriesInSight && agent.hunger >= agent.StoreMealHungerThreshold)
       EatAction.EatFromStore(agent, isNeedy: true);
   }
 
   protected override bool CheckIfComplete()
   {
-    return IsFed() && (HasProvisions() || !CanHarvest(agent.currentTile));
+    return IsFed() && (HasProvisions() || !CanHarvestHere());
   }
 
   private bool IsFed() => agent.hunger < agent.HungerThreshold;

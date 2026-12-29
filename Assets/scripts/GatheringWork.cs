@@ -26,6 +26,4 @@ public class GatheringWork
     done -= units;
     return units;
   }
-
-  public void Stop() => place = null;
 }
