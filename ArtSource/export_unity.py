@@ -1,0 +1,34 @@
+"""python export_unity.py PROJECT  finishes the raw frames of trees and bushes into PROJECT/Assets/Sprites/Nature, with import settings.
+The guid of a file comes from its path, so exporting again never breaks a reference in Unity."""
+import sys, os, hashlib, re
+import finish as F
+from batch import J, OUT
+PPU = 64
+def guid(path): return hashlib.md5(('age-of-energies/' + path).encode()).hexdigest()
+def folder_meta(root, rel):
+    open(f'{root}/{rel}.meta', 'w', newline='\n').write(f'fileFormatVersion: 2\nguid: {guid(rel)}\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {{}}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n')
+def sprite_meta(root, rel, px, py):
+    """px, py: pivot, 0 to 1 from the bottom left. Starts from the settings of the project's own point-filtered sprites."""
+    m = open(f'{root}/Assets/Sprites/Village/well.png.meta').read()
+    m = re.sub(r'^guid: .*', f'guid: {guid(rel)}', m, flags=re.M)
+    m = re.sub(r'  internalIDToNameTable:\n(?:  - .*\n|    .*\n|      .*\n)*', '  internalIDToNameTable: []\n', m)
+    m = re.sub(r'\n  alignment: \d+', '\n  alignment: 9', m, count=1)
+    m = re.sub(r'spritePivot: .*', f'spritePivot: {{x: {px:.7g}, y: {py:.7g}}}', m)
+    m = re.sub(r'spritePixelsToUnits: .*', f'spritePixelsToUnits: {PPU}', m)
+    m = re.sub(r'spriteGenerateFallbackPhysicsShape: 1', 'spriteGenerateFallbackPhysicsShape: 0', m)
+    m = re.sub(r'textureCompression: 1', 'textureCompression: 0', m)
+    m = re.sub(r'    sprites:\n(?:    - .*\n|      .*\n)+', '    sprites: []\n', m)
+    m = re.sub(r'    spriteID: .*', f'    spriteID: {hashlib.md5((rel + "#id").encode()).hexdigest()[:16]}0800000000000000', m)
+    m = re.sub(r'    nameFileIdTable:\n(?:      .*\n)+', '    nameFileIdTable: {}\n', m)
+    open(f'{root}/{rel}.meta', 'w', newline='\n').write(m)
+def export(root, name, folder):
+    _, w, h, below, _ = J[name]
+    im = F.pixel(f'{OUT}/{name}.png'); x0, y0, x1, y1 = im.getbbox(); im = im.crop((x0, y0, x1, y1))
+    rel = f'Assets/Sprites/Nature/{folder}/{name}.png'; im.save(f'{root}/{rel}')
+    sprite_meta(root, rel, (w // 2 - x0) / im.width, (y1 - (h - below)) / im.height); return rel
+if __name__ == '__main__':
+    root = sys.argv[1]
+    for d in ('', '/Trees', '/Bushes'):
+        os.makedirs(f'{root}/Assets/Sprites/Nature{d}', exist_ok=True); folder_meta(root, 'Assets/Sprites/Nature' + d)
+    names = [n for n in J if n.startswith(('tree_', 'bush_')) and not (n.startswith('tree_pine') and n.endswith('autumn'))]   # pines stay green
+    for n in names: print(guid(export(root, n, 'Trees' if n[0] == 't' else 'Bushes')), n)

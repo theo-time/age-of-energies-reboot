@@ -22,7 +22,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 | Time | `TimeManager.cs`, `GameCalendar.cs`, `SimulationRates.cs` | Fixed-tick loop, pause, `OnSimulationTick`; days, seasons, years and their events; settings converted to amounts per tick |
 | Session | `GameSession.cs`, `GameReport.cs` | Win, loss, restart, story of the game for the end screen |
 | World | `GridEnvironment.cs`, `Tile.cs`, `IsometricUtils.cs` | Tile grid, resources, closest-tile search, footprints, list of buildings, projection |
-| Map drawing | `Map/` | `MapView` draws ground, berries, fields, trees, closed land and highlight in grouped meshes (`MapLayer`, `MapChunk`) |
+| Map drawing | `Map/` | `MapView` draws ground, fields, trees, bushes, closed land and highlight in grouped meshes (`MapLayer`, `MapChunk`) |
 | Regrowth | `NaturalResourceManager.cs` | Batched wood and berry replenishment, scaled by season |
 | Resources | `ResourceType.cs`, `ResourceContainer.cs`, `ResourceAmount.cs` | `Wood`, `Berries` (shown as "food"); inventories |
 | Village | `Village/` | Policy, orders, common store and its distribution, gifts, public works, tax, loyalty, production totals |
@@ -33,7 +33,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 | Buildings | `Buildings/`, `HeatingSystem.cs` | `Building` base, sites, `FarmHouse` (home), `PublicBuilding` (granary), `Workplace` and `CropField` (farm), `VillageCenter`, `HomeSiteChooser`, `Hearth`, placement rules |
 | Interface | `UI/` | `SovereignPanel` (left and top), `VillagePanel` (bars and charts, right), `VillageLog` (bottom right), `EndScreen`, `LineChart`, map tools, closed land overlay |
 | Stats | `StatisticsManager.cs`, `VillageHistory.cs` | Snapshots every 60 ticks, one record per day for the charts, right debug panel, CSV export (`SaveCSV` has no caller) |
-| Season look | `SnowCover.cs` | Snow on the ground in winter, rendering only |
+| Season look | `SnowCover.cs` | Autumn leaves, snow on ground and plants in winter, rendering only |
 | Input | `CameraController.cs`, `DragGesture.cs`, `TileSelectionManager.cs` | Pan and zoom; tile hover (its `Update` is commented out) |
 | Balance tools | `Assets/Editor/Balance/` | Coherence sheet, comparison runs, sensitivity table (Window > Game Balance) |
 | Debug | `GridToIsoTester.cs`, `Assets/script.cs` | Projection markers; `script.cs` is an unused experiment |
@@ -70,8 +70,8 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 - Simulation is in **grid space** (`gridPosition`, `Tile.GridPosition`). Isometric coordinates are for rendering only. Tile N covers N-0.5 to N+0.5.
 - Convert with `IsometricUtils.GridToIso`, `IsoToGrid`, and `GridDirToIsoDir` for directions. The projection is 2:1.
 - Sorting order is `-round((isoY - middle of the map) * 1000)`, with less precision on maps above about 125 tiles, because Unity keeps it on 16 bits (`IsometricUtils.SetMapSize`). Sorting layers: `Default`, `Ground`, `Agent`.
-- A `Tile` has no sprites of its own: it tells `MapView` what it looks like. `FlatLayer` groups 16x16 tiles in one mesh; `StandingLayer` groups trees by row (same x + y, so same depth), so that villagers still pass in front and behind. Never add a `SpriteRenderer` per tile: with 80x80 tiles that cost 22 ms per frame zoomed out, against 2.5 ms now. Buildings and villagers are few and keep their own `SpriteRenderer`.
-- All sprites of a layer must be in `Assets/Sprites/MainAtlas.spriteatlasv2` (no rotation, no compression). To change something on the ground, draw a new full tile, like `berries_on_snow.png`.
+- A `Tile` has no sprites of its own: it tells `MapView` what it looks like. `FlatLayer` groups 16x16 tiles in one mesh; `StandingLayer` groups trees, and bushes in a second one, by row (same x + y, so same depth), so that villagers still pass in front and behind. Never add a `SpriteRenderer` per tile: with 80x80 tiles that cost 22 ms per frame zoomed out, against 2.5 ms now. Buildings and villagers are few and keep their own `SpriteRenderer`.
+- All sprites of a layer must be in `Assets/Sprites/MainAtlas.spriteatlasv2` (no rotation, no compression). Ground is one full tile per look, like `ground_snow.png`; what stands on it (trees, bushes) has its pivot where it touches the ground.
 - Unity's tilemaps were tried: about 5 ms at every zoom, because what is off screen is drawn too.
 - Movement is a straight line to the target. There is no pathfinding and there are no obstacles.
 - For searches use `GridEnvironment.FindClosestTile(center, radius, predicate)`. It skips the center tile. `GetTileAtGridPos*` throws when out of bounds.
@@ -139,7 +139,7 @@ First guesses, to be tuned by playing.
 
 ## Assets
 
-- Ground tiles: 32×32 px at 32 PPU, point filtered (`Sprites/isometric tileset`). Trees: Pixel Art Tree Pack, 100 PPU, point filtered.
+- Ground tiles: 32×32 px at 32 PPU, point filtered (`Sprites/isometric tileset`). Trees and bushes: `Sprites/Nature`, 64 PPU, made with `ArtSource/` (see its README): never edit them by hand, export them again. The Pixel Art Tree Pack and `Sprites/Berries` are no longer used.
 - `house.png` and `constructionSite.png`: 100 PPU, bilinear, so not in the same pixel style.
 - Agent: LPC male sprites with idle and walk in four directions, a blend tree driven by `MoveX`, `MoveY` and `isRunning`. The pack also has unused frames for slash, thrust, watering, sit and more.
 - LPC art needs attribution (OGA-BY, CC-BY-SA or GPL, per file): keep its `credits/` folder. Check the other packs' terms before release.

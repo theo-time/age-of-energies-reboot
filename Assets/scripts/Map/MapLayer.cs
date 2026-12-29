@@ -32,6 +32,9 @@ public abstract class MapLayer
 
   protected abstract int GetSortingOrder(Vector2Int chunk);
 
+  /// <summary>How far sprites may stand from the center of their tile, so that the grid does not show.</summary>
+  protected virtual Vector2 Scatter => Vector2.zero;
+
   /// <summary>Shows a sprite on a tile, or nothing with null.</summary>
   public void Set(Vector2Int position, Sprite sprite)
   {
@@ -57,7 +60,7 @@ public abstract class MapLayer
   {
     int count = Mathf.Min(maxChunks, dirtyChunks.Count);
     for (int i = 0; i < count; i++)
-      dirtyChunks[i].Rebuild(shapes, material, color);
+      dirtyChunks[i].Rebuild(shapes, material, color, Scatter);
     dirtyChunks.RemoveRange(0, count);
   }
 
@@ -108,12 +111,19 @@ public class StandingLayer : MapLayer
 {
   private const int StretchLength = 24;
 
-  public StandingLayer(Transform parent, SpriteShapes shapes, Shader shader, string name)
+  private readonly int orderOffset;
+
+  /// <param name="orderOffset">Breaks the tie between things standing on the same tile: the highest is in front</param>
+  public StandingLayer(Transform parent, SpriteShapes shapes, Shader shader, string name, int orderOffset)
     : base(parent, shapes, shader, name, "Agent", Color.white)
   {
+    this.orderOffset = orderOffset;
   }
+
+  // Less in height, to stay well within the row
+  protected override Vector2 Scatter => new Vector2(0.16f, 0.06f);
 
   protected override Vector2Int GetChunk(Vector2Int position) => new Vector2Int(position.x + position.y, position.x / (StretchLength / 2));
 
-  protected override int GetSortingOrder(Vector2Int chunk) => IsometricUtils.CalculateSortingOrder(IsometricUtils.GridToIso(new Vector2(chunk.x, 0f)));
+  protected override int GetSortingOrder(Vector2Int chunk) => IsometricUtils.CalculateSortingOrder(IsometricUtils.GridToIso(new Vector2(chunk.x, 0f))) + orderOffset;
 }

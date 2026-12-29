@@ -15,11 +15,12 @@ public class Tile : MonoBehaviour
   private LandMap land;
   private int[] reportedAmounts; // What the land map knows, by resource
   private Sprite bareGround;
-  private int treeVariant;
+  private int plantVariant;
   private bool isHovered;
   private bool isSnowy;
+  private bool hasAutumnLeaves;
   private bool showsTree;
-  private bool showsBerries;
+  private BushState shownBush;
 
   private Building currentBuilding;
 
@@ -48,7 +49,7 @@ public class Tile : MonoBehaviour
     map = mapView;
     land = landMap;
     reportedAmounts = new int[landMap.ResourceCount];
-    treeVariant = UnityEngine.Random.Range(0, map.TreeVariantCount);
+    plantVariant = UnityEngine.Random.Range(0, map.TreeVariantCount);
 
     // Pre-populate all resource types for zero-check access
     foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
@@ -59,21 +60,22 @@ public class Tile : MonoBehaviour
     UpdateGround();
   }
 
-  // Trees and berries are drawn above 20% of the most a tile can hold
+  // Trees and berries are drawn above 20% of the most a tile can hold. A picked bush stays, to show where berries will grow back.
   private void UpdateResourceVisuals()
   {
     bool hasTree = Resources.GetAmount(ResourceType.Wood) > Mathf.RoundToInt(config.environment.woodAmount * 0.2f);
     if (hasTree != showsTree)
     {
       showsTree = hasTree;
-      map.SetTree(GridPosition, showsTree, treeVariant);
+      UpdateTree();
     }
 
     bool hasBerries = Resources.GetAmount(ResourceType.Berries) > Mathf.RoundToInt(config.environment.berriesAmount * 0.2f);
-    if (hasBerries != showsBerries)
+    BushState bush = hasBerries ? BushState.Ripe : canGrowResource[ResourceType.Berries] ? BushState.Picked : BushState.None;
+    if (bush != shownBush)
     {
-      showsBerries = hasBerries;
-      UpdateGround();
+      shownBush = bush;
+      UpdateBush();
     }
   }
 
@@ -121,6 +123,16 @@ public class Tile : MonoBehaviour
       return;
     isSnowy = snowy;
     UpdateGround();
+    UpdateTree();
+    UpdateBush();
+  }
+
+  public void SetAutumnLeaves(bool autumnLeaves)
+  {
+    if (hasAutumnLeaves == autumnLeaves)
+      return;
+    hasAutumnLeaves = autumnLeaves;
+    UpdateTree();
   }
 
   /// <summary>Changes the ground for good, such as paving. Snow still covers it.</summary>
@@ -133,7 +145,15 @@ public class Tile : MonoBehaviour
   /// <summary>Shows worked land on the tile. Snow does not cover it.</summary>
   public void SetField(Sprite field) => map.SetField(GridPosition, field);
 
-  private void UpdateGround() => map.SetGround(GridPosition, bareGround, showsBerries, isSnowy);
+  private void UpdateGround() => map.SetGround(GridPosition, bareGround, isSnowy);
+
+  private void UpdateTree()
+  {
+    PlantLook look = isSnowy ? PlantLook.Snowy : hasAutumnLeaves ? PlantLook.Autumn : PlantLook.Green;
+    map.SetTree(GridPosition, showsTree, plantVariant, look);
+  }
+
+  private void UpdateBush() => map.SetBush(GridPosition, shownBush, plantVariant, isSnowy);
 
   public Building GetBuilding()
   {
@@ -187,6 +207,7 @@ public class Tile : MonoBehaviour
       canGrowResource[resourceType] = false;
       Resources.Remove(resourceType, Resources.GetAmount(resourceType));
     }
+    UpdateResourceVisuals();
   }
 
   /// <summary>Whether something stands here, even if its center is on another tile.</summary>
@@ -267,6 +288,7 @@ public class Tile : MonoBehaviour
   public void SetCanGrowResource(ResourceType resourceType, bool canGrow)
   {
     canGrowResource[resourceType] = canGrow; // Direct access, no check needed
+    UpdateResourceVisuals();
   }
 
   public bool GetCanGrowResource(ResourceType resourceType)

@@ -13,4 +13,15 @@ public class SnowCoverTests
   {
     Assert.AreEqual(expected, SnowCover.GetCover(season, year, days, 2f), 0.0001f);
   }
+
+  [TestCase(Season.Spring, 1f, 0f)]
+  [TestCase(Season.Summer, 5f, 0f)]
+  [TestCase(Season.Autumn, 0f, 0f)]
+  [TestCase(Season.Autumn, 1.5f, 0.5f)]
+  [TestCase(Season.Autumn, 5f, 1f)]
+  [TestCase(Season.Winter, 0f, 1f)] // Until the snow covers them
+  public void LeavesTurnInAutumn(Season season, float days, float expected)
+  {
+    Assert.AreEqual(expected, SnowCover.GetAutumnLeaves(season, days, 3f), 0.0001f);
+  }
 }

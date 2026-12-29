@@ -1,6 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>What the season does to a plant.</summary>
+public enum PlantLook
+{
+  Green,
+  Autumn,
+  Snowy
+}
+
+public enum BushState
+{
+  None,
+  Picked,
+  Ripe
+}
+
 /// <summary>
 /// Draws what lies or grows on the map: ground, fields, trees. Tiles tell it what they look like, it never reads the simulation.
 /// Buildings and villagers are few and draw themselves.
@@ -10,9 +25,35 @@ public class MapView : MonoBehaviour
   [System.Serializable]
   public class TreeLook
   {
-    public Sprite sprite;
-    public Vector2 offset;
-    public Vector2 scale = Vector2.one;
+    public Sprite green;
+    [Tooltip("Leave empty for a tree that stays green")]
+    public Sprite autumn;
+    public Sprite snowy;
+
+    public Sprite Get(PlantLook look)
+    {
+      if (look == PlantLook.Snowy)
+        return snowy;
+      return look == PlantLook.Autumn && autumn != null ? autumn : green;
+    }
+  }
+
+  [System.Serializable]
+  public class BushLook
+  {
+    public Sprite ripe;
+    public Sprite picked;
+    public Sprite ripeSnowy;
+    public Sprite pickedSnowy;
+
+    public Sprite Get(BushState state, bool isSnowy)
+    {
+      if (state == BushState.None)
+        return null;
+      if (state == BushState.Ripe)
+        return isSnowy ? ripeSnowy : ripe;
+      return isSnowy ? pickedSnowy : picked;
+    }
   }
 
   [SerializeField] private Shader shader;
@@ -20,11 +61,10 @@ public class MapView : MonoBehaviour
   [Header("Ground")]
   [SerializeField] private Sprite grass;
   [SerializeField] private Sprite snow;
-  [SerializeField] private Sprite berriesOnGrass;
-  [SerializeField] private Sprite berriesOnSnow;
 
-  [Header("Trees")]
+  [Header("Plants (pivot of the sprites where they touch the ground)")]
   [SerializeField] private TreeLook[] trees;
+  [SerializeField] private BushLook[] bushes;
 
   [Header("Highlight")]
   [SerializeField] private Sprite highlight;
@@ -45,20 +85,19 @@ public class MapView : MonoBehaviour
   private MapLayer fields;
   private MapLayer highlights;
   private MapLayer forest;
+  private MapLayer undergrowth;
 
   public int TreeVariantCount => trees.Length;
 
   /// <summary>Call this before any tile is created.</summary>
   public void Initialize()
   {
-    foreach (TreeLook tree in trees)
-      shapes.Add(tree.sprite, tree.offset, tree.scale);
-
     ground = AddFlatLayer("Ground", GroundOrder, Color.white);
     fields = AddFlatLayer("Fields", FieldOrder, Color.white);
     highlights = AddFlatLayer("Highlight", HighlightOrder, highlightColor);
-    forest = new StandingLayer(transform, shapes, shader, "Trees");
-    layers.Add(forest);
+    forest = AddStandingLayer("Trees", 0);
+    // Just behind what stands on the same tile, so that a villager picking berries hides the bush, not the other way round
+    undergrowth = AddStandingLayer("Bushes", -1);
   }
 
   // After the simulation and the interface, so that all changes of a frame are drawn together
@@ -83,17 +122,20 @@ public class MapView : MonoBehaviour
     return layer;
   }
 
-  /// <param name="bare">What the ground is without snow and berries, or null for grass</param>
-  public void SetGround(Vector2Int position, Sprite bare, bool hasBerries, bool isSnowy)
+  private MapLayer AddStandingLayer(string layerName, int orderOffset)
   {
-    Sprite sprite;
-    if (hasBerries)
-      sprite = isSnowy ? berriesOnSnow : berriesOnGrass;
-    else if (isSnowy)
-      sprite = snow;
+    var layer = new StandingLayer(transform, shapes, shader, layerName, orderOffset);
+    layers.Add(layer);
+    return layer;
+  }
+
+  /// <param name="bare">What the ground is without snow, or null for grass</param>
+  public void SetGround(Vector2Int position, Sprite bare, bool isSnowy)
+  {
+    if (isSnowy)
+      ground.Set(position, snow);
     else
-      sprite = bare != null ? bare : grass;
-    ground.Set(position, sprite);
+      ground.Set(position, bare != null ? bare : grass);
   }
 
   /// <summary>Shows worked land over the ground, snow included, or removes it with null.</summary>
@@ -101,8 +143,14 @@ public class MapView : MonoBehaviour
 
   public void SetHighlight(Vector2Int position, bool isOn) => highlights.Set(position, isOn ? highlight : null);
 
-  public void SetTree(Vector2Int position, bool isStanding, int variant)
+  public void SetTree(Vector2Int position, bool isStanding, int variant, PlantLook look)
   {
-    forest.Set(position, isStanding ? trees[variant].sprite : null);
+    forest.Set(position, isStanding ? trees[variant].Get(look) : null);
+  }
+
+  /// <param name="variant">Any number: it is brought back to the bushes there are</param>
+  public void SetBush(Vector2Int position, BushState state, int variant, bool isSnowy)
+  {
+    undergrowth.Set(position, bushes[variant % bushes.Length].Get(state, isSnowy));
   }
 }

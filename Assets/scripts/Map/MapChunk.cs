@@ -12,6 +12,8 @@ public class MapChunk
   private static readonly List<Color> colors = new List<Color>();
   private static readonly List<int> triangles = new List<int>();
 
+  private const float PixelsPerUnit = 64f; // Of the plant sprites
+
   private readonly SortedList<Vector2Int, Sprite> sprites = new SortedList<Vector2Int, Sprite>(new BackToFront());
   private readonly MeshRenderer renderer;
   private readonly Mesh mesh;
@@ -48,7 +50,8 @@ public class MapChunk
     return true;
   }
 
-  public void Rebuild(SpriteShapes shapes, Material material, Color color)
+  /// <param name="scatter">How far sprites may stand from the center of their tile, in map units</param>
+  public void Rebuild(SpriteShapes shapes, Material material, Color color, Vector2 scatter)
   {
     IsDirty = false;
     vertices.Clear();
@@ -59,7 +62,7 @@ public class MapChunk
     foreach (KeyValuePair<Vector2Int, Sprite> tile in sprites)
     {
       SpriteShape shape = shapes.Get(tile.Value);
-      Vector3 center = IsometricUtils.GridToIso(tile.Key);
+      Vector3 center = IsometricUtils.GridToIso(tile.Key) + GetScatter(tile.Key, scatter);
       int firstVertex = vertices.Count;
       foreach (Vector3 vertex in shape.Vertices)
       {
@@ -78,6 +81,18 @@ public class MapChunk
     mesh.SetTriangles(triangles, 0); // Also computes the bounds
     renderer.sharedMaterial = material;
     renderer.enabled = sprites.Count > 0;
+  }
+
+  // Always the same for a tile, on whole pixels to keep the sprites sharp
+  private static Vector2 GetScatter(Vector2Int position, Vector2 scatter)
+  {
+    if (scatter == Vector2.zero)
+      return Vector2.zero;
+    uint hash = (uint)(position.x * 374761393) ^ (uint)(position.y * 668265263);
+    hash = (hash ^ (hash >> 13)) * 1274126177u;
+    float x = (hash & 0xFF) / 127.5f - 1f;
+    float y = ((hash >> 16) & 0xFF) / 127.5f - 1f;
+    return new Vector2(Mathf.Round(x * scatter.x * PixelsPerUnit), Mathf.Round(y * scatter.y * PixelsPerUnit)) / PixelsPerUnit;
   }
 
   public void Destroy() => Object.Destroy(mesh);

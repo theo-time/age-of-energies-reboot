@@ -1,0 +1,54 @@
+"""Flat 64x32 ground tiles, several per terrain, plus the fringes that blend one terrain into the next."""
+import numpy as np
+from PIL import Image
+W, H = 64, 32
+def hx(*c): return np.array([[int(h[i:i+2], 16) for i in (0, 2, 4)] for h in c], float)
+TERRAIN = {'water': hx('2f6f96', '3a7ea6', '4a92b8', '7fbcd4'), 'sand': hx('c9a565', 'd6b577', 'dfc288', 'ead3a2'), 'rock': hx('77746f', '878480', '96938d', 'aeaba3'),
+           'grass': hx('6f9440', '7ba04a', '86ab52', 'a0c063'), 'snow': hx('d3deea', 'e2eaf3', 'ecf2f8', 'ffffff')}
+ORDER = ['water', 'sand', 'rock', 'grass', 'snow']            # the later one spreads over the earlier one
+yy, xx = np.mgrid[0:H, 0:W]; cx, cy = (xx + .5 - W / 2) / (W / 2), (H / 2 - yy - .5) / (H / 2)
+GX, GY = (cx + cy) / 2 + .5, (cy - cx) / 2 + .5              # position inside the tile, 0 to 1, same axes as the game grid
+MASK = np.abs(cx) + np.abs(cy) <= 1.0001
+def put(a, x, y, c):
+    if 0 <= x < W and 0 <= y < H and MASK[y, x]: a[y, x] = c
+def tile(t, v):
+    r = np.random.default_rng(v * 97 + ORDER.index(t)); c = TERRAIN[t]; a = np.tile(c[1], (H, W, 1))
+    pts = lambda n: zip(r.integers(4, W - 4, n), r.integers(3, H - 3, n))
+    if t == 'grass':
+        for x, y in pts(16): put(a, x, y, c[2]); put(a, x + 1, y, c[2])
+        for x, y in pts(9): put(a, x, y, c[0]); put(a, x + 1, y, c[0])
+        for x, y in pts((2, 4, 3, 5)[v % 4]):                 # tufts
+            for dx, h in ((-2, 2), (0, 3), (2, 2)):
+                for k in range(h): put(a, x + dx, y - k, c[0] if k < h - 1 else c[3])
+        if v % 4 == 3:
+            for x, y in pts(3): put(a, x, y, (240, 232, 190)); put(a, x + 1, y, (240, 232, 190)); put(a, x, y - 1, (228, 190, 80))
+    elif t == 'sand':
+        for x, y in pts(7):
+            for k in range(r.integers(5, 12)): put(a, x + k, y + int(1.3 * np.sin(k * .55)), c[2]); put(a, x + k, y + 1 + int(1.3 * np.sin(k * .55)), c[0])
+        for x, y in pts(4): put(a, x, y, c[3])
+    elif t == 'rock':
+        s = np.column_stack([r.random(9), r.random(9)]); d = np.hypot(GX[..., None] - s[:, 0], GY[..., None] - s[:, 1]); o = np.sort(d, -1); near = d.argmin(-1)
+        a = c[1 + near % 2]; a = np.where((o[..., 1] - o[..., 0] < .035)[..., None], c[0], a)
+        edge = np.minimum(np.minimum(GX, 1 - GX), np.minimum(GY, 1 - GY)) < .06; a = np.where(edge[..., None], c[1], a)
+        for x, y in pts(6): put(a, x, y, c[3]); put(a, x + 1, y, c[3])
+    elif t == 'water':
+        for x, y in pts(6):
+            n = r.integers(4, 10)
+            for k in range(n): put(a, x + k, y, c[2])
+            if r.random() < .4: [put(a, x + 1 + k, y - 1, c[3]) for k in range(n - 3)]
+        for x, y in pts(4): [put(a, x + k, y, c[0]) for k in range(6)]
+    else:
+        for x, y in pts(7): [put(a, x + k, y, c[2]) for k in range(5)]
+        for x, y in pts(5): [put(a, x + k, y, c[0]) for k in range(3)]
+        for x, y in pts(3): put(a, x, y, c[3])
+    return np.dstack([a, MASK * 255.]).astype('uint8')
+def wob(u, s): return .17 + .055 * np.sin(2 * np.pi * (2 * u + s * .37)) + .04 * np.sin(2 * np.pi * (5 * u + s * .61)) - .055 * np.sin(2*np.pi*s*.37) - .04 * np.sin(2*np.pi*s*.61)
+SIDES = {(1, 0): (1 - GX, GY), (-1, 0): (GX, GY), (0, 1): (1 - GY, GX), (0, -1): (GY, GX)}
+def fringe(t, sides, corners, v=0):
+    """Terrain t spilling into a tile from neighbours. sides, corners: grid directions where t is."""
+    a = tile(t, v).copy(); m = np.zeros((H, W), bool)
+    for i, (k, (d, u)) in enumerate(SIDES.items()):
+        if k in sides: m |= d < wob(u, i)
+    for sx, sy in corners: m |= np.hypot((1 - GX) if sx > 0 else GX, (1 - GY) if sy > 0 else GY) < .17
+    inner = m.copy(); rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)) & MASK
+    a[rim, :3] = TERRAIN[t][0]; a[..., 3] = np.where(m & MASK, 255, 0); return a
