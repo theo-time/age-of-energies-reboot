@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image
 W, H, FRAMES, PUFFS = 44, 64, 12, 4                                              # the chimney is in the middle of the bottom edge
-SHADE = ((92, 98, 112), (134, 140, 152), (182, 187, 196))
+SHADE = ((62, 67, 80), (98, 104, 117), (142, 148, 160))
 def frame(i):
     a = np.zeros((H, W, 4)); yy, xx = np.mgrid[0:H, 0:W]
     for p in range(PUFFS):

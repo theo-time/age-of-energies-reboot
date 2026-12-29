@@ -9,14 +9,14 @@ public class FootPaths : MonoBehaviour
 {
   [Min(1)]
   [Tooltip("Steps on a tile before its grass gives way")]
-  [SerializeField] private float stepsToPath = 25f;
+  [SerializeField] private float stepsToPath = 8f;
 
   [Min(0)]
   [Tooltip("The grass grows back when fewer steps than this still show")]
-  [SerializeField] private float stepsToGrass = 12f;
+  [SerializeField] private float stepsToGrass = 4f;
 
   [Range(0f, 0.99f)]
-  [Tooltip("Share of the steps that still shows a day later. 0.8: a tile needs 5 steps a day to become a path.")]
+  [Tooltip("Share of the steps that still shows a day later. With 0.8, 2 steps a day are enough in the long run to make a path from 8 steps.")]
   [SerializeField] private float keptPerDay = 0.8f;
 
   private GroundWear wear;
