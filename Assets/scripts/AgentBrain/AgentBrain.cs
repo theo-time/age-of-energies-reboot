@@ -6,6 +6,10 @@ public class AgentBrain
 {
   public int brainTick { get; private set; } = 0;
 
+  /// <summary>Simulation ticks since the last time the villager thought. Work done in between is proportional to it.</summary>
+  public int ElapsedTicks { get; private set; }
+  private int lastTickAge;
+
   private readonly Agent agent;
   private readonly AgentLogger logger;
   private readonly GameConfig config;
@@ -37,7 +41,7 @@ public class AgentBrain
             new DepartureNeed(),
             new StarvationNeed(config),
             new ExhaustionNeed(config),
-            new HungerNeed(config),
+            new HungerNeed(),
             new RestNeed(),
             new WarmthNeed(config),
             new ShelterNeed(),
@@ -70,6 +74,8 @@ public class AgentBrain
   public void Tick()
   {
     brainTick++;
+    ElapsedTicks = agent.age - lastTickAge;
+    lastTickAge = agent.age;
     if (config?.debug.enableAgentStateLogs ?? true)
     {
       logger?.LogStateIfChanged(agent, currentNeed, currentTask);

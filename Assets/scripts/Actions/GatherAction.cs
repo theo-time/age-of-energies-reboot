@@ -4,6 +4,16 @@
 /// </summary>
 public static class GatherAction
 {
+  /// <summary>One moment of work on a tile. Units come one by one, at the pace set in GameConfig.</summary>
+  /// <param name="leaveOnTile">What must stay on the tile</param>
+  public static void Work(Agent agent, Tile tile, ResourceType resourceType, int leaveOnTile = 0)
+  {
+    float work = agent.Rates.GetGatheringPerTick(resourceType) * agent.Brain.ElapsedTicks;
+    int units = agent.Gathering.Work(tile, resourceType, work);
+    int available = tile.GetResourceAmount(resourceType) - leaveOnTile;
+    Execute(agent, tile, resourceType, units < available ? units : available);
+  }
+
   /// <returns>True if something was gathered</returns>
   public static bool Execute(Agent agent, Tile tile, ResourceType resourceType, int amount)
   {

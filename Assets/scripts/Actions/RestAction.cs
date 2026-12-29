@@ -22,8 +22,9 @@ public static class RestAction
   /// <summary>
   /// Agent rests and restores energy.
   /// </summary>
+  /// <param name="ticks">How long this moment of rest lasted</param>
   /// <returns>Amount of energy restored</returns>
-  public static float Execute(Agent agent, GameConfig config)
+  public static float Execute(Agent agent, int ticks, GameConfig config)
   {
     // Ensure resting flag is set
     if (!agent.isResting)
@@ -32,11 +33,11 @@ public static class RestAction
     }
 
     float restoreRate = agent.isInHome
-      ? config.agent.energyRestorePerTickInHome
-      : config.agent.energyRestorePerTickOutside;
+      ? agent.Rates.EnergyGainPerTickAtHome
+      : agent.Rates.EnergyGainPerTickOutside;
 
     float oldEnergy = agent.energy;
-    agent.energy += restoreRate;
+    agent.energy += restoreRate * ticks;
     agent.energy = Mathf.Min(agent.energy, config.agent.maxEnergy);
     float energyRestored = agent.energy - oldEnergy;
 

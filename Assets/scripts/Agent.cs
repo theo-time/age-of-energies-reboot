@@ -98,6 +98,9 @@ public class Agent : MonoBehaviour, IGiftReceiver
   /// <summary>What this villager knows about the land.</summary>
   public VillagerKnowledge Knowledge { get; private set; }
 
+  /// <summary>The berries or the tree this villager is busy with.</summary>
+  public GatheringWork Gathering { get; } = new GatheringWork();
+
   /// <summary>From the moment energy gets low until it is full again.</summary>
   public bool IsTired { get; private set; }
 
@@ -108,8 +111,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
   private GameConfig config;
 
   private GameCalendar calendar;
-  private float warmthLossPerTick;
-  private float warmthGainPerTick;
+  private SimulationRates rates;
 
   /// <summary>1 = fine, 0 = dead: the worse of hunger and cold. Tiredness is told apart by energy.</summary>
   public float Health01 => Mathf.Clamp01(Mathf.Min(1f - hunger / config.agent.maxHunger, warmth / config.cold.maxWarmth));
@@ -118,7 +120,8 @@ public class Agent : MonoBehaviour, IGiftReceiver
   public bool IsFertile => hunger < config.agent.reproductionHungerThreshold;
 
   // Public config accessors
-  public float HungerThreshold => config?.agent.hungerThreshold ?? 70f;
+  public SimulationRates Rates => rates;
+  public float HungerThreshold => rates.HungryAt;
   public float StoreMealHungerThreshold => config.village.storeMealHungerThreshold;
   public float EnergyThreshold => config?.agent.energyThreshold ?? 30f;
   public AgentBrain Brain => brain;
@@ -147,8 +150,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
     calendar = TimeManager.Instance.Calendar;
     Loyalty = new Loyalty(gameConfig.loyalty);
     lastLoyaltyDay = calendar.Day;
-    warmthLossPerTick = gameConfig.cold.maxWarmth / (gameConfig.cold.daysToFreeze * calendar.TicksPerDay);
-    warmthGainPerTick = gameConfig.cold.maxWarmth / (gameConfig.cold.daysToWarmUp * calendar.TicksPerDay);
+    rates = TimeManager.Instance.Rates;
 
     // Random offset to distribute brain ticks across simulation ticks
     brainTickOffset = Random.Range(0, Mathf.Max(1, gameConfig.agent.brainTickRate));
@@ -192,7 +194,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
   {
     // Life logic 
     age += 1;
-    hunger += config.agent.hungerIncreasePerTick;
+    hunger += rates.HungerPerTick;
 
     // Before energy goes down again: a full night is over as soon as it is reached
     if (energy < config.agent.energyThreshold)
@@ -203,13 +205,13 @@ public class Agent : MonoBehaviour, IGiftReceiver
     // Only decrease energy if not resting
     if (!isResting)
     {
-      energy -= config.agent.energyDecreasePerTick;
+      energy -= rates.EnergyLossPerTick;
     }
 
     if (IsInTheCold())
-      warmth -= warmthLossPerTick;
+      warmth -= rates.WarmthLossPerTick;
     else if (warmth < config.cold.maxWarmth)
-      warmth = Mathf.Min(warmth + warmthGainPerTick, config.cold.maxWarmth);
+      warmth = Mathf.Min(warmth + rates.WarmthGainPerTick, config.cold.maxWarmth);
 
     if (calendar.Day != lastLoyaltyDay)
     {
@@ -217,14 +219,8 @@ public class Agent : MonoBehaviour, IGiftReceiver
       Loyalty.EndDay(hunger, !IsInTheCold(), HasHome(), Village.Policy.TaxRate);
     }
 
-    // Log critical hunger state for debugging
-    // if (hunger >= config.agent.hungerThreshold && age % 100 == 0)
-    // {
-    //   logger?.LogInfo($"Hunger status: {hunger:F1}/{config.agent.maxHunger} (threshold: {config.agent.hungerThreshold})");
-    // }
-
     // Reproduce with probability (only if hunger is below threshold)
-    if (IsFertile && Random.value < config.agent.reproductionProbability && config.agent.enableReproduce)
+    if (IsFertile && Random.value < rates.BirthChancePerTick && config.agent.enableReproduce)
     {
       Reproduce();
     }
@@ -234,12 +230,6 @@ public class Agent : MonoBehaviour, IGiftReceiver
     {
       brain.Tick();
     }
-    // CRITICAL: if hunger or energy is critical, force brain tick regardless of schedule
-    else if (hunger >= config.agent.maxHunger * 0.9f || energy <= config.agent.maxEnergy * 0.1f)
-    {
-      brain.Tick();
-    }
-
 
     Move();
     if (isLeavingMap)
@@ -279,7 +269,7 @@ public class Agent : MonoBehaviour, IGiftReceiver
       return;
     }
 
-    gridPosition += direction * config.agent.moveSpeed;
+    gridPosition += direction * rates.WalkPerTick;
 
     // Clamp grid position to grid bounds
     // Tiles are at integer positions (0, 1, ..., gridWidth-1) with centered pivots
@@ -379,10 +369,10 @@ public class Agent : MonoBehaviour, IGiftReceiver
 
   void CheckDeath()
   {
-    if (config.agent.enableDie && (age >= config.agent.naturalDeathAge || hunger >= config.agent.maxHunger || warmth <= 0 || energy <= 0))
+    if (config.agent.enableDie && (age >= rates.LifespanTicks || hunger >= config.agent.maxHunger || warmth <= 0 || energy <= 0))
     {
       // Log critical info before death for debugging
-      string deathReason = age >= config.agent.naturalDeathAge ? "Old Age" :
+      string deathReason = age >= rates.LifespanTicks ? "Old Age" :
                           hunger >= config.agent.maxHunger ? "Starvation" :
                           warmth <= 0 ? "Cold" :
                           "Exhaustion";
@@ -479,11 +469,6 @@ public class Agent : MonoBehaviour, IGiftReceiver
       Vector2 spawnIsoPos = IsometricUtils.GridToIso(gridPosition);
       populationManager.RecordBirth(new Vector3(spawnIsoPos.x, spawnIsoPos.y, renderZ));
     }
-  }
-
-  public float GetBuildingSpeed()
-  {
-    return config.agent.buildingSpeed;
   }
 
   public void SetIsMoving(bool moving)

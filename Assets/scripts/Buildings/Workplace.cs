@@ -16,14 +16,14 @@ public abstract class Workplace : Building
   /// <summary>Whether somebody holding this place has something to do now.</summary>
   protected abstract bool HasWork(int place);
 
-  /// <summary>One brain tick of work.</summary>
-  protected abstract void Work(int place);
+  /// <summary>Some work, during the given number of simulation ticks.</summary>
+  protected abstract void Work(int place, int ticks);
 
   /// <summary>Where the worker stands today.</summary>
   protected virtual Tile GetWorkTile(int place) => Tile;
 
   public bool HasWorkFor(Agent worker) => HasWork(GetPlace(worker));
-  public void Work(Agent worker) => Work(GetPlace(worker));
+  public void Work(Agent worker) => Work(GetPlace(worker), worker.Brain.ElapsedTicks);
   public Tile GetWorkTile(Agent worker) => GetWorkTile(GetPlace(worker));
 
   /// <summary>Whether a newcomer would have something to do right now.</summary>

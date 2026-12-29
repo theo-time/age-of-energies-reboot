@@ -41,7 +41,7 @@ public class StatisticsManager : MonoBehaviour
   public int SnapshotCount => snapshots.Count;
 
   /// <summary>One record per day since the start of the game, for the charts. Never trimmed.</summary>
-  public VillageHistory History { get; } = new VillageHistory();
+  public VillageHistory History { get; private set; }
 
   void Awake()
   {
@@ -51,6 +51,7 @@ public class StatisticsManager : MonoBehaviour
       return;
     }
     Instance = this;
+    History = new VillageHistory(TimeManager.Instance.Calendar.DaysPerSeason);
   }
 
   void Start()

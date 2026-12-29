@@ -6,9 +6,9 @@ using UnityEngine;
 /// </summary>
 public class SnowCover : MonoBehaviour
 {
-  [Min(0.1f)]
-  [Tooltip("Days for the snow to cover, or leave, the whole map")]
-  [SerializeField] private float daysToCover = 2f;
+  [Range(0.01f, 1f)]
+  [Tooltip("Share of the season for the snow to cover, or leave, the whole map")]
+  [SerializeField] private float seasonShareToCover = 0.13f;
 
   // The ground is redrawn at each step, not at each frame
   private const int Steps = 40;
@@ -23,7 +23,7 @@ public class SnowCover : MonoBehaviour
 
   void Update()
   {
-    float cover = GetCover(calendar.Season, calendar.Year, calendar.DayOfSeason - 1 + calendar.DayProgress01, daysToCover);
+    float cover = GetCover(calendar.Season, calendar.Year, calendar.DayOfSeason - 1 + calendar.DayProgress01, seasonShareToCover * calendar.DaysPerSeason);
     cover = Mathf.Round(cover * Steps) / Steps;
     if (cover == shownCover)
       return;

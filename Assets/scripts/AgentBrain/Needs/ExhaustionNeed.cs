@@ -24,7 +24,7 @@ public class ExhaustionNeed : Need
     if (agent.HasHome())
     {
       float distance = Vector2.Distance(agent.gridPosition, agent.homeBuilding.Tile.GridPosition);
-      energyToGoHome = distance / settings.moveSpeed * settings.energyDecreasePerTick;
+      energyToGoHome = distance / agent.Rates.WalkPerTick * agent.Rates.EnergyLossPerTick;
     }
     return agent.energy >= settings.exhaustedEnergy + energyToGoHome;
   }

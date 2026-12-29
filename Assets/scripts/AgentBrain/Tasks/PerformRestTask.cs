@@ -29,7 +29,7 @@ public class PerformRestTask : Task
     }
 
     // Restore energy using RestAction
-    float energyRestored = RestAction.Execute(agent, config);
+    RestAction.Execute(agent, agent.Brain.ElapsedTicks, config);
   }
 
   protected override bool CheckIfComplete()

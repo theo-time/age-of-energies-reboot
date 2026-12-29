@@ -13,25 +13,25 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: 
   agent:
-    moveSpeed: 0.02
-    buildingSpeed: 0.005
-    hungerIncreasePerTick: 0.02
+    wakingHours: 1120
+    sleepHours: 35
+    sleepHoursOutside: 140
+    tilesPerWakingDay: 5.818182
+    woodPerWakingDay: 58.181818
+    foodPerYear: 360
+    daysBetweenMeals: 5
+    childrenPerYear: 0.27
+    lifespanYears: 55
     startingHunger: 10
-    energyDecreasePerTick: 0.005
     startingEnergy: 80
-    reproductionProbability: 0.000015
     reproductionHungerThreshold: 30
     brainTickRate: 5
-    naturalDeathAge: 1000000
-    hungerThreshold: 30
     maxHunger: 100
     energyThreshold: 30
     provisionDays: 5
     starvingHunger: 60
     exhaustedEnergy: 10
     maxEnergy: 100
-    energyRestorePerTickOutside: 0.2
-    energyRestorePerTickInHome: 0.8
     enableDie: 1
     enableReproduce: 1
   population:
@@ -39,6 +39,7 @@ MonoBehaviour:
     spawnAreaMin: {x: 35, y: 35}
     spawnAreaMax: {x: 45, y: 45}
   environment:
+    regrowthChecksPerYear: 3
     gridWidth: 80
     gridHeight: 80
     tileSize: 1
@@ -50,7 +51,6 @@ MonoBehaviour:
     berriesTileCount: 1000
     berriesAmount: 100
     resourceVisualThreshold: 1
-    replenishmentTickInterval: 6000
     bareLandRegrowthChance: 0.03
     replenishmentBatchCount: 10
   buildings:
@@ -104,7 +104,7 @@ MonoBehaviour:
   farm:
     workers: 2
     foodPerHarvest: 1440
-    workDaysPerWorker: 12
+    workDaysPerWorker: 12.375
   cold:
     heatingWoodPerWinter: 150
     heatingTickInterval: 30

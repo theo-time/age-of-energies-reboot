@@ -25,7 +25,7 @@ public class ConstructBuildingTask : Task
     if (agent.IsMoving)
       agent.stopMoving();
 
-    site.WorkOn(agent.GetBuildingSpeed());
+    site.WorkOn(agent.Rates.GetWorkPerTick(site.TargetData.WorkDays) * agent.Brain.ElapsedTicks);
   }
 
   protected override bool CheckIfComplete()

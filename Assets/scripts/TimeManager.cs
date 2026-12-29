@@ -29,6 +29,8 @@ public class TimeManager : MonoBehaviour
   public long budgetLimitedFrames { get; private set; }
   // Days, seasons and years. Available from Awake on.
   public GameCalendar Calendar { get; private set; }
+  // The settings in amounts per tick. Available from Awake on.
+  public SimulationRates Rates { get; private set; }
   public float currentTicksPerSecond { get; private set; }
   public float currentFramesPerSecond { get; private set; }
   public float simulationBacklogSeconds => tickAccumulator;
@@ -58,12 +60,15 @@ public class TimeManager : MonoBehaviour
     if (config == null)
       Debug.LogError("TimeManager: GameConfig is not assigned!");
     Calendar = new GameCalendar(config.calendar.ticksPerDay, config.calendar.daysPerSeason);
+    Rates = new SimulationRates(config);
+    config.Changed += Rates.Refresh;
 
     ApplyRenderCap();
   }
 
   void OnDestroy()
   {
+    config.Changed -= Rates.Refresh;
     PointerOverUI.Unregister(IsMouseOverDebugPanel);
   }
 

@@ -19,6 +19,7 @@ MonoBehaviour:
   - resourceType: 0
     amount: 500
   HousingCapacity: 0
+  WorkDays: 3.4375
   FootprintRadius: 0
   ClearsLand: 0
   FoodStorage: 2000

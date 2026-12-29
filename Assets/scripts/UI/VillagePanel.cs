@@ -69,7 +69,7 @@ public class VillagePanel : MonoBehaviour
 
     return new[]
     {
-      new ChartPage { Tab = "People", Caption = $"Births and losses of the last {VillageHistory.PopulationWindow} days", Lines = new[] {
+      new ChartPage { Tab = "People", Caption = $"Births and losses of the last {history.PopulationWindow} days", Lines = new[] {
         Line("Villagers", VillageMetric.Villagers, LineChart.Amber),
         Line("Born", VillageMetric.RecentBirths, LineChart.Green),
         Line("Lost", VillageMetric.RecentLosses, LineChart.Blue) } },

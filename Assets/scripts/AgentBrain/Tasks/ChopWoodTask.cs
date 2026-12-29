@@ -18,7 +18,7 @@ public class ChopWoodTask : Task
     // The law is checked again here: a tile can be closed while the villager is on the way
     if (CanChop(agent.currentTile))
     {
-      GatherAction.Execute(agent, agent.currentTile, ResourceType.Wood, 1);
+      GatherAction.Work(agent, agent.currentTile, ResourceType.Wood);
       agent.stopMoving(); // Also clears the target flag
     }
     else if (CanChop(agent.targetTile))

@@ -23,7 +23,6 @@ public class CropField : Workplace
   private GameCalendar calendar;
   private CommonStore store;
   private Production production;
-  private float workPerBrainTick;
 
   private List<Tile> land;
 
@@ -46,7 +45,6 @@ public class CropField : Workplace
     SetPlaces(config.farm.workers);
 
     calendar = TimeManager.Instance.Calendar;
-    workPerBrainTick = config.agent.brainTickRate / (config.farm.workDaysPerWorker * calendar.TicksPerDay);
     calendar.SeasonStarted += OnSeasonStarted;
     calendar.DayStarted += OnDayStarted;
     UpdateLook();
@@ -62,7 +60,10 @@ public class CropField : Workplace
 
   protected override bool HasWork(int place) => IsGrowingSeason && crop.NeedsWork(place);
 
-  protected override void Work(int place) => crop.Tend(place, workPerBrainTick);
+  protected override void Work(int place, int ticks)
+  {
+    crop.Tend(place, TimeManager.Instance.Rates.GetWorkPerTick(config.farm.workDaysPerWorker) * ticks);
+  }
 
   // Workers go over the whole field, one tile a day, and never share a tile
   protected override Tile GetWorkTile(int place) => land[(calendar.Day + place * land.Count / Places) % land.Count];

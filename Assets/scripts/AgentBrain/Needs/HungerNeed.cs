@@ -2,17 +2,12 @@ using UnityEngine;
 
 public class HungerNeed : Need
 {
-  private readonly GameConfig config;
-
-  public HungerNeed(GameConfig gameConfig) : base(NeedPriority.Hunger)
-  {
-    config = gameConfig;
-  }
+  public HungerNeed() : base(NeedPriority.Hunger) { }
 
   public override string Name => "Hunger";
 
   public override bool IsFulfilled(Agent agent)
   {
-    return agent.hunger < config.agent.hungerThreshold;
+    return agent.hunger < agent.HungerThreshold;
   }
 }

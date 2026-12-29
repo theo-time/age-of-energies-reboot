@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /// <summary>
 /// Centralized game configuration using ScriptableObject.
@@ -55,80 +54,106 @@ public class GameConfig : ScriptableObject
   [Header("Camera Configuration")]
   public CameraConfig camera = new CameraConfig();
 
+  /// <summary>Raised when a setting is changed by hand in the Editor, so that a running game follows.</summary>
+  public event System.Action Changed;
+
+  void OnValidate() => Changed?.Invoke();
+
+  /// <summary>
+  /// Villagers. Durations are in hours, days and years, never in ticks: SimulationRates converts them.
+  /// Work is counted in waking days, the time one villager is awake in a day.
+  /// </summary>
   [System.Serializable]
   public class AgentConfig
   {
-    [Header("Movement")]
-    [Tooltip("Agent movement speed in units per tick")]
-    public float moveSpeed = 0.03f;
+    [Header("Waking and sleeping")]
+    [Min(0.1f)]
+    [Tooltip("Hours a rested villager stays awake before being tired (energy from its maximum to the threshold)")]
+    public float wakingHours = 16f;
 
-    [Header("Building")]
-    [Tooltip("Construction progress per tick")]
-    public float buildingSpeed = 0.0005f;
+    [Min(0.1f)]
+    [Tooltip("Hours a tired villager sleeps at home to be fully rested")]
+    public float sleepHours = 8f;
 
-    [Header("Life Cycle")]
-    [FormerlySerializedAs("starvationRate")]
-    [Tooltip("Hunger increase per tick")]
-    public float hungerIncreasePerTick = 0.01f;
+    [Min(0.1f)]
+    [Tooltip("The same without a home")]
+    public float sleepHoursOutside = 12f;
 
-    [Tooltip("Starting hunger level (randomized ±20% at spawn)")]
-    public float startingHunger = 30f;
+    [Header("Work and movement, per waking day")]
+    [Min(0.1f)]
+    [Tooltip("Tiles walked in a waking day of walking")]
+    public float tilesPerWakingDay = 64f;
 
-    [Tooltip("Energy decrease per tick")]
-    public float energyDecreasePerTick = 0.005f;
+    [Min(1f)]
+    [Tooltip("Wood chopped in a waking day of chopping")]
+    public float woodPerWakingDay = 250f;
 
-    [Tooltip("Starting energy level (randomized ±20% at spawn)")]
-    public float startingEnergy = 80f;
+    [Header("Food. One food takes away one point of hunger")]
+    [Min(0f)]
+    [Tooltip("Food one villager eats in a year")]
+    public float foodPerYear = 360f;
 
-    [FormerlySerializedAs("reproductionRate")]
-    [Tooltip("Probability of reproduction per tick (0.001 = 0.1% chance per tick)")]
-    public float reproductionProbability = 0.001f;
-
-    [Tooltip("Hunger level above which reproduction is suppressed")]
-    public float reproductionHungerThreshold = 60f;
-
-    [Header("Performance")]
-    [Min(1)]
-    [Tooltip("Agent brain updates every N simulation ticks (higher = better performance, lower responsiveness)")]
-    public int brainTickRate = 5;
-
-    [Tooltip("Age at which agent dies naturally")]
-    public int naturalDeathAge = 1000000;
-
-    [Header("Needs Thresholds")]
-    [Tooltip("Hunger level that triggers urgent need")]
-    public float hungerThreshold = 70f;
-
-    [Tooltip("Maximum hunger before death")]
-    public float maxHunger = 100f;
-
-    [Tooltip("Energy level below which rest is needed")]
-    public float energyThreshold = 30f;
+    [Min(0.1f)]
+    [Tooltip("Days after a full meal before a villager is hungry again")]
+    public float daysBetweenMeals = 1f;
 
     [Min(0f)]
     [Tooltip("Days of food a villager takes along when leaving the bushes after a meal")]
-    public float provisionDays = 5f;
+    public float provisionDays = 2f;
 
     [Tooltip("Hunger from which a villager looks for food even when exhausted")]
     public float starvingHunger = 60f;
 
+    [Tooltip("Hunger that kills")]
+    public float maxHunger = 100f;
+
+    [Tooltip("Hunger of new villagers (randomized ±20%)")]
+    public float startingHunger = 10f;
+
+    [Header("Energy")]
+    [Tooltip("Energy of a rested villager")]
+    public float maxEnergy = 100f;
+
+    [Tooltip("Energy below which a villager is tired")]
+    public float energyThreshold = 30f;
+
     [Tooltip("Energy a villager wants to have left once back home. Below, rest comes before a meal")]
     public float exhaustedEnergy = 10f;
 
-    [Tooltip("Maximum energy")]
-    public float maxEnergy = 100f;
+    [Tooltip("Energy of new villagers (randomized ±20%)")]
+    public float startingEnergy = 80f;
 
-    [Tooltip("Energy restored per tick while resting outside")]
-    public float energyRestorePerTickOutside = 0.2f;
+    [Header("Life cycle")]
+    [Min(0f)]
+    [Tooltip("Children a villager who always eats enough has in a year, on average")]
+    public float childrenPerYear = 0.27f;
 
-    [Tooltip("Energy restored per tick while resting inside home")]
-    public float energyRestorePerTickInHome = 0.8f;
+    [Tooltip("Hunger level above which reproduction is suppressed")]
+    public float reproductionHungerThreshold = 30f;
 
-    [Tooltip("Enable agents dying from hunger")]
+    [Min(1f)]
+    [Tooltip("Age at which a villager dies of old age")]
+    public float lifespanYears = 55f;
+
+    [Tooltip("Enable agents dying")]
     public bool enableDie = true;
 
     [Tooltip("Enable agents reproducing")]
     public bool enableReproduce = true;
+
+    [Header("Performance")]
+    [Min(1)]
+    [Tooltip("Villagers think every N simulation ticks (higher = faster game, slower reactions). Does not change how fast they work.")]
+    public int brainTickRate = 5;
+
+    public float GetGatheringPerWakingDay(ResourceType resourceType)
+    {
+      switch (resourceType)
+      {
+        case ResourceType.Wood: return woodPerWakingDay;
+        default: throw new System.ArgumentOutOfRangeException(nameof(resourceType));
+      }
+    }
   }
 
   [System.Serializable]
@@ -188,9 +213,9 @@ public class GameConfig : ScriptableObject
     public int resourceVisualThreshold = 1;
 
     [Header("Resource Replenishment")]
-    [Tooltip("How often to run the replenishment check (in ticks)")]
-    [Min(1)]
-    public int replenishmentTickInterval = 200;
+    [Tooltip("How many times a year each tile gets a chance to grow back")]
+    [Min(0.1f)]
+    public float regrowthChecksPerYear = 3f;
 
     [Range(0f, 1f)]
     [Tooltip("Chance to grow back at each check where nothing is left around. Living neighbours make it faster. 0 = a clearing stays bare forever.")]
@@ -391,8 +416,8 @@ public class GameConfig : ScriptableObject
     public int foodPerHarvest = 1440;
 
     [Min(0.1f)]
-    [Tooltip("Days of real work each worker owes the field in spring and summer. They also eat, sleep and walk, so keep it well below the length of the two seasons.")]
-    public float workDaysPerWorker = 12f;
+    [Tooltip("Waking days of real work each worker owes the field in spring and summer. They also eat and walk, so keep it well below the length of the two seasons.")]
+    public float workDaysPerWorker = 4f;
   }
 
   [System.Serializable]

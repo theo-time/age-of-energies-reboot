@@ -10,6 +10,10 @@ public class BuildingData : ScriptableObject
   public List<ResourceAmount> constructionCost;
   public int HousingCapacity;
 
+  [Min(0.01f)]
+  [Tooltip("Waking days one villager needs to build it. Several builders share the work.")]
+  public float WorkDays = 1.5f;
+
   [Min(0)]
   [Tooltip("Tiles taken around the center: 0 = one tile, 1 = 3x3")]
   public int FootprintRadius;

@@ -32,6 +32,6 @@ public class StockFoodTask : GatherBerriesTask
 
   protected override bool CheckIfComplete()
   {
-    return hasGivenUp || agent.resources.GetAmount(ResourceType.Berries) >= FoodReserveNeed.GetReserve(agent.Brain.Config);
+    return hasGivenUp || agent.resources.GetAmount(ResourceType.Berries) >= FoodReserveNeed.GetReserve(agent, agent.Brain.Config);
   }
 }

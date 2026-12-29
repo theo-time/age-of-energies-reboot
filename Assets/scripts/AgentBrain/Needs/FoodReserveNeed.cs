@@ -19,12 +19,12 @@ public class FoodReserveNeed : Need
     GameCalendar calendar = TimeManager.Instance.Calendar;
     return calendar.Season != Season.Autumn
       || calendar.Day < agent.nextStockingDay
-      || agent.resources.GetAmount(ResourceType.Berries) >= GetReserve(config);
+      || agent.resources.GetAmount(ResourceType.Berries) >= GetReserve(agent, config);
   }
 
   /// <summary>Food one villager puts aside.</summary>
-  public static int GetReserve(GameConfig config)
+  public static int GetReserve(Agent agent, GameConfig config)
   {
-    return Mathf.CeilToInt(config.village.foodReserveDays * config.calendar.ticksPerDay * config.agent.hungerIncreasePerTick);
+    return Mathf.CeilToInt(config.village.foodReserveDays * agent.Rates.FoodPerDay);
   }
 }

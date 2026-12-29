@@ -33,16 +33,20 @@ public struct VillageDay
 /// </summary>
 public class VillageHistory
 {
-  public const int PopulationWindow = 15;
-  public const int ProductionWindow = 5;
+  /// <summary>Days over which births and losses are counted: one season.</summary>
+  public readonly int PopulationWindow;
+  /// <summary>Days over which the production is averaged.</summary>
+  public readonly int ProductionWindow;
 
   private readonly List<VillageDay> days = new List<VillageDay>();
   private readonly Dictionary<VillageMetric, List<float>> values = new Dictionary<VillageMetric, List<float>>();
 
   public int DayCount => days.Count;
 
-  public VillageHistory()
+  public VillageHistory(int daysPerSeason)
   {
+    PopulationWindow = daysPerSeason;
+    ProductionWindow = Math.Max(1, (int)Math.Round(daysPerSeason / 3f));
     foreach (VillageMetric metric in Enum.GetValues(typeof(VillageMetric)))
       values[metric] = new List<float>();
   }

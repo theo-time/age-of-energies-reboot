@@ -45,8 +45,7 @@ public class ForageBerriesTask : GatherBerriesTask
 
   private bool HasProvisions()
   {
-    GameConfig config = agent.Brain.Config;
-    float needed = config.agent.provisionDays * config.calendar.ticksPerDay * config.agent.hungerIncreasePerTick;
+    float needed = agent.Brain.Config.agent.provisionDays * agent.Rates.FoodPerDay;
     return agent.resources.GetAmount(ResourceType.Berries) >= needed;
   }
 }

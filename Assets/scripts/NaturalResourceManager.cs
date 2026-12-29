@@ -49,7 +49,7 @@ public class NaturalResourceManager : MonoBehaviour
     }
 
     // We divide the replenishment interval by batch count to determine how often a batch should be processed.
-    replenishmentInterval = (int)Mathf.Max(1, config.environment.replenishmentTickInterval / config.environment.replenishmentBatchCount);
+    replenishmentInterval = (int)Mathf.Max(1, TimeManager.Instance.Rates.TicksPerYear / config.environment.regrowthChecksPerYear / config.environment.replenishmentBatchCount);
     batchCount = config.environment.replenishmentBatchCount;
 
     // Initialize resource max amounts lookup
