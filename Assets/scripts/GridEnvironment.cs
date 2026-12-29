@@ -84,6 +84,35 @@ public class GridEnvironment : MonoBehaviour
     // Generate resources using Perlin noise - each resource type gets distinct noise pattern
     PopulateResourceAcrossGrid(ResourceType.Wood, config.environment.woodTileCount, config.environment.woodAmount);
     PopulateResourceAcrossGrid(ResourceType.Berries, config.environment.berriesTileCount, config.environment.berriesAmount);
+    PaintGround();
+  }
+
+  /// <summary>
+  /// Lays desert, rock and water where nothing grows, one tile away from trees and bushes. Looks only, so it must not
+  /// change the random numbers of the simulation: a seed gives the same game whatever the ground looks like.
+  /// </summary>
+  private void PaintGround()
+  {
+    Random.State simulationRandom = Random.state;
+    PaintPatches(GroundType.Desert, config.environment.desertTileCount);
+    PaintPatches(GroundType.Rock, config.environment.rockTileCount);
+    PaintPatches(GroundType.Water, config.environment.waterTileCount);
+    Random.state = simulationRandom;
+  }
+
+  private void PaintPatches(GroundType ground, int tileCount)
+  {
+    float offsetX = Random.Range(0f, config.environment.perlinNoiseOffsetRange);
+    float offsetY = Random.Range(0f, config.environment.perlinNoiseOffsetRange);
+    float scale = config.environment.perlinScale;
+
+    var patches = GetAllTiles()
+      .Where(tile => !tile.CanGrowAnything() && !GetNeighboringTiles(tile).Exists(neighbour => neighbour.CanGrowAnything()))
+      .OrderByDescending(tile => Mathf.PerlinNoise(tile.GridPosition.x * scale + offsetX, tile.GridPosition.y * scale + offsetY))
+      .Take(tileCount);
+
+    foreach (Tile tile in patches)
+      tile.SetBareGround(ground);
   }
 
   /// <summary>

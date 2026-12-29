@@ -26,9 +26,21 @@ def export(root, name, folder):
     im = F.pixel(f'{OUT}/{name}.png'); x0, y0, x1, y1 = im.getbbox(); im = im.crop((x0, y0, x1, y1))
     rel = f'Assets/Sprites/Nature/{folder}/{name}.png'; im.save(f'{root}/{rel}')
     sprite_meta(root, rel, (w // 2 - x0) / im.width, (y1 - (h - below)) / im.height); return rel
+GAME = {'sand': 'desert'}                                        # names used in the game
+def export_ground(root):
+    from PIL import Image; import ground as G
+    for t in G.ORDER:
+        for v in range(4):
+            rel = f'Assets/Sprites/Nature/Ground/{GAME.get(t, t)}_{v + 1}.png'; im = Image.fromarray(G.tile_with_skirt(t, v), 'RGBA'); im.save(f'{root}/{rel}')
+            sprite_meta(root, rel, .5, 1 - G.H / 2 / im.height); yield rel
+    for t in G.SPREADING:
+        for m in G.MASKS:
+            rel = f'Assets/Sprites/Nature/Ground/Edges/{GAME.get(t, t)}_{m:03d}.png'; Image.fromarray(G.edge(t, m), 'RGBA').save(f'{root}/{rel}')
+            sprite_meta(root, rel, .5, .5); yield rel
 if __name__ == '__main__':
     root = sys.argv[1]
-    for d in ('', '/Trees', '/Bushes'):
+    for d in ('', '/Trees', '/Bushes', '/Ground', '/Ground/Edges'):
         os.makedirs(f'{root}/Assets/Sprites/Nature{d}', exist_ok=True); folder_meta(root, 'Assets/Sprites/Nature' + d)
     names = [n for n in J if n.startswith(('tree_', 'bush_')) and not (n.startswith('tree_pine') and n.endswith('autumn'))]   # pines stay green
     for n in names: print(guid(export(root, n, 'Trees' if n[0] == 't' else 'Bushes')), n)
+    for rel in export_ground(root): print(guid(rel), rel.split('Nature/')[1][:-4])

@@ -46,7 +46,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac7a394250c8b6c49a4f10d867d51609, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VillageCenter
-  paving: {fileID: 21300000, guid: 6401550a9a3548de8637cd24fca78cc9, type: 3}
 --- !u!1 &2380680801847766999
 GameObject:
   m_ObjectHideFlags: 0

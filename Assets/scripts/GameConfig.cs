@@ -210,6 +210,19 @@ public class GameConfig : ScriptableObject
     [Tooltip("Amount of berries per bush")]
     public int berriesAmount = 100;
 
+    [Header("Ground (looks only)")]
+    [Min(0)]
+    [Tooltip("Number of desert tiles, in patches where nothing grows")]
+    public int desertTileCount = 350;
+
+    [Min(0)]
+    [Tooltip("Number of rocky tiles, in patches where nothing grows")]
+    public int rockTileCount = 250;
+
+    [Min(0)]
+    [Tooltip("Number of water tiles. Keep 0 for now: villagers would walk on it and build on it.")]
+    public int waterTileCount = 0;
+
     [Header("Resource Visualization")]
     [Tooltip("Minimum resource amount to display visual asset")]
     public int resourceVisualThreshold = 1;

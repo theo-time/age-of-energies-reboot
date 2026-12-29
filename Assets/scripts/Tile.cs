@@ -14,7 +14,7 @@ public class Tile : MonoBehaviour
   private MapView map;
   private LandMap land;
   private int[] reportedAmounts; // What the land map knows, by resource
-  private Sprite bareGround;
+  private GroundType bareGround = GroundType.Grass;
   private int plantVariant;
   private bool isHovered;
   private bool isSnowy;
@@ -135,8 +135,8 @@ public class Tile : MonoBehaviour
     UpdateTree();
   }
 
-  /// <summary>Changes the ground for good, such as paving. Snow still covers it.</summary>
-  public void SetBareGround(Sprite ground)
+  /// <summary>Changes the ground for good, such as paving. Snow still covers it, except on water.</summary>
+  public void SetBareGround(GroundType ground)
   {
     bareGround = ground;
     UpdateGround();
@@ -145,7 +145,7 @@ public class Tile : MonoBehaviour
   /// <summary>Shows worked land on the tile. Snow does not cover it.</summary>
   public void SetField(Sprite field) => map.SetField(GridPosition, field);
 
-  private void UpdateGround() => map.SetGround(GridPosition, bareGround, isSnowy);
+  private void UpdateGround() => map.SetGround(GridPosition, isSnowy && bareGround != GroundType.Water ? GroundType.Snow : bareGround);
 
   private void UpdateTree()
   {
@@ -290,6 +290,8 @@ public class Tile : MonoBehaviour
     canGrowResource[resourceType] = canGrow; // Direct access, no check needed
     UpdateResourceVisuals();
   }
+
+  public bool CanGrowAnything() => canGrowResource.ContainsValue(true);
 
   public bool GetCanGrowResource(ResourceType resourceType)
   {

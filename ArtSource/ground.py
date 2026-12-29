@@ -4,8 +4,8 @@ from PIL import Image
 W, H = 64, 32
 def hx(*c): return np.array([[int(h[i:i+2], 16) for i in (0, 2, 4)] for h in c], float)
 TERRAIN = {'water': hx('2f6f96', '3a7ea6', '4a92b8', '7fbcd4'), 'sand': hx('c9a565', 'd6b577', 'dfc288', 'ead3a2'), 'rock': hx('77746f', '878480', '96938d', 'aeaba3'),
-           'grass': hx('6f9440', '7ba04a', '86ab52', 'a0c063'), 'snow': hx('d3deea', 'e2eaf3', 'ecf2f8', 'ffffff')}
-ORDER = ['water', 'sand', 'rock', 'grass', 'snow']            # the later one spreads over the earlier one
+           'grass': hx('6f9440', '7ba04a', '86ab52', 'a0c063'), 'paved': hx('8a8377', 'a49c8e', 'b5ad9e', 'c6bfb1'), 'snow': hx('d3deea', 'e2eaf3', 'ecf2f8', 'ffffff')}
+ORDER = ['water', 'sand', 'rock', 'paved', 'grass', 'snow']            # the later one spreads over the earlier one
 yy, xx = np.mgrid[0:H, 0:W]; cx, cy = (xx + .5 - W / 2) / (W / 2), (H / 2 - yy - .5) / (H / 2)
 GX, GY = (cx + cy) / 2 + .5, (cy - cx) / 2 + .5              # position inside the tile, 0 to 1, same axes as the game grid
 MASK = np.abs(cx) + np.abs(cy) <= 1.0001
@@ -31,6 +31,10 @@ def tile(t, v):
         a = c[1 + near % 2]; a = np.where((o[..., 1] - o[..., 0] < .035)[..., None], c[0], a)
         edge = np.minimum(np.minimum(GX, 1 - GX), np.minimum(GY, 1 - GY)) < .06; a = np.where(edge[..., None], c[1], a)
         for x, y in pts(6): put(a, x, y, c[3]); put(a, x + 1, y, c[3])
+    elif t == 'paved':                                       # cobbles in staggered rows along the tile
+        n = 5; row = np.floor(GX * n); q = GY * n + .5 * (row % 2); fx, fy = GX * n - row, q - np.floor(q); k = (row * 7 + np.floor(q) % n * 3 + v * 5) % 4
+        a = np.where((k == 0)[..., None], c[2], np.where((k == 1)[..., None], c[1] * .96, c[1])); a = np.where(((fx < .2) | (fy < .16))[..., None], c[0], a)
+        a = np.where(((fx > .72) & (fy > .4) & (k < 2))[..., None], c[3], a)
     elif t == 'water':
         for x, y in pts(6):
             n = r.integers(4, 10)
@@ -52,3 +56,20 @@ def fringe(t, sides, corners, v=0):
     for sx, sy in corners: m |= np.hypot((1 - GX) if sx > 0 else GX, (1 - GY) if sy > 0 else GY) < .17
     inner = m.copy(); rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)) & MASK
     a[rim, :3] = TERRAIN[t][0]; a[..., 3] = np.where(m & MASK, 255, 0); return a
+
+# ---- the set used by the game
+BITS = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)]   # same order as GroundEdges.cs
+SPREADING = ['sand', 'rock', 'grass', 'snow']                                    # paved ground and water never spread
+SKIRT = 4                                                                        # rows under the diamond, hidden by the tile in front
+def is_valid(mask):
+    """A corner only counts when none of its two sides is there."""
+    return mask > 0 and all(not (mask >> b & 1 and (mask >> (b - 4) & 1 or mask >> ((b - 3) % 4) & 1)) for b in range(4, 8))
+MASKS = [m for m in range(1, 256) if is_valid(m)]
+def edge(t, mask):
+    d = [BITS[b] for b in range(8) if mask >> b & 1]; return fringe(t, [x for x in d if 0 in x], [x for x in d if 0 not in x], mask % 4)
+def tile_with_skirt(t, v):
+    a = np.zeros((H + SKIRT, W, 4), 'uint8'); a[:H] = tile(t, v)
+    for x in range(W):
+        ys = np.nonzero(a[:H, x, 3])[0]
+        if len(ys): a[ys[-1] + 1:ys[-1] + 1 + SKIRT, x] = a[ys[-1], x]
+    return a

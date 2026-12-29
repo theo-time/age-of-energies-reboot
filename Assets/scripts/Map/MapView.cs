@@ -23,6 +23,15 @@ public enum BushState
 public class MapView : MonoBehaviour
 {
   [System.Serializable]
+  public class GroundLook
+  {
+    [Tooltip("Pictures of a whole tile. Each tile picks one.")]
+    public Sprite[] tiles;
+    [Tooltip("What spreads over the neighbours, in the order of GroundEdges.Masks. Leave empty if it never spreads.")]
+    public Sprite[] edges;
+  }
+
+  [System.Serializable]
   public class TreeLook
   {
     public Sprite green;
@@ -59,8 +68,8 @@ public class MapView : MonoBehaviour
   [SerializeField] private Shader shader;
 
   [Header("Ground")]
-  [SerializeField] private Sprite grass;
-  [SerializeField] private Sprite snow;
+  [Tooltip("One per GroundType, in the same order")]
+  [SerializeField] private GroundLook[] grounds;
 
   [Header("Plants (pivot of the sprites where they touch the ground)")]
   [SerializeField] private TreeLook[] trees;
@@ -72,7 +81,9 @@ public class MapView : MonoBehaviour
 
   // Sorting orders in the Ground sorting layer. Trees, buildings and villagers are in the Agent layer, above all of them.
   private const int GroundOrder = 0;
-  private const int FieldOrder = GroundOrder + FlatLayer.OrderRange;
+  private const int EdgeOrder = GroundOrder + FlatLayer.OrderRange; // One range per GroundType
+  private const int GroundTypeCount = (int)GroundType.Snow + 1;
+  private const int FieldOrder = EdgeOrder + GroundTypeCount * FlatLayer.OrderRange;
   public const int ClosedLandOrder = FieldOrder + FlatLayer.OrderRange;
   private const int HighlightOrder = ClosedLandOrder + FlatLayer.OrderRange;
 
@@ -81,7 +92,10 @@ public class MapView : MonoBehaviour
 
   private readonly SpriteShapes shapes = new SpriteShapes();
   private readonly List<MapLayer> layers = new List<MapLayer>();
+  private readonly Dictionary<Vector2Int, GroundType> groundTypes = new Dictionary<Vector2Int, GroundType>();
+  private readonly HashSet<Vector2Int> outdatedEdges = new HashSet<Vector2Int>();
   private MapLayer ground;
+  private readonly MapLayer[] edges = new MapLayer[GroundTypeCount];
   private MapLayer fields;
   private MapLayer highlights;
   private MapLayer forest;
@@ -93,6 +107,11 @@ public class MapView : MonoBehaviour
   public void Initialize()
   {
     ground = AddFlatLayer("Ground", GroundOrder, Color.white);
+    for (int type = 0; type < GroundTypeCount; type++)
+    {
+      if (grounds[type].edges.Length > 0)
+        edges[type] = AddFlatLayer($"{(GroundType)type} edges", EdgeOrder + type * FlatLayer.OrderRange, Color.white);
+    }
     fields = AddFlatLayer("Fields", FieldOrder, Color.white);
     highlights = AddFlatLayer("Highlight", HighlightOrder, highlightColor);
     forest = AddStandingLayer("Trees", 0);
@@ -103,6 +122,7 @@ public class MapView : MonoBehaviour
   // After the simulation and the interface, so that all changes of a frame are drawn together
   void LateUpdate()
   {
+    UpdateEdges();
     foreach (MapLayer layer in layers)
       layer.Refresh(isDrawn ? MaxChunksPerFrame : int.MaxValue);
     isDrawn = true;
@@ -129,13 +149,47 @@ public class MapView : MonoBehaviour
     return layer;
   }
 
-  /// <param name="bare">What the ground is without snow, or null for grass</param>
-  public void SetGround(Vector2Int position, Sprite bare, bool isSnowy)
+  public void SetGround(Vector2Int position, GroundType type)
   {
-    if (isSnowy)
-      ground.Set(position, snow);
-    else
-      ground.Set(position, bare != null ? bare : grass);
+    if (groundTypes.TryGetValue(position, out GroundType current) && current == type)
+      return;
+    groundTypes[position] = type;
+    Sprite[] tiles = grounds[(int)type].tiles;
+    ground.Set(position, tiles[GetVariant(position, tiles.Length)]);
+
+    for (int x = -1; x <= 1; x++)
+    {
+      for (int y = -1; y <= 1; y++)
+        outdatedEdges.Add(position + new Vector2Int(x, y));
+    }
+  }
+
+  // Once per frame, when all the tiles that change together have changed
+  private void UpdateEdges()
+  {
+    foreach (Vector2Int position in outdatedEdges)
+    {
+      if (!groundTypes.TryGetValue(position, out GroundType own))
+        continue; // Outside the map
+      for (int type = 0; type < GroundTypeCount; type++)
+      {
+        if (edges[type] == null)
+          continue;
+        int picture = -1;
+        if (type > (int)own)
+          picture = GroundEdges.GetPicture(GroundEdges.GetMask(position, neighbour => groundTypes.TryGetValue(neighbour, out GroundType other) && (int)other == type));
+        edges[type].Set(position, picture >= 0 ? grounds[type].edges[picture] : null);
+      }
+    }
+    outdatedEdges.Clear();
+  }
+
+  // Always the same for a tile
+  private static int GetVariant(Vector2Int position, int count)
+  {
+    uint hash = (uint)(position.x * 73856093) ^ (uint)(position.y * 83492791);
+    hash = (hash ^ (hash >> 13)) * 1274126177u;
+    return (int)((hash >> 16) % (uint)count);
   }
 
   /// <summary>Shows worked land over the ground, snow included, or removes it with null.</summary>

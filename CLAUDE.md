@@ -71,7 +71,7 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 - Convert with `IsometricUtils.GridToIso`, `IsoToGrid`, and `GridDirToIsoDir` for directions. The projection is 2:1.
 - Sorting order is `-round((isoY - middle of the map) * 1000)`, with less precision on maps above about 125 tiles, because Unity keeps it on 16 bits (`IsometricUtils.SetMapSize`). Sorting layers: `Default`, `Ground`, `Agent`.
 - A `Tile` has no sprites of its own: it tells `MapView` what it looks like. `FlatLayer` groups 16x16 tiles in one mesh; `StandingLayer` groups trees, and bushes in a second one, by row (same x + y, so same depth), so that villagers still pass in front and behind. Never add a `SpriteRenderer` per tile: with 80x80 tiles that cost 22 ms per frame zoomed out, against 2.5 ms now. Buildings and villagers are few and keep their own `SpriteRenderer`.
-- All sprites of a layer must be in `Assets/Sprites/MainAtlas.spriteatlasv2` (no rotation, no compression). Ground is one full tile per look, like `ground_snow.png`; what stands on it (trees, bushes) has its pivot where it touches the ground.
+- All sprites of a layer must be in `Assets/Sprites/MainAtlas.spriteatlasv2` (no rotation, no compression). Ground is a `GroundType` per tile (looks only): `MapView` picks one of 4 pictures, then each type spreads over the edge of those before it in the enum with a picture chosen by `GroundEdges`. Redraw both with `ArtSource/ground.py`. What stands on it (trees, bushes) has its pivot where it touches the ground.
 - Unity's tilemaps were tried: about 5 ms at every zoom, because what is off screen is drawn too.
 - Movement is a straight line to the target. There is no pathfinding and there are no obstacles.
 - For searches use `GridEnvironment.FindClosestTile(center, radius, predicate)`. It skips the center tile. `GetTileAtGridPos*` throws when out of bounds.
@@ -126,7 +126,7 @@ Runs change `GameConfig` in memory and put it back. Leave Play Mode first: they 
 
 First guesses, to be tuned by playing.
 
-- Map 80×80, 20 starting villagers in tiles 35 to 45. 1,600 tiles with wood (50) and 1,000 with berries (100), on the densest noise.
+- Map 80×80, 20 starting villagers in tiles 35 to 45. 1,600 tiles with wood (50) and 1,000 with berries (100), on the densest noise. 350 desert and 250 rock tiles where nothing grows, looks only and drawn without changing the random numbers of the simulation. Water exists but stays at 0 until villagers can walk around it.
 - 360 food a year (18 a day), one meal a day. Awake 16 hours, asleep 8 (12 without a home). Death at hunger 100 (5.6 days), warmth 0, or 55 years.
 - In a waking day: walk 64 tiles, pick 500 berries, or chop 250 wood. Any building takes one villager 1.5 waking days.
 - Reproduction: one agent, 0.22 children a year while no meal is late (`Agent.IsFertile`). No parents, cost, age limit or population cap.
@@ -139,7 +139,7 @@ First guesses, to be tuned by playing.
 
 ## Assets
 
-- Ground tiles: 32×32 px at 32 PPU, point filtered (`Sprites/isometric tileset`). Trees and bushes: `Sprites/Nature`, 64 PPU, made with `ArtSource/` (see its README): never edit them by hand, export them again. The Pixel Art Tree Pack and `Sprites/Berries` are no longer used.
+- Ground, trees and bushes: `Sprites/Nature`, 64 PPU, made with `ArtSource/` (see its README): never edit them by hand, export them again. The Pixel Art Tree Pack, `Sprites/Berries`, `Sprites/Seasons` and `ground_paved.png` are no longer used.
 - `house.png` and `constructionSite.png`: 100 PPU, bilinear, so not in the same pixel style.
 - Agent: LPC male sprites with idle and walk in four directions, a blend tree driven by `MoveX`, `MoveY` and `isRunning`. The pack also has unused frames for slash, thrust, watering, sit and more.
 - LPC art needs attribution (OGA-BY, CC-BY-SA or GPL, per file): keep its `credits/` folder. Check the other packs' terms before release.

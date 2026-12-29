@@ -50,6 +50,9 @@ MonoBehaviour:
     woodAmount: 50
     berriesTileCount: 1000
     berriesAmount: 100
+    desertTileCount: 350
+    rockTileCount: 250
+    waterTileCount: 0
     resourceVisualThreshold: 1
     bareLandRegrowthChance: 0.03
     replenishmentBatchCount: 10
