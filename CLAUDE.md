@@ -5,7 +5,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 - Unity **6000.4.5f1**, URP 2D (17.4.0), C#. Packages: `Packages/manifest.json`.
 - One assembly (`Assembly-CSharp`), no asmdefs, no namespaces. EditMode tests in `Assets/Editor/Tests/` cover the plain classes (calendar, hearth, store, policy, crop, loyalty, end of game).
 - Input: both backends are enabled; game code uses the legacy `Input` API. The game interface is UI Toolkit (`Assets/UI/`); the IMGUI debug panels are hidden, F1 or the "Stats" button shows them.
-- Last documented 2026-12-29, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`, `feat/statistics-shortcut`, `feat/store-distribution`, `feat/village-centre`, `feat/bigger-forest`, `feat/continue-after-win`, `opti/map-rendering`.
+- Last documented 2026-12-29, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`, `feat/statistics-shortcut`, `feat/store-distribution`, `feat/village-centre`, `feat/bigger-forest`, `feat/continue-after-win`, `opti/map-rendering`, `feat/villager-knowledge`.
 
 ## Read this first
 
@@ -28,6 +28,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 | Village | `Village/` | Policy, orders, common store and its distribution, gifts, public works, tax, loyalty, production totals |
 | Agents | `Population.cs`, `Agent.cs` | Spawning, deaths and departures; body state, movement, life cycle |
 | AI | `AgentBrain/` | Needs, strategies, tasks, per-agent logger |
+| Knowledge | `Knowledge/` | `LandMap` (truth, summed up by place), `PlaceMemory` (what one villager believes), `VillagerKnowledge` (look, talk, search), `PlaceChooser`, `VillagersByPlace` |
 | Actions | `Actions/` | Static one-shot state changes (gather, eat, enter, rest, set home, place site) |
 | Buildings | `Buildings/`, `HeatingSystem.cs` | `Building` base, sites, `FarmHouse` (home), `PublicBuilding` (granary), `Workplace` and `CropField` (farm), `VillageCenter`, `HomeSiteChooser`, `Hearth`, placement rules |
 | Interface | `UI/` | `SovereignPanel` (left and top), `VillagePanel` (bars and charts, right), `VillageLog` (bottom right), `EndScreen`, `LineChart`, map tools, closed land overlay |
@@ -87,20 +88,24 @@ A day is 300 ticks, a season 15 days, a year 60 days (18,000 ticks). Subscribe t
 | Need | Unmet when (current config) | Root task |
 |---|---|---|
 | Departure | loyalty < 20 | `LeaveMapTask`: walk to the closest edge and leave for good |
+| Starvation | hunger ≥ 60 | same as Hunger |
+| Exhaustion | energy < 10 + the energy needed to walk home | same as Rest |
 | Hunger | hunger ≥ 30 | `ForageBerriesTask`: eat, else harvest, else go to target, else search; eats from the store first (rule Everyone), or from hunger 50 when nothing is near (rule Needy) |
-| Rest | energy < 30 | `RestTask`: go home and sleep inside, or rest on the spot if homeless |
+| Rest | energy fell below 30 and is not full again (`agent.IsTired`) | `RestTask`: go home and sleep inside, or rest on the spot if homeless |
 | Warmth | not enough heating wood at home (autumn, winter) | `GatherHeatingWoodTask` |
 | Shelter | no `homeBuilding` | `BuildHouseTask`: go back to own site, else claim a house or orphan site within 10 tiles, else chop 200 wood, choose a tile, place site, construct |
 | FoodReserve | autumn, carries less than 90 food (15 days) | `StockFoodTask`: gather; after a day of fruitless search, give up for 5 days |
 | Job | own workplace has work, or one is hiring | `WorkAtWorkplaceTask` |
 | PublicWork | the village has an open site | `ConstructBuildingTask` on the closest site |
 
-- Search is `AgentBrain.FindResource`: radius 4, otherwise random exploration that re-checks every 60 ticks and turns after 800.
+- Search is `agent.Knowledge.Search(resource)`. A place is 5x5 tiles. On entering a place, a villager sees it and the 8 around it, and exchanges memories with up to 3 villagers there (newest news wins; newborns learn from their parent that way). Search goes to the closest tile in sight, else to the place with the lowest price in `PlaceChooser` (distance, home, age of the news, unknown or empty), else explores. Nothing is computed between two places.
+- Villagers only read `LandMap` for places in sight. Tiles report every change to it, so totals and tile counts are free: never scan all tiles on a regular basis (statistics did, and took most of the tick time).
+- After a meal, villagers keep picking until they carry 5 days of food (`provisionDays`), if the bush has it.
 - Interrupted tasks restart from scratch, because no task overrides `isResumable`. Collected wood stays in the inventory, and an unfinished home stays linked to its builder (`agent.homeSite`).
 - `ForageTask` (stub), `SetHomeTask` and `MoveToHome` are not used by any strategy.
 
 **To add a behaviour**: add a `TaskName`, write the task, add a `Need` (at its place in `NeedPriority`) and `Strategy` if required and register both in the `AgentBrain` constructor, then map the name in `StatisticsManager.GetTaskCategory`.
-**To add a resource**: extend `ResourceType` at the end (values are serialized as integers), then update `GridEnvironment.GenerateEnvironment`, `NaturalResourceManager.InitializeResourceMaxAmounts`, `StatisticsManager.resourceTypes` and `Tile` visuals.
+**To add a resource**: extend `ResourceType` at the end (values are serialized as integers), then update `KnowledgeConfig.GetMinimumAmounts`, `GridEnvironment.GenerateEnvironment`, `NaturalResourceManager.InitializeResourceMaxAmounts`, `StatisticsManager.resourceTypes` and `Tile` visuals.
 **To add a public building**: create a `BuildingData` asset, use `PublicBuilding` on the prefab (or subclass `Workplace` if it needs workers), give both prefabs a child named `asset` with a `SpriteRenderer`, and add the asset to `GameConfig.buildings.publicBuildings`. The panel shows its button by itself.
 
 ## Current model values (`GameConfig.asset`)
@@ -135,7 +140,7 @@ First guesses, to be tuned by playing.
 
 ## Known issues (2026-12-28)
 
-1. About half of the deaths in ten-year runs are "Exhaustion": hunger outranks rest, so a villager who searches a long time for food has no energy left to walk home.
+1. With scarce resources, most deaths are starvation of housed villagers: homes stay where they are when the land around is picked bare.
 2. `AgentBrain.currentNeed` is never set, so state logs always show `Need=none`.
 3. `TimeManager` backlog fields (`tickAccumulator`, `droppedTicks`) are never updated.
 4. Harmless warning now and then: "already inside a building".
