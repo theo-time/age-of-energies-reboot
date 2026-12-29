@@ -11,6 +11,6 @@ public class VillageCenter : PublicBuilding
   {
     base.Initialize(tile, buildingData);
     foreach (Tile paved in GridEnvironment.Instance.GetFootprint(tile, buildingData.FootprintRadius))
-      paved.SetOrdinaryGround(paving);
+      paved.SetBareGround(paving);
   }
 }

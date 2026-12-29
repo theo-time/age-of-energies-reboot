@@ -10,41 +10,21 @@ public class Tile : MonoBehaviour
   // Pre-populate canGrowResource for zero-check access
   private Dictionary<ResourceType, bool> canGrowResource = new Dictionary<ResourceType, bool>();
 
-  private bool isTarget { get; set; }
-  private bool isHovered { get; set; }
-
-  private SpriteRenderer tileRenderer;
-  private Sprite ordinaryGround;
-  private Sprite groundOverride;
+  // What the tile looks like. MapView draws it.
+  private MapView map;
+  private Sprite bareGround;
+  private int treeVariant;
+  private bool isHovered;
+  private bool isSnowy;
+  private bool showsTree;
+  private bool showsBerries;
 
   private Building currentBuilding;
 
   [SerializeField] private bool isConstructible = true;
   [SerializeField] private bool hasTree = false;
 
-  [Header("Resource Visuals")]
-  [SerializeField] private GameObject woodAsset;
-  [SerializeField] private GameObject targetFlagAsset;
-  [SerializeField] private GameObject berriesAsset;
-
-  [SerializeField] private GameObject tileAsset;
-
-  [SerializeField] private GameObject tileHighlightAsset;
   [SerializeField] private GameConfig config;
-
-  private bool hasAgentOnIt { get; set; }
-
-
-  private SpriteRenderer woodAssetRenderer;
-  private SpriteRenderer berriesAssetRenderer;
-
-  private SpriteRenderer targetFlagRenderer;
-
-  private SpriteRenderer tileHighlightRenderer;
-
-  public bool IsTarget => isTarget;
-  public bool HasAgentOnIt => hasAgentOnIt;
-
 
   private void Awake()
   {
@@ -58,54 +38,13 @@ public class Tile : MonoBehaviour
   }
 
 
-  public void Initialize(Vector2Int position)
+  public void Initialize(Vector2Int position, MapView mapView)
   {
     GridPosition = position;
     name = $"Tile_{position.x}_{position.y}";
 
-
-    if (tileAsset != null)
-    {
-      tileRenderer = tileAsset.GetComponent<SpriteRenderer>();
-      ordinaryGround = tileRenderer.sprite;
-    }
-    else
-    {
-      Debug.LogError($"tileRenderer not found in {name}");
-    }
-
-    // Initialize resource visuals as hidden
-
-    if (tileHighlightAsset != null)
-      tileHighlightRenderer = tileHighlightAsset.GetComponent<SpriteRenderer>();
-    else
-      Debug.LogError("tileHighlightRenderer not found in " + name);
-
-    if (woodAsset != null)
-      woodAssetRenderer = woodAsset.GetComponent<SpriteRenderer>();
-
-    if (berriesAsset != null)
-      berriesAssetRenderer = berriesAsset.GetComponent<SpriteRenderer>();
-
-    if (targetFlagAsset != null)
-      targetFlagRenderer = targetFlagAsset.GetComponent<SpriteRenderer>();
-
-
-    // Randomly select one tree variant from the Tree child object
-    Transform treeParent = transform.Find("Trees");
-    if (treeParent != null && treeParent.childCount > 0)
-    {
-      // Disable all tree variants first
-      for (int i = 0; i < treeParent.childCount; i++)
-      {
-        treeParent.GetChild(i).gameObject.SetActive(false);
-      }
-
-      // Enable one random tree variant
-      int randomIndex = UnityEngine.Random.Range(0, treeParent.childCount);
-      treeParent.GetChild(randomIndex).gameObject.SetActive(true);
-      woodAssetRenderer = treeParent.GetChild(randomIndex).GetComponent<SpriteRenderer>();
-    }
+    map = mapView;
+    treeVariant = UnityEngine.Random.Range(0, map.TreeVariantCount);
 
     // Pre-populate all resource types for zero-check access
     foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
@@ -113,52 +52,24 @@ public class Tile : MonoBehaviour
       canGrowResource[resourceType] = false;
     }
 
-    // Set sorting order for isometric rendering (must be called after renderers are initialized)
-    UpdateSortingOrder();
-    UpdateTargetVisual();
-    UpdateAgentHighlightVisual();
-    UpdateResourceVisuals();
+    UpdateGround();
   }
 
+  // Trees and berries are drawn above 20% of the most a tile can hold
   private void UpdateResourceVisuals()
   {
-    if (config == null) return;
-
-    int woodVisualThreshold = Mathf.RoundToInt(config.environment.woodAmount * 0.2f);
-    int berriesVisualThreshold = Mathf.RoundToInt(config.environment.berriesAmount * 0.2f);
-
-    // Update wood asset visibility (enable/disable based on 20% threshold)
-    if (woodAssetRenderer != null)
+    bool hasTree = Resources.GetAmount(ResourceType.Wood) > Mathf.RoundToInt(config.environment.woodAmount * 0.2f);
+    if (hasTree != showsTree)
     {
-      int woodAmount = Resources.GetAmount(ResourceType.Wood);
-      woodAssetRenderer.enabled = woodAmount > woodVisualThreshold;
+      showsTree = hasTree;
+      map.SetTree(GridPosition, showsTree, treeVariant);
     }
 
-    // Update berries asset visibility (enable/disable based on 20% threshold)
-    if (berriesAssetRenderer != null)
+    bool hasBerries = Resources.GetAmount(ResourceType.Berries) > Mathf.RoundToInt(config.environment.berriesAmount * 0.2f);
+    if (hasBerries != showsBerries)
     {
-      int berriesAmount = Resources.GetAmount(ResourceType.Berries);
-      berriesAssetRenderer.enabled = berriesAmount > berriesVisualThreshold;
-    }
-  }
-
-  private void UpdateTargetVisual()
-  {
-    if (targetFlagRenderer != null)
-    {
-      targetFlagRenderer.enabled = isTarget;
-    }
-    else
-    {
-      Debug.LogWarning($"Target flag renderer not found for {name}");
-    }
-  }
-
-  private void UpdateAgentHighlightVisual()
-  {
-    if (tileHighlightRenderer != null)
-    {
-      tileHighlightRenderer.gameObject.SetActive(hasAgentOnIt || isHovered);
+      showsBerries = hasBerries;
+      UpdateGround();
     }
   }
 
@@ -187,24 +98,25 @@ public class Tile : MonoBehaviour
     UpdateResourceVisuals();
   }
 
-  /// <summary>Shows another ground, such as snow, or the ordinary one again with null.</summary>
-  public void SetGroundOverride(Sprite ground)
+  public void SetSnowy(bool snowy)
   {
-    groundOverride = ground;
+    if (isSnowy == snowy)
+      return;
+    isSnowy = snowy;
     UpdateGround();
   }
 
   /// <summary>Changes the ground for good, such as paving. Snow still covers it.</summary>
-  public void SetOrdinaryGround(Sprite ground)
+  public void SetBareGround(Sprite ground)
   {
-    ordinaryGround = ground;
+    bareGround = ground;
     UpdateGround();
   }
 
-  private void UpdateGround()
-  {
-    tileRenderer.sprite = groundOverride != null ? groundOverride : ordinaryGround;
-  }
+  /// <summary>Shows worked land on the tile. Snow does not cover it.</summary>
+  public void SetField(Sprite field) => map.SetField(GridPosition, field);
+
+  private void UpdateGround() => map.SetGround(GridPosition, bareGround, showsBerries, isSnowy);
 
   public Building GetBuilding()
   {
@@ -311,28 +223,6 @@ public class Tile : MonoBehaviour
     return Resources.Remove(resourceType, amount);
   }
 
-  public void SetTarget(bool value)
-  {
-    if (isTarget == value)
-    {
-      return;
-    }
-
-    isTarget = value;
-    UpdateTargetVisual();
-  }
-
-  public void SetHasAgentOnIt(bool value)
-  {
-    if (hasAgentOnIt == value)
-    {
-      return;
-    }
-
-    hasAgentOnIt = value;
-    UpdateAgentHighlightVisual();
-  }
-
   public void SetHovered(bool value)
   {
     if (isHovered == value)
@@ -341,49 +231,7 @@ public class Tile : MonoBehaviour
     }
 
     isHovered = value;
-    UpdateAgentHighlightVisual();
-  }
-
-  /// <summary>
-  /// Marks this tile as a target (shows target flag visual).
-  /// </summary>
-  public void SetTarget()
-  {
-    SetTarget(true);
-  }
-
-  /// <summary>
-  /// Clears this tile as a target (hides target flag visual).
-  /// </summary>
-  public void ClearTarget()
-  {
-    SetTarget(false);
-  }
-
-  /// <summary>
-  /// Updates the sorting order for proper isometric overlap rendering.
-  /// Objects further "back" in the isometric view render first.
-  /// </summary>
-  private void UpdateSortingOrder()
-  {
-    int sortingOrder = IsometricUtils.CalculateSortingOrder(transform.position) - 1;
-    if (tileRenderer != null)
-    {
-      tileRenderer.sortingOrder = sortingOrder;
-    }
-    else
-    {
-      Debug.LogWarning($"Tile renderer not found for {name} when setting sorting order");
-    }
-
-
-    woodAssetRenderer.sortingOrder = sortingOrder + 1;
-    berriesAssetRenderer.sortingOrder = sortingOrder + 1;
-    targetFlagRenderer.sortingOrder = sortingOrder + 2;
-    // Above the ground of every tile and the closed land overlay, still below trees and buildings (Agent layer)
-    tileHighlightRenderer.sortingLayerName = "Ground";
-    tileHighlightRenderer.sortingOrder = short.MaxValue;
-
+    map.SetHighlight(GridPosition, isHovered);
   }
 
   private void UpdatebuildingSortingOrder()

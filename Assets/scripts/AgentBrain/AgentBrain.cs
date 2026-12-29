@@ -221,18 +221,23 @@ public class AgentBrain
     return randomDirection.normalized;
   }
 
+  /// <summary>The villager was about to walk out of the map.</summary>
   public void OnHitBoundary()
   {
     if (exploringSinceTick.HasValue)
     {
-      agent.SetMovementDirection(GetRandomExplorationDirection());
+      // Back inland, not along the edge
+      Vector2 toCenter = new Vector2(config.environment.gridWidth, config.environment.gridHeight) * 0.5f - agent.gridPosition;
+      agent.SetMovementDirection(GetRandomExplorationDirectionInCone(toCenter, 150));
+    }
+    else if ((object)agent.targetTile != null)
+    {
+      // A target was just found, and the villager still walks in the direction of the search
+      agent.moveTowardsTile(agent.targetTile);
     }
     else
     {
-      Debug.LogWarning($"Agent {agent.name} has hit a boundary outside of exploration mode at tick {agent.age}");
-      Debug.LogWarning($"Agent position: {agent.transform.position}, current tile: {agent.currentTile?.name}, target tile: {agent.targetTile?.name}");
-      // Log agent direction, isMoving state, and current task for debugging
-      Debug.LogWarning($"Agent direction: {agent.Direction}, isMoving: {agent.IsMoving}");
+      agent.stopMoving();
     }
   }
 

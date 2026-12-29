@@ -26,7 +26,6 @@ public class CropField : Workplace
   private float workPerBrainTick;
 
   private List<Tile> land;
-  private readonly List<SpriteRenderer> landRenderers = new List<SpriteRenderer>();
 
   public Crop Crop => crop;
 
@@ -36,8 +35,7 @@ public class CropField : Workplace
   {
     base.Initialize(tile, buildingData);
     land = GridEnvironment.Instance.GetFootprint(tile, buildingData.FootprintRadius);
-    foreach (Tile landTile in land)
-      landRenderers.Add(CreateLandRenderer(landTile));
+    ShowLand(bareSoil);
   }
 
   public override void Open(CommonStore store, Production production)
@@ -92,11 +90,12 @@ public class CropField : Workplace
     return accepted;
   }
 
-  private void UpdateLook()
+  private void UpdateLook() => ShowLand(GetLook());
+
+  private void ShowLand(Sprite look)
   {
-    Sprite look = GetLook();
-    foreach (SpriteRenderer landRenderer in landRenderers)
-      landRenderer.sprite = look;
+    foreach (Tile landTile in land)
+      landTile.SetField(look);
   }
 
   private Sprite GetLook()
@@ -106,17 +105,5 @@ public class CropField : Workplace
     if (crop.Growth < SproutsGrowth)
       return bareSoil;
     return crop.Growth < GrownGrowth ? sprouts : grown;
-  }
-
-  private SpriteRenderer CreateLandRenderer(Tile landTile)
-  {
-    var landObject = new GameObject($"Land_{landTile.GridPosition.x}_{landTile.GridPosition.y}");
-    landObject.transform.SetParent(transform, false);
-    landObject.transform.position = landTile.transform.position;
-    var landRenderer = landObject.AddComponent<SpriteRenderer>();
-    landRenderer.sprite = bareSoil;
-    landRenderer.sortingLayerName = "Ground";
-    landRenderer.sortingOrder = IsometricUtils.CalculateSortingOrder(landTile.transform.position) + 1;
-    return landRenderer;
   }
 }

@@ -24,6 +24,10 @@ public class GridEnvironment : MonoBehaviour
   // Key: radius, Value: list of offset vectors sorted by distance from origin
   private static Dictionary<int, List<Vector2Int>> distanceMaskCache = new Dictionary<int, List<Vector2Int>>();
 
+  [SerializeField] private MapView map;
+  /// <summary>Draws the ground and what grows on it.</summary>
+  public MapView Map => map;
+
   void Awake()
   {
     // Singleton setup
@@ -45,6 +49,7 @@ public class GridEnvironment : MonoBehaviour
     if (config.environment.randomSeed != 0)
       Random.InitState(config.environment.randomSeed);
 
+    Map.Initialize();
     GenerateEnvironment(config.environment.gridWidth, config.environment.gridHeight);
 
   }
@@ -66,7 +71,7 @@ public class GridEnvironment : MonoBehaviour
         GameObject tileObj = Instantiate(tilePrefab, isoPos, Quaternion.identity, transform);
 
         Tile tile = tileObj.GetComponent<Tile>();
-        tile.Initialize(new Vector2Int(i, j));
+        tile.Initialize(new Vector2Int(i, j), Map);
 
         tileMap[i, j] = tile;
       }

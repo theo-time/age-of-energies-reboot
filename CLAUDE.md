@@ -5,7 +5,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 - Unity **6000.4.5f1**, URP 2D (17.4.0), C#. Packages: `Packages/manifest.json`.
 - One assembly (`Assembly-CSharp`), no asmdefs, no namespaces. EditMode tests in `Assets/Editor/Tests/` cover the plain classes (calendar, hearth, store, policy, crop, loyalty, end of game).
 - Input: both backends are enabled; game code uses the legacy `Input` API. The game interface is UI Toolkit (`Assets/UI/`); the IMGUI debug panels are hidden, F1 or the "Stats" button shows them.
-- Last documented 2026-12-28, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`, `feat/statistics-shortcut`, `feat/store-distribution`, `feat/village-centre`, `feat/bigger-forest`, `feat/continue-after-win`.
+- Last documented 2026-12-29, with version 1 (cards V1-1 to V1-10), on the stacked branches `chore/main-scene` to `feat/v1-10-win-and-loss`, then the playtest adjustments: `fix/camera-jump`, `feat/village-log`, `feat/village-health`, `feat/winter-snow`, `feat/statistics-shortcut`, `feat/store-distribution`, `feat/village-centre`, `feat/bigger-forest`, `feat/continue-after-win`, `opti/map-rendering`.
 
 ## Read this first
 
@@ -22,6 +22,7 @@ Agent-based strategy/simulation game in Unity. Autonomous villagers forage, rest
 | Time | `TimeManager.cs`, `GameCalendar.cs` | Fixed-tick loop, pause, `OnSimulationTick`; days, seasons, years and their events |
 | Session | `GameSession.cs`, `GameReport.cs` | Win, loss, restart, story of the game for the end screen |
 | World | `GridEnvironment.cs`, `Tile.cs`, `IsometricUtils.cs` | Tile grid, resources, closest-tile search, footprints, list of buildings, projection |
+| Map drawing | `Map/` | `MapView` draws ground, berries, fields, trees, closed land and highlight in grouped meshes (`MapLayer`, `MapChunk`) |
 | Regrowth | `NaturalResourceManager.cs` | Batched wood and berry replenishment, scaled by season |
 | Resources | `ResourceType.cs`, `ResourceContainer.cs`, `ResourceAmount.cs` | `Wood`, `Berries` (shown as "food"); inventories |
 | Village | `Village/` | Policy, orders, common store and its distribution, gifts, public works, tax, loyalty, production totals |
@@ -55,6 +56,9 @@ A day is 300 ticks, a season 15 days, a year 60 days (18,000 ticks). Subscribe t
 - Simulation is in **grid space** (`gridPosition`, `Tile.GridPosition`). Isometric coordinates are for rendering only. Tile N covers N-0.5 to N+0.5.
 - Convert with `IsometricUtils.GridToIso`, `IsoToGrid`, and `GridDirToIsoDir` for directions. The projection is 2:1.
 - Sorting order is `-round((isoY - middle of the map) * 1000)`, with less precision on maps above about 125 tiles, because Unity keeps it on 16 bits (`IsometricUtils.SetMapSize`). Sorting layers: `Default`, `Ground`, `Agent`.
+- A `Tile` has no sprites of its own: it tells `MapView` what it looks like. `FlatLayer` groups 16x16 tiles in one mesh; `StandingLayer` groups trees by row (same x + y, so same depth), so that villagers still pass in front and behind. Never add a `SpriteRenderer` per tile: with 80x80 tiles that cost 22 ms per frame zoomed out, against 2.5 ms now. Buildings and villagers are few and keep their own `SpriteRenderer`.
+- All sprites of a layer must be in `Assets/Sprites/MainAtlas.spriteatlasv2` (no rotation, no compression). To change something on the ground, draw a new full tile, like `berries_on_snow.png`.
+- Unity's tilemaps were tried: about 5 ms at every zoom, because what is off screen is drawn too.
 - Movement is a straight line to the target. There is no pathfinding and there are no obstacles.
 - For searches use `GridEnvironment.FindClosestTile(center, radius, predicate)`. It skips the center tile. `GetTileAtGridPos*` throws when out of bounds.
 - Script order: `GridEnvironment` -100, `NaturalResourceManager` -50, `TimeManager` 0, `Population` and `StatisticsManager` 100. Managers are singletons via `Instance`.
@@ -134,7 +138,7 @@ First guesses, to be tuned by playing.
 1. About half of the deaths in ten-year runs are "Exhaustion": hunger outranks rest, so a villager who searches a long time for food has no energy left to walk home.
 2. `AgentBrain.currentNeed` is never set, so state logs always show `Need=none`.
 3. `TimeManager` backlog fields (`tickAccumulator`, `droppedTicks`) are never updated.
-4. Harmless warnings now and then: "already inside a building" and "hit a boundary outside of exploration mode".
+4. Harmless warning now and then: "already inside a building".
 5. When an agent dies or leaves, the next one in the list misses one tick (`TimeManager.RunSimulationTick` iterates while the list shrinks).
 
 The owner's own backlog is `Assets/todo.txt`.

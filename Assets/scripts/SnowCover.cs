@@ -6,11 +6,12 @@ using UnityEngine;
 /// </summary>
 public class SnowCover : MonoBehaviour
 {
-  [SerializeField] private Sprite snowyGround;
-
   [Min(0.1f)]
   [Tooltip("Days for the snow to cover, or leave, the whole map")]
   [SerializeField] private float daysToCover = 2f;
+
+  // The ground is redrawn at each step, not at each frame
+  private const int Steps = 40;
 
   private GameCalendar calendar;
   private float shownCover;
@@ -23,11 +24,12 @@ public class SnowCover : MonoBehaviour
   void Update()
   {
     float cover = GetCover(calendar.Season, calendar.Year, calendar.DayOfSeason - 1 + calendar.DayProgress01, daysToCover);
+    cover = Mathf.Round(cover * Steps) / Steps;
     if (cover == shownCover)
       return;
     shownCover = cover;
     foreach (Tile tile in GridEnvironment.Instance.GetAllTiles())
-      tile.SetGroundOverride(GetTurn(tile.GridPosition) < cover ? snowyGround : null);
+      tile.SetSnowy(GetTurn(tile.GridPosition) < cover);
   }
 
   /// <summary>Share of the map under snow, 0 to 1.</summary>

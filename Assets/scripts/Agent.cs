@@ -443,19 +443,12 @@ public class Agent : MonoBehaviour, IGiftReceiver
       Debug.LogError("Attempted to set target tile to null for agent " + gameObject.name);
       return;
     }
-    clearTargetTile();
     targetTile = tile;
-    targetTile.SetTarget();
   }
 
   public void clearTargetTile()
   {
-    // Fast null check: cast to object to bypass Unity's operator overload
-    if ((object)targetTile != null)
-    {
-      targetTile.ClearTarget();
-      targetTile = null;
-    }
+    targetTile = null;
   }
 
   public bool IsOnTile(Tile tile)
